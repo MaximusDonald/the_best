@@ -42,6 +42,13 @@ Coupe du monde. Ligue des nations incluse sans bonus « grand match ».
 Hors périmètre : amicaux, Coupe du monde des clubs, coupes nationales de clubs.
 Candidats : 1 800 minutes minimum ; gardiens classés à part.
 
+## Source des xG
+
+understat.com est hors ligne depuis novembre 2026. L'archive xGTables couvre
+2017/18 à 2025/26, donc la validation et les deux saisons de test. Les saisons
+2014/15 à 2016/17 dépendent d'un dataset complémentaire à contrôler ; s'il est
+insuffisant, l'entraînement commencera en 2017/18.
+
 ## Modèles
 
 - **Socle** : buts attendus (Poisson sur l'écart Elo et le terrain), enjeu du match

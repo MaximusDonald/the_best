@@ -1,6 +1,5 @@
 # Collecte (notebook 01)
 kagglehub
-soccerdata==2026.43.0
 pandas>=2.0
 pyarrow
 requests
