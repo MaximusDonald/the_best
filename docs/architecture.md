@@ -68,3 +68,15 @@ understat.com est hors ligne depuis novembre 2026. L'archive xGTables couvre
 - **M3, votants** : ridge sur la part de points au Ballon d'Or. Ne participe pas au score final.
 - **Score final** : rangs par poste de M1 et M2, combinés sur 10 000 tirages de poids,
   de `alpha` et d'échantillons bootstrap.
+
+## Précisions du notebook 03
+
+- **Niveau des championnats** : correction d'Elo réglée sur les matchs de Ligue des champions
+  de 2017/18 à 2022/23, gardée seulement si elle prédit mieux 2023/24.
+- **Attendu de M2** : mélange (poids `rho`) entre un joueur moyen dans la même équipe et un joueur
+  moyen dans une équipe moyenne face au même adversaire.
+- **Enjeu** : simulation de la fin de saison en championnat ; en coupe, 1 en finale puis divisé
+  par deux à chaque tour en arrière. Multiplié par la difficulté du titre.
+- **Penaltys** exclus. **Ligue des nations** absente : aucune source n'en donne les minutes.
+- **Finale 2026 de la Ligue des champions** absente de Transfermarkt, reprise chez ESPN.
+- Les classements 2024/25 et 2025/26 ne sont ni calculés ni affichés avant le gel des réglages.
