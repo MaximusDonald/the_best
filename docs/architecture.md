@@ -66,8 +66,10 @@ understat.com est hors ligne depuis novembre 2026. L'archive xGTables couvre
 - **M2, contribution individuelle** : LightGBM Poisson pour la finition, la création et la
   construction ; sortie = réel moins attendu. Le nom du joueur n'est jamais une variable.
 - **M3, votants** : ridge sur la part de points au Ballon d'Or. Ne participe pas au score final.
-- **Score final** : rangs par poste de M1 et M2, combinés sur 10 000 tirages de poids,
-  de `alpha` et d'échantillons bootstrap.
+- **Score final** : M1 et M2 exprimés dans la même unité, les **buts au-dessus d'un joueur moyen**,
+  puis combinés sur 10 000 tirages de poids, de `alpha` et d'échantillons bootstrap.
+  Les rangs par poste, prévus au départ, ont été abandonnés : en 2023/24 ils plaçaient
+  14 défenseurs dans les 30 premiers de M2, surtout des latéraux offensifs.
 
 ## Précisions du notebook 03
 
