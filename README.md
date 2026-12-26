@@ -21,11 +21,10 @@ Aucun token ne doit être écrit dans un notebook ou dans ce dépôt.
 
 1. Kaggle : *Create* > *New Notebook* > *File* > *Import Notebook*, puis choisir le fichier.
 2. Dans les réglages du notebook, activer Internet. Aucun GPU n'est nécessaire.
-3. Lancer *Save Version* > *Save & Run All* (environ 20 à 30 minutes).
+3. Lancer *Save Version* > *Save & Run All* (quelques minutes à une demi-heure).
 4. Lire `rapport/couverture.csv` et `rapport/journal.json` dans les sorties.
 5. Depuis les sorties, créer le dataset « brut » (privé : les sources n'autorisent pas toutes la redistribution).
 
 ## Sources
 
-Understat (via l'archive xGTables), Transfermarkt (dataset de dcaribou), ClubElo,
-résultats de sélections de martj42, ESPN pour la phase finale du Mondial 2026.
+Understat (via l'archive xGTables), Transfermarkt (dataset de dcaribou), résultats de sélections de martj42, ESPN pour la phase finale du Mondial 2026.
