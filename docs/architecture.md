@@ -77,6 +77,7 @@ understat.com est hors ligne depuis novembre 2026. L'archive xGTables couvre
   moyen dans une équipe moyenne face au même adversaire.
 - **Enjeu** : simulation de la fin de saison en championnat ; en coupe, 1 en finale puis divisé
   par deux à chaque tour en arrière. Multiplié par la difficulté du titre.
-- **Penaltys** exclus. **Ligue des nations** absente : aucune source n'en donne les minutes.
+- **Penaltys** : marqué +0,5 but, raté −0,5 (poids tiré entre 0,25 et 0,75). Gardiens exclus.
+- **Ligue des nations** absente : aucune source n'en donne les minutes.
 - **Finale 2026 de la Ligue des champions** absente de Transfermarkt, reprise chez ESPN.
 - Les classements 2024/25 et 2025/26 ne sont ni calculés ni affichés avant le gel des réglages.
