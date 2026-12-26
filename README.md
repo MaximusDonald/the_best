@@ -27,4 +27,4 @@ Aucun token ne doit être écrit dans un notebook ou dans ce dépôt.
 
 ## Sources
 
-Understat (via l'archive xGTables), Transfermarkt (dataset de dcaribou), résultats de sélections de martj42, ESPN pour la phase finale du Mondial 2026.
+Understat (via l'archive xGTables), Transfermarkt (dataset de dcaribou), résultats de sélections de martj42, StatsBomb (données ouvertes) pour les tournois passés, ESPN pour la phase finale du Mondial 2026.

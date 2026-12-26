@@ -4,7 +4,8 @@
 
 | Rôle | Saisons |
 |---|---|
-| Entraînement | 2014/15 à 2022/23 |
+| Historique (Elo et niveau passé des joueurs seulement) | 2014/15 à 2016/17 |
+| Entraînement | 2017/18 à 2022/23 |
 | Validation (réglages) | 2023/24 |
 | Test | 2024/25 et 2025/26 |
 
@@ -45,9 +46,16 @@ Candidats : 1 800 minutes minimum ; gardiens classés à part.
 ## Source des xG
 
 understat.com est hors ligne depuis novembre 2026. L'archive xGTables couvre
-2017/18 à 2025/26, donc la validation et les deux saisons de test. Les saisons
-2014/15 à 2016/17 dépendent d'un dataset complémentaire à contrôler ; s'il est
-insuffisant, l'entraînement commencera en 2017/18.
+2017/18 à 2025/26, sans trou : l'entraînement commence donc en 2017/18.
+
+## Minutes en sélection
+
+| Tournoi | Source |
+|---|---|
+| Mondiaux 2018 et 2022, Euros 2020 et 2024, CAN 2023, Copa América 2024 | StatsBomb |
+| CAN 2025, Mondial 2026 (jusqu'au 27 juin) | Transfermarkt |
+| Mondial 2026 (phase finale) | ESPN |
+| CAN 2019 et 2021, Copa América 2019 et 2021, Gold Cup, Coupe d'Asie | buteurs seulement |
 
 ## Modèles
 
