@@ -1,0 +1,9 @@
+raw/
+data/
+*.zip
+*.parquet
+.env
+kaggle.json
+access_token
+.ipynb_checkpoints/
+__pycache__/

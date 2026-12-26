@@ -1,0 +1,27 @@
+# the_best
+
+Projet personnel : classer les meilleurs footballeurs d'une saison selon leur
+contribution mesurée, puis comparer ce classement aux votes du Ballon d'Or.
+
+- [Règles et architecture](docs/architecture.md)
+- `notebooks/01_collecte_brute.ipynb` : collecte et contrôle de couverture
+
+## Où vont les fichiers
+
+| Quoi | Où |
+|---|---|
+| Code, documentation, rapports, résultats | ce dépôt |
+| Données brutes | dataset Kaggle « brut » |
+| Données traitées | dataset Kaggle « traité » |
+| Modèles entraînés | Kaggle Models |
+
+Aucun token ne doit être écrit dans un notebook ou dans ce dépôt.
+
+## Lancer le notebook 01 sur Kaggle
+
+1. Kaggle : *Create* > *New Notebook* > *File* > *Import Notebook*, puis choisir le fichier.
+2. Dans les réglages du notebook, activer Internet. Aucun GPU n'est nécessaire.
+3. Laisser `MODE = "couverture"` et lancer *Save Version* > *Save & Run All*.
+4. Lire `rapport/couverture.csv` et `rapport/journal.json` dans les sorties.
+5. Si la couverture convient, passer `MODE = "complet"`, un groupe de saisons à la fois.
+6. Depuis les sorties, créer le dataset « brut » (privé : les sources n'autorisent pas toutes la redistribution).

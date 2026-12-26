@@ -1,0 +1,55 @@
+# Règles et architecture
+
+## Découpage des saisons
+
+| Rôle | Saisons |
+|---|---|
+| Entraînement | 2014/15 à 2022/23 |
+| Validation (réglages) | 2023/24 |
+| Test | 2024/25 et 2025/26 |
+
+Les saisons de test ne servent à aucun réglage. Pour M3 (votes), les éditions
+2025 et 2026 sont le test ; 2020 n'a pas été attribuée.
+
+## Rattachement des matchs à une saison
+
+1. **Championnats et Ligue des champions** : saison de l'édition, quelle que soit
+   la date (la fin de 2019/20 s'est jouée en août 2020).
+2. **Tournois de sélections** : saison dans laquelle tombe le **premier match du
+   tournoi**, avec une bascule au 1er août. Un tournoi n'est jamais coupé en deux.
+3. **Autres matchs de sélections** (Ligue des nations, qualifications) : date du match,
+   même bascule.
+
+On utilise le début du tournoi et non sa fin : la Gold Cup 2021 a commencé le
+10 juillet et fini le 1er août, elle aurait sinon changé de saison.
+
+| Tournoi | Dates | Saison |
+|---|---|---|
+| Coupe du monde 2018 | juin-juil. 2018 | 2017/18 |
+| CAN 2019 | juin-juil. 2019 | 2018/19 |
+| Euro 2020 | juin-juil. 2021 | 2020/21 |
+| Coupe du monde 2022 | nov.-déc. 2022 | 2022/23 |
+| Euro et Copa América 2024 | juin-juil. 2024 | 2023/24 |
+| CAN 2025 | déc. 2025-janv. 2026 | 2025/26 |
+| Coupe du monde 2026 | juin-juil. 2026 | 2025/26 |
+
+Pour M3 seulement, les éditions du Ballon d'Or jusqu'en 2021 utilisent l'année civile.
+
+## Périmètre
+
+Cinq grands championnats, Ligue des champions, tournois continentaux de sélections,
+Coupe du monde. Ligue des nations incluse sans bonus « grand match ».
+Hors périmètre : amicaux, Coupe du monde des clubs, coupes nationales de clubs.
+Candidats : 1 800 minutes minimum ; gardiens classés à part.
+
+## Modèles
+
+- **Socle** : buts attendus (Poisson sur l'écart Elo et le terrain), enjeu du match
+  par simulation, poids du match `1 + alpha * enjeu`.
+- **M1, impact collectif** : ridge sur les segments de jeu ; cible = différence de xG
+  (ou de buts) par 90 min. Le passé informe sur coéquipiers et adversaires, pas sur le candidat.
+- **M2, contribution individuelle** : LightGBM Poisson pour la finition, la création et la
+  construction ; sortie = réel moins attendu. Le nom du joueur n'est jamais une variable.
+- **M3, votants** : ridge sur la part de points au Ballon d'Or. Ne participe pas au score final.
+- **Score final** : rangs par poste de M1 et M2, combinés sur 10 000 tirages de poids,
+  de `alpha` et d'échantillons bootstrap.
