@@ -68,11 +68,18 @@ Script : `python calcul/saison.py 2026`, environ une minute et demie de calcul a
 
 Trois saisons, c'est peu : ce repère donne un ordre de grandeur.
 
-## [ ] Étape 3 : mise à jour depuis l'interface
+## [x] Étape 3 : mise à jour depuis l'interface
 
-- Une action GitHub refait le calcul et remet le site à jour, à la demande ou à date fixe.
-- L'action lancera `calcul/saison.py`, puis publiera les deux fichiers modifiés.
-- Aucun jeton dans la page : le bouton mène à l'action GitHub.
+- Action GitHub `saison.yml` : recalcule 2026/27 et remet le site à jour. Trois déclencheurs : le bouton « Run workflow », chaque lundi à 17 h 17 UTC (18 h 17 au Bénin), ou une modification du calcul.
+- Dans l'application, « Mettre à jour les résultats » ouvre cette action. Aucun jeton dans la page : seul le propriétaire du dépôt peut la lancer.
+- `calcul/controle.py` bloque la publication si des matchs ou des buts disparaissent, ou si le classement paraît incomplet. La version en ligne reste alors en place.
+
+**Contrôle** : première exécution réelle le 27 décembre 2026, réussie en deux minutes, calcul et mise en ligne compris. Un faux fichier (matchs et buts retirés) est bien refusé.
+
+À savoir :
+
+- L'artefact Claude ne se met pas à jour tout seul : la version vivante est le site.
+- En août 2027, changer `SAISON` dans `saison.yml` et `DERNIERE` dans `app.js`.
 
 ## [ ] Étape 4 : modèle des votants v2
 
