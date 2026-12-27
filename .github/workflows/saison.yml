@@ -19,8 +19,6 @@ jobs:
     timeout-minutes: 40
     permissions:
       contents: write
-    outputs:
-      change: ${{ steps.depot.outputs.change }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -38,7 +36,6 @@ jobs:
       - name: Controle
         run: python calcul/controle.py "$RUNNER_TEMP/avant.json" application/web/donnees/saison_$SAISON.json
       - name: Enregistrement
-        id: depot
         run: |
           git add application/web/donnees
           if git diff --cached --quiet; then echo "Aucun nouveau resultat."; exit 0; fi
@@ -47,10 +44,8 @@ jobs:
           git commit -m "Saison $SAISON : mise a jour des resultats"
           git pull --rebase origin main
           git push origin HEAD:main
-          echo "change=oui" >> "$GITHUB_OUTPUT"
   site:
     needs: calcul
-    if: needs.calcul.outputs.change == 'oui'
     permissions:
       contents: read
       pages: write

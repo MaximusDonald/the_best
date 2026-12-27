@@ -28,3 +28,9 @@ jobs:
           path: application/web
       - id: publication
         uses: actions/deploy-pages@v4
+        continue-on-error: true
+      # GitHub met parfois quelques secondes a voir le fichier envoye : on retente une fois
+      - if: steps.publication.outcome == 'failure'
+        run: sleep 45
+      - if: steps.publication.outcome == 'failure'
+        uses: actions/deploy-pages@v4
