@@ -5,7 +5,7 @@
 
 Ecrit application/web/donnees/saison_{s}.json et complete postes.json. Les fichiers bruts restent dans --brut et ne sont jamais publies.
 """
-import argparse, json, re, sys, time, unicodedata, urllib.request
+import argparse, json, re, shutil, sys, time, unicodedata, urllib.request
 from pathlib import Path
 
 import lightgbm as lgb
@@ -57,11 +57,24 @@ def norm(t):
 
 def telecharge(brut, nom, base):
     f = brut / nom
-    if not f.exists():
-        tmp = f.with_suffix(".part")
-        urllib.request.urlretrieve(base if base.endswith(nom) or base.endswith("results.csv") else base + nom, tmp)
-        tmp.rename(f)
-    return f
+    if f.exists():
+        return f
+    url, tmp = base if base.endswith("results.csv") else base + nom, f.with_suffix(".part")
+    for essai in range(5):                                   # un site peut refuser un instant : on insiste avant d'abandonner
+        try:
+            with urllib.request.urlopen(url, timeout=120) as r, open(tmp, "wb") as g:
+                attendu = int(r.headers.get("Content-Length") or 0)
+                shutil.copyfileobj(r, g, 1 << 20)
+            if attendu and tmp.stat().st_size != attendu:
+                raise OSError(f"fichier incomplet : {tmp.stat().st_size} octets sur {attendu}")
+            tmp.rename(f)
+            return f
+        except OSError as e:
+            erreur = e
+            print(f"Telechargement de {nom}, essai {essai + 1} : {e}", flush=True)
+            time.sleep(15 * (essai + 1))
+    print(f"::error::Telechargement impossible de {nom} : {erreur}")
+    sys.exit(1)
 
 def lam(g, a, b, t=0.0):
     return np.exp(B[g][0] + B[g][1] * (np.asarray(a) - np.asarray(b)) / 400 + B[g][2] * np.asarray(t))
@@ -619,4 +632,8 @@ def main():
     exporte(calcule(x.brut, x.saison, jour, x.tirages), x.saison, x.sortie)
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except Exception as e:                                   # message visible sur la page de l'action GitHub
+        print(f"::error::{type(e).__name__} : {e}")
+        raise
