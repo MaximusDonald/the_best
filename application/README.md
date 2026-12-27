@@ -42,3 +42,5 @@ seul, sans serveur, par exemple sur GitHub Pages.
 - `serveur/moteur.py` : préparation en arrière-plan ; `serveur/main.py` : API
 - `web/` : page, sans bibliothèque externe
 - `resumes.py` : construit les résumés à partir des rapports de Kaggle
+
+Pour Google Cloud : [deploiement/README.md](../deploiement/README.md).

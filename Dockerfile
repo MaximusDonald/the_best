@@ -5,7 +5,7 @@ COPY application/requirements.txt application/requirements.txt
 RUN pip install --no-cache-dir -r application/requirements.txt
 COPY notebooks notebooks
 COPY application application
-ENV STOCKAGE=/stockage
+ENV STOCKAGE=/stockage KAGGLEHUB_CACHE=/stockage/kaggle
 VOLUME /stockage
 EXPOSE 8000
 CMD ["uvicorn", "application.serveur.main:app", "--host", "0.0.0.0", "--port", "8000"]
