@@ -9,7 +9,7 @@ import pandas as pd
 
 import saison as S
 
-PREMIERE = 2017
+PREMIERE, PASSE = 2017, (2014, 2015, 2016)                 # le Niveau de 2017/18 a besoin des saisons d'avant
 
 def resultats(s, brut, cache, jusqu_a=None, tirages=10000):
     f = cache / f"{s}{'_' + jusqu_a if jusqu_a else ''}.pkl"
@@ -17,6 +17,12 @@ def resultats(s, brut, cache, jusqu_a=None, tirages=10000):
         o = S.calcule(brut, s, pd.Timestamp(jusqu_a) if jusqu_a else pd.Timestamp(s + 1, 8, 31), tirages)
         f.write_bytes(pickle.dumps({k: v for k, v in o.items()}))
     return pickle.loads(f.read_bytes())
+
+def ancienne(s, brut, cache):
+    f = cache / f"passe_{s}.pkl"
+    if not f.exists():
+        S.apports_seuls(brut, s).to_pickle(f)
+    return pd.read_pickle(f)
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -31,4 +37,4 @@ if __name__ == "__main__":
     O = {s: resultats(s, x.brut, x.cache) for s in range(PREMIERE, courante)}
     if not x.calcul_seul:
         import publie
-        publie.tout(O, courante, S.calcule(x.brut, courante, jour), x.brut)
+        publie.tout(O, courante, S.calcule(x.brut, courante, jour), x.brut, {s: ancienne(s, x.brut, x.cache) for s in PASSE})

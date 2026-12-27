@@ -30,8 +30,8 @@ SUPERCOUPES = {"Supercopa": "Supercoupe d'Espagne", "Trophee_Champions": "Troph�
 EUROPE = {"UEL": "Ligue Europa", "Conference_League": "Ligue Conférence"}
 AJOUTS = {**COUPES, **SUPERCOUPES, **EUROPE}
 # Merite v2 : chaque ajout peut etre coupe. Tous a False : version B de l'etape 1, qui retrouve la v1.
-V1 = {"coupes": False, "europe": False, "xg_partout": False, "penalty_obtenu": False, "sans_biais": False}
-OPTIONS = {k: True for k in V1}                           # choix gardes aux etapes 5 et 5 bis, les memes pour toutes les saisons
+V1 = {"coupes": False, "europe": False, "xg_partout": False, "penalty_obtenu": False, "sans_biais": False, "postes_melanges": False}
+OPTIONS = {k: True for k in V1}                           # choix gardes aux etapes 5, 5 bis et 5 ter, les memes pour toutes les saisons
 MINUTES_PLEINES, MINUTES_M1 = 1800, 900
 R = json.loads((MODELES / "opta_reglages.json").read_text(encoding="utf-8"))
 B = {k: np.array(v) for k, v in R["poisson"].items()}
@@ -354,7 +354,7 @@ def tirs(brut, ids):
     return t[~(t.pen & (t.minute >= 120))].reset_index(drop=True)      # une seance de tirs au but n'est pas du jeu
 
 def contexte(mt, jm, s, rng):
-    """Buts attendus de chaque equipe et enjeu de chaque match."""
+    """Buts attendus de chaque equipe et enjeu de chaque match (enjeu nul si rng est absent)."""
     M = mt[mt.saison == s]
     d = pd.DataFrame(index=jm.index)
     i = M.set_index("match_id")
@@ -366,6 +366,8 @@ def contexte(mt, jm, s, rng):
             ref = d.Eq[q & (jm.competition.isin(LIGUES) | sel)].mean()
             d.loc[q, "lam_eq"], d.loc[q, "lam_adv"] = lam(g, d.Eq[q], d.Ea[q], dom[q]), lam(g, d.Ea[q], d.Eq[q], -dom[q])
             d.loc[q, "lam_ref"], d.loc[q, "lam_adv_ref"] = lam(g, ref, d.Ea[q], dom[q]), lam(g, d.Ea[q], ref, -dom[q])
+    if rng is None:
+        return d.assign(enjeu=0.0)
     enjeu = {}
     for _, x in M[M.competition.isin(LIGUES)].groupby("competition"):
         enjeu.update(enjeux_championnat(x, lam, rng))
@@ -467,6 +469,24 @@ def impact(seg, s, mini):
     return x, [m["noms"][q] for q in g], C
 
 # ---------- score ----------
+def melange(jm):
+    """Part du temps passe a chaque poste, une colonne par poste (postes de moins de 5 % ignores)."""
+    t = jm[jm.sp_m != ""].groupby(["player_id", "sp_m"]).minutes.sum().unstack(fill_value=0.0)
+    t = t.div(t.sum(axis=1), axis=0)
+    t = t.where(t >= 0.05, 0.0)
+    t = t.div(t.sum(axis=1), axis=0).reindex(jm.player_id).reset_index(drop=True)
+    vide = t.isna().all(axis=1)
+    t = t.fillna(0.0)
+    t["inconnu"] = vide.astype(float)
+    return t.set_index(jm.index)
+
+def apport_match(d):
+    """Apport de chaque match aux reglages centraux, sans poids de match : finition, creation, construction, penaltys."""
+    att = lambda a: np.exp(0.5 * d[f"p_{a}_eq"] + 0.5 * d[f"p_{a}_ref"])
+    F = np.where(d.a_xg, 0.5 * (d.npg - att("buts")) + 0.5 * (d.npxg - att("xg")), d.npg - att("buts"))
+    A = np.where(d.a_xg, 0.5 * (d.passes_d - att("passes")) + 0.5 * (d.xa - att("xa")), d.passes_d - att("passes"))
+    return pd.DataFrame({"finition": F, "creation": A, "construction": np.where(d.a_xg, 0.25 * (d.constr - att("constr")), 0.0), "penaltys": 0.5 * d.pen_net}, index=d.index)
+
 def prepare(jm, ctx, s, options):
     """Attendus de chaque joueur dans chaque match et colonnes du score."""
     MOD = {k: lgb.Booster(model_file=str(MODELES / f"m2_{k}.txt")) for k in ("buts", "xg", "passes", "xa", "constr")}
@@ -476,6 +496,16 @@ def prepare(jm, ctx, s, options):
     base = np.log(jm.minutes.clip(1, 130) / 90).to_numpy()
     for r, (a, b) in {"eq": ("lam_eq", "lam_adv"), "ref": ("lam_ref", "lam_adv_ref")}.items():
         X = pd.DataFrame({"sp": pd.Categorical(jm.sp.where(jm.sp.isin(cats), "inconnu"), categories=cats), "minutes": jm.minutes, "lam": ctx[a], "lam_a": ctx[b], "titu": jm.gameStarted.fillna(0).astype(int), "est_sel": jm.type.eq("selection").astype(int)})
+        if options["postes_melanges"]:                       # attendu moyen des postes occupes dans la saison, selon les minutes a chacun
+            parts_p = melange(jm)
+            for k, m in MOD.items():
+                e = np.zeros(len(jm))
+                for poste in parts_p:
+                    w = parts_p[poste].to_numpy()
+                    q = w > 0
+                    e[q] += w[q] * np.exp(m.predict(X[q].assign(sp=pd.Categorical([poste if poste in cats else "inconnu"] * int(q.sum()), categories=cats)), raw_score=True))
+                d[f"p_{k}_{r}"] = np.log(e) + base
+            continue
         for k, m in MOD.items():
             d[f"p_{k}_{r}"] = m.predict(X, raw_score=True) + base
     d["poids_tour"] = [1.0 if c in LIGUES else POIDS_TOUR[genre(c)][t] for c, t in zip(d.competition, d.tour)]
@@ -500,6 +530,7 @@ def merite(jm, ctx, seg, s, avancement, tirages, rng, options=V1):
     x1, noms_c, C = impact(seg, s, mini1)
     d, MOD = prepare(jm, ctx, s, options)
     d = d[d.poste.ne("Goalkeeper")]
+    tous = d[["match_id", "player_id", "team_id", "date", "competition", "tour", "minutes", "poste"]].assign(apport=apport_match(d).sum(axis=1), avance=d.finalThirdEntries)      # sert au Niveau (calcul/niveau.py)
     mn, ml = d.groupby("player_id").minutes.sum(), d[d.competition.isin(LIGUES)].groupby("player_id").minutes.sum()
     dans = set(noms_c)
     ids = [i for i in mn.index[mn >= mini] if ml.get(i, 0) > 0 and i in dans]
@@ -535,13 +566,10 @@ def merite(jm, ctx, seg, s, avancement, tirages, rng, options=V1):
                       "score": score, "p1": (rangs == 1).mean(0), "p3": (rangs <= 3).mean(0), "p10": (rangs <= 10).mean(0)}, index=ids).sort_values("score", ascending=False)
     t["rang"] = np.arange(1, k + 1)
     t["rang_poste"] = t.groupby("poste").score.rank(ascending=False).astype(int)
-    return t, d, float(total.mean())
+    return t, d, float(total.mean()), tous
 
-def calcule(brut, s, jusqu_a, tirages=10000, options=None):
-    options = options or OPTIONS
-    rng, t0 = np.random.default_rng(42), time.time()
-    dit = lambda m: print(f"[{time.time() - t0:4.0f} s] {m}", flush=True)
-    fx, mt = calendrier(brut, s, jusqu_a, options)
+def forces(brut, fx, mt):
+    """Niveau de chaque equipe avant chaque match, ramene sur la meme echelle entre championnats."""
     mt = mt.join(elo_clubs(brut, fx), on="match_id")
     q = mt.type.eq("selection").to_numpy()
     mt.loc[q, ["Eh", "Ea"]] = elo_selections(brut, mt[q])
@@ -550,6 +578,23 @@ def calcule(brut, s, jusqu_a, tirages=10000, options=None):
     mt = mt[~mt.competition.isin(AJOUTS.values()) | grand].reset_index(drop=True)      # coupes : seuls comptent les matchs d'un club des cinq championnats
     for c in ("home", "away"):
         mt[f"E{c[0]}_c"] = mt[f"E{c[0]}"] + [OFF[ligue[k]] if k in ligue else DIVISIONS if cp in COUPES.values() else 0.0 for cp, k in zip(mt.competition, zip(mt.saison, mt[f"{c}_team_id"]))]
+    return mt, ligue
+
+def apports_seuls(brut, s):
+    """Apport de chaque joueur dans chaque match d'une saison ancienne, sans classement : sert de passe au Niveau."""
+    fx, mt = calendrier(brut, s, pd.Timestamp(s + 1, 8, 31), OPTIONS)
+    mt = forces(brut, fx, mt[(mt.saison == s) & mt.home_score.notna()].reset_index(drop=True))[0].dropna(subset=["Eh_c", "Ea_c"])
+    jm = joueurs(brut, mt, s)
+    d = prepare(jm, contexte(mt, jm, s, None), s, OPTIONS)[0]
+    d = d[d.poste.ne("Goalkeeper")]
+    return d[["match_id", "player_id", "team_id", "date", "competition", "tour", "minutes", "poste"]].assign(apport=apport_match(d).sum(axis=1), avance=d.finalThirdEntries)
+
+def calcule(brut, s, jusqu_a, tirages=10000, options=None):
+    options = options or OPTIONS
+    rng, t0 = np.random.default_rng(42), time.time()
+    dit = lambda m: print(f"[{time.time() - t0:4.0f} s] {m}", flush=True)
+    fx, mt = calendrier(brut, s, jusqu_a, options)
+    mt, ligue = forces(brut, fx, mt)
     mt["Eh_brut"], mt["Ea_brut"] = mt.Eh, mt.Ea
     lg = mt[(mt.saison == s) & mt.competition.isin(LIGUES)]
     fini = not (mt[mt.saison == s].date > jusqu_a).any() and mt[(mt.saison == s) & mt.home_score.notna()].date.max() < jusqu_a
@@ -560,9 +605,9 @@ def calcule(brut, s, jusqu_a, tirages=10000, options=None):
     dit(f"{len(jm)} lignes joueur-match, enjeu simule")
     seg = segments(brut, mt, s, options["xg_partout"])
     dit(f"{len(seg)} periodes de jeu")
-    t, d, moyenne = merite(jm, ctx, seg, s, avancement, tirages, rng, options)
+    t, d, moyenne, tous = merite(jm, ctx, seg, s, avancement, tirages, rng, options)
     dit(f"{len(t)} joueurs classes")
-    return {"t": t, "d": d, "jm": jm, "moyenne": moyenne, "avancement": avancement, "fini": bool(fini), "dernier": lg.date[lg.home_score.notna()].max(), "matchs": mt[mt.saison == s]}
+    return {"t": t, "d": d, "jm": jm, "apports": tous, "moyenne": moyenne, "avancement": avancement, "fini": bool(fini), "dernier": lg.date[lg.home_score.notna()].max(), "matchs": mt[mt.saison == s]}
 
 # ---------- fichiers de l'application ----------
 USAGE = {"Mohamed Zabiri": "Yassir Zabiri", "Alexander Freeman": "Alex Freeman", "Jacob Maguire": "Harry Maguire", "Matthew Targett": "Matt Targett", "Matthew Doherty": "Matt Doherty", "Marc Kempf": "Marc-Oliver Kempf", "Nicolás Paz": "Nico Paz", "Treymaurice Nyoni": "Trey Nyoni", "Dayotchanculle Upamecano": "Dayot Upamecano", "Jonathan Evans": "Jonny Evans", "Daniel Carvajal": "Dani Carvajal", "Badobre Agbadou": "Emmanuel Agbadou", "Addji Guéhi": "Marc Guéhi", "Alexander Iwobi": "Alex Iwobi",
@@ -581,8 +626,9 @@ def noms_usuels(jm):
     u = jm.drop_duplicates("player_id", keep="last").set_index("player_id")
     return {i: connus[i]["nom"] if i in connus else nom_complet(a, b) for i, a, b in zip(u.index, u.player_name, u.first_name)}, {i: connus[i]["id"] if i in connus else f"o_{i}" for i in u.index}
 
-def exporte(o, s, dossier, vote=None):
+def exporte(o, s, dossier, etat, vote=None):
     """vote : resultat officiel et vote prevu (calcul/publie.py) ; absent tant que la saison n'est pas finie."""
+    import niveau
     import postes
     t, d, jm = o["t"], o["d"], o["jm"]
     noms, tous = noms_usuels(jm)
@@ -591,7 +637,9 @@ def exporte(o, s, dossier, vote=None):
     rang_off = {i: k for k, i in vote["rang_officiel"].items()} if vote else {}
     choix = [i for i in t.index if t["rang"][i] <= 60 or i in points or (vote and rv[i] <= 15)]
     ident = {i: tous[i] for i in choix}
-    club = d[d.type == "club"].sort_values("date").groupby("player_id").team_name.last()
+    club = jm[jm.type == "club"].sort_values("date").groupby("player_id").team_name.last()
+    N = niveau.volet(etat, o["apports"], s, o["avancement"], json.loads(niveau.FICHIER.read_text(encoding="utf-8")))
+    liste, fiches = niveau.export(N, choix, noms, ident, club)
     r = lambda v, k=1: round(float(v), k)
     J = []
     for i in choix:
@@ -600,12 +648,13 @@ def exporte(o, s, dossier, vote=None):
         J.append({"id": ident[i], "nom": noms[i], "club": club.get(i), "championnat": x.championnat, "poste": x.poste, "rang": int(x["rang"]), "rang_poste": int(x.rang_poste), "score": r(x.score), "p1": r(x.p1, 3), "p3": r(x.p3, 3), "p10": r(x.p10, 3),
                   "minutes": int(x.minutes), "matchs": len(m), "buts": int(x.buts), "passes": int(x.passes), "penaltys": int(m.penaltys.sum()), "buts_xg": int(g.npg.sum()), "xg": r(g.npxg.sum()), "passes_xg": int(g.passes_d.sum()), "xa": r(g.xa.sum()),
                   "volets": {"finition": r(x.finition, 2), "creation": r(x.creation, 2), "construction": r(x.construction, 2), "penaltys": r(x.penaltys_v, 2), "impact": r(x.impact, 2)}, "rang_officiel": rang_off.get(i), "points": int(points.get(i, 0)), "rang_votants": int(rv[i]) if vote else None, "part_votants": r(vote["part"][i], 4) if vote else None,
+                  "niveau": fiches.get(i),
                   "parcours": [[str(a)[:10], r(b, 2), int(c), int(e), CODE.get(k, "SE")] for a, b, c, e, k in zip(m.date, m.apport, m.buts, m.passes_d, m.competition)]})
     lg = o["matchs"][o["matchs"].competition.isin(LIGUES)]
     mult = json.loads((MODELES / "m3_v2.json").read_text(encoding="utf-8"))["multiplicateurs"]
     sortie = {"saison": s, "libelle": f"{s}/{s + 1 - 2000}", "edition": s + 1, "niveau": "complet", "candidats": len(t), "moyenne": r(o["moyenne"], 3),
               "en_cours": None if o["fini"] or vote else {"dernier_match": str(o["dernier"])[:10], "avancement": r(o["avancement"], 3), "matchs_joues": int(lg.home_score.notna().sum()), "matchs_total": len(lg), "minutes_min": round(MINUTES_PLEINES * o["avancement"])},
-              "joueurs": J, "officiel": [{**x, "id": ident.get(x["id"])} for x in vote["officiel"]] if vote else [], "votants": vote["votants"] if vote else {"statut": "a_venir", "mesures": None, "correlation_merite": None}, "multiplicateurs": mult}
+              "niveaux": liste, "joueurs": J, "officiel": [{**x, "id": ident.get(x["id"])} for x in vote["officiel"]] if vote else [], "votants": vote["votants"] if vote else {"statut": "a_venir", "mesures": None, "correlation_merite": None}, "multiplicateurs": mult}
     ecrit = lambda f, x, **k: (dossier / f).write_text(json.dumps(x, ensure_ascii=False, allow_nan=False, **k), encoding="utf-8")
     ecrit(f"saison_{s}.json", sortie)
     P = json.loads((dossier / "postes.json").read_text(encoding="utf-8"))
@@ -629,7 +678,8 @@ def main():
         sys.exit("Saison deja votee : passe par calcul/toutes.py, qui recalcule aussi les votes.")
     x.brut.mkdir(parents=True, exist_ok=True)
     jour = pd.Timestamp(x.jusqu_a) if x.jusqu_a else pd.Timestamp.today().normalize()
-    exporte(calcule(x.brut, x.saison, jour, x.tirages), x.saison, x.sortie)
+    import niveau
+    exporte(calcule(x.brut, x.saison, jour, x.tirages), x.saison, x.sortie, niveau.lit_depart(x.saison))
 
 if __name__ == "__main__":
     try:

@@ -175,3 +175,13 @@ button.ligneP:hover{background:var(--voile)}
 .jauge i{display:block;height:100%;border-radius:4px;background:var(--mBleu)}
 .fCorps .jauges{grid-template-columns:1fr;gap:8px}
 @media(max-width:700px){.ligneP{grid-template-columns:30px minmax(0,1fr)}.ligneP .jauges{grid-column:2;grid-template-columns:1fr;gap:5px}}
+
+.ligneN{display:grid;grid-template-columns:38px minmax(0,1.3fr) minmax(0,1.5fr) minmax(0,1fr);gap:4px 14px;align-items:center;width:100%;min-height:62px;padding:10px 0;border:0;border-top:1px solid var(--trait);background:none;text-align:left}
+button.ligneN:hover{background:var(--voile)}
+.ligneN .n{font-size:27px;font-weight:800;font-stretch:78%;font-variant-numeric:tabular-nums}
+.ligneN .j{font-weight:650;line-height:1.2}.ligneN small{display:block;font-weight:400;font-size:14px;color:var(--gris);margin-top:2px}
+.ligneN .v{display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}.ligneN .v i{height:14px;background:var(--mBleu);border-radius:0 4px 4px 0;flex:none}
+.ligneN .ev{font-size:14px;color:var(--gris)}
+#niveaux{margin-top:18px}
+.rdv{border-top:1px solid var(--trait);padding:10px 0;margin-top:10px;font-size:15px;line-height:1.45}.rdv+.rdv{margin-top:0}.rdv strong{display:block}.rdv span{color:var(--gris)}.rdv b{color:var(--encre);font-weight:650}
+@media(max-width:700px){.ligneN{grid-template-columns:30px minmax(0,1fr)}.ligneN .n{grid-row:1/4;align-self:start}.ligneN .v,.ligneN .ev{grid-column:2}}

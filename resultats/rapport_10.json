@@ -1,0 +1,28 @@
+{
+ "postes_melanges": {
+  "erreur_production_brute": {
+   "un_poste": 23.081,
+   "melange": 22.607
+  },
+  "saisons_ameliorees": 9,
+  "correlation_ancienne_cible": -0.0378,
+  "correlation_nouvelle_cible": 0.0012
+ },
+ "construction": {
+  "coefficient": -0.493,
+  "t": -4.0,
+  "retenue": false
+ },
+ "niveau": {
+  "oubli_jours": 730,
+  "prudence_minutes": 1350,
+  "controle": {
+   "niveau": 32.453,
+   "saison_seule": 33.742
+  },
+  "rendez_vous_2023_2025": {
+   "r_niveau": 0.341,
+   "r_saison": 0.295
+  }
+ }
+}

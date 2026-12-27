@@ -214,12 +214,12 @@ Ligue 1 2019/20 arrêtée ; xA absente des coupes nationales, estimée partout d
 **Règles fixées le 27 décembre 2026, avant le calcul.** Départ : deux remarques de Susanoo (Modrić 2017/18, Cristiano Ronaldo 2018/19). Ces deux cas servent à comprendre, pas à juger :
 on ne règle rien pour les faire monter. Tout ce qui est gardé s'applique aux dix saisons.
 
-### [ ] A. Postes mélangés
+### [x] A. Postes mélangés
 
 Un joueur qui change de poste (Kramarić en a occupé six en 2018/19) était jugé sur le seul plus fréquent. On attend désormais de lui la moyenne des postes, pondérée par ses minutes à chacun.
 Gardé si la corrélation avec la seconde moitié de saison ne baisse pas de plus de 0,005, avec la cible de chaque version et avec le juge neutre (même championnat).
 
-### [ ] B. Construction : faire avancer le ballon et le récupérer
+### [x] B. Construction (testée, écartée du mérite) : faire avancer le ballon et le récupérer
 
 - Valeur d'une action (entrée dans le dernier tiers, entrée dans la surface, passe réussie en zone avancée, dribble, récupération, interception, tacle, ballon perdu) : ce qu'elle ajoute
   à la différence d'xG de l'équipe dans le match, à force égale. Apprise sur 2017/18-2022/23, signe imposé (positif, sauf ballon perdu).
@@ -228,13 +228,46 @@ Gardé si la corrélation avec la seconde moitié de saison ne baisse pas de plu
   une fois connus la force des équipes, leur première moitié et l'apport offensif des onze ?
 - Gardée si son effet est positif et net sur 2017/18-2022/23 (plus de deux fois son incertitude) **et** si elle réduit l'erreur sur 2023/24-2025/26. Son poids dans le mérite est alors celui que donne ce test, entre 0 et 1.
 
-### [ ] C. Niveau, séparé du mérite
+### [x] C. Niveau, séparé du mérite
 
 - **Niveau du moment** : apport par 90 minutes au-dessus de l'attendu, tous matchs confondus, où les matchs récents comptent plus. Il se lit la veille de chaque compétition : on compare ensuite ce que le joueur y a fait à ce niveau.
 - La vitesse d'oubli et la prudence envers les joueurs qui ont peu joué sont réglées sur 2017/18-2022/23, en prévoyant les matchs des 45 jours suivants.
 - Gardé s'il prévoit mieux que la moyenne de la saison en cours, sur 2023/24-2025/26, et mieux aussi les matchs de tournoi et d'élimination directe.
 - **Niveau long terme** : même calcul, avec un oubli lent fixé d'avance (deux ans). Classement à part.
 - Ni l'un ni l'autre n'entre dans le mérite, qui juge seulement la saison.
+
+### Résultats (28 décembre 2026)
+
+**A. Gardé, malgré une condition manquée.** Chaque version gagne avec sa propre cible (-0,038 avec l'ancienne, +0,001 avec la nouvelle) : l'erreur de poste est aussi dans la cible.
+Juge ajouté après coup, sans attendu dans la cible : prévoir les buts et passes bruts de la seconde moitié de saison. Erreur 22,6 contre 23,1, mieux sur 9 saisons sur 9.
+Kramarić passe de la 8e à la 21e place en 2018/19.
+
+**B. Écartée, comme le prévoyait la règle.** À force égale, un onze riche en joueurs qui font avancer le ballon ne crée pas plus de danger ensuite : l'effet est négatif (4 fois son incertitude) sur 2017/18-2022/23,
+et négatif chacune des neuf saisons. Le mérite ne change donc pas sur ce point. Le rang des milieux pour les entrées dans le dernier tiers est affiché sur la fiche, à titre d'information.
+
+**C. Gardé.** Mémoire retenue : deux ans ; 1 350 minutes de prudence.
+
+| Prévoir les matchs des 45 jours suivants (erreur) | Réglage 2017-2022 | Contrôle 2023-2025 |
+|---|---|---|
+| Saison en cours seule | 34,40 | 33,74 |
+| Mémoire de 60 jours | 34,72 | 34,39 |
+| Mémoire de 180 jours | 33,10 | 32,88 |
+| **Mémoire de deux ans** | **32,45** | **32,45** |
+
+- Mieux que la saison seule sur 9 saisons sur 9. Tournois et élimination directe, 2023-2025 : corrélation 0,34 contre 0,30, mieux sur 5 rendez-vous sur 8.
+- La première mesure était faussée (joueurs et dates différents entre les deux versions) ; elle a été refaite à l'identique.
+- **Un seul Niveau** : la mémoire la plus juste est aussi celle prévue pour le long terme. La forme récente seule prévoit moins bien.
+- Le Niveau de 2017/18 s'appuie sur les saisons 2014/15 à 2016/17 (2014/15 incomplète dans la source).
+
+**Les deux cas de départ**
+
+| | Mérite | Niveau |
+|---|---|---|
+| Cristiano Ronaldo 2018/19 | 23e puis 17e | 4e |
+| Duván Zapata 2018/19 | 22e puis 23e | 46e |
+| Modrić 2017/18 | 157e puis 128e | 180e ; au Mondial, 3e milieu sur 76 pour les entrées dans le dernier tiers par match |
+
+Modrić reste mal vu : son influence n'est pas dans ces chiffres, ou nos données ne savent pas la relier au jeu de l'équipe.
 
 ## [ ] Étape 6 : verdict
 

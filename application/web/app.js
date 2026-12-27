@@ -18,7 +18,7 @@ const CLUB = { "Società Sportiva Lazio S.p.A.": "Lazio", "Associazione Sportiva
 
 const QUALITES = ["Récupération", "Duels", "Relance", "Création"];
 const PLURIEL = { "Milieu": "Milieux", "Milieu offensif": "Milieux offensifs", "Défenseur central": "Défenseurs centraux", "Latéral": "Latéraux" };
-let P6 = null, posteVu = "Milieu", montresP = 10;
+let P6 = null, posteVu = "Milieu", montresP = 10, montresN = 10;
 let T = {}, D = null, S = null, serveur = false, niveaux = {}, choisis = [], montres = 15, minuteur = 0, demande = 0, essaye = false;
 const par = id => D.joueurs.find(j => j.id === id);
 
@@ -66,7 +66,7 @@ async function ouvre(s) {
   try {
     const d = await json(serveur && niveaux[s] ? "api/saisons/" + s : "donnees/saison_" + s + ".json");
     if (n !== demande) return;
-    D = d; montres = 15; montresP = 10;
+    D = d; montres = 15; montresP = 10; montresN = 10;
     choisis = D.joueurs.filter(j => j.parcours).slice(0, 3).map(j => j.id);
     dessine();
   } catch (x) {
@@ -114,7 +114,7 @@ function dessine() {
   $("minimum").textContent = `Il faut au moins ${(D.en_cours?.minutes_min ?? 1800).toLocaleString("fr-FR")} minutes dans la saison pour être classé${D.en_cours ? " à ce stade, et 1 800 à la fin" : ""}.`;
   document.querySelectorAll(".bloc").forEach(b => b.hidden = false);
   $("parcoursBloc").hidden = !complet;
-  duel(); enCours(); face(); if (complet) parcours(); filtres(); classement(); postes(); votants();
+  duel(); enCours(); face(); if (complet) parcours(); filtres(); classement(); niveauListe(); postes(); votants();
 }
 function duel() {
   const a = D.joueurs[0], o = D.officiel[0], v = o && o.id != null ? par(o.id) : null;
@@ -246,6 +246,52 @@ function classement() {
   $("plus").hidden = L.length <= montres;
 }
 
+/* ---------- niveau ---------- */
+function niveauListe() {
+  const L = D.niveaux;
+  $("niveauBloc").hidden = !L;
+  if (!L) return;
+  const max = L[0].niveau;
+  $("niveauNote").textContent = `Le mérite juge la saison. Le niveau dit ce que vaut un joueur ${D.en_cours ? "aujourd'hui" : "à la fin de la saison"}, avec une mémoire d'environ deux ans : le passé récent compte plus que l'ancien. Il se lit en buts et passes de plus qu'un joueur moyen à son poste, pour 10 matchs.`;
+  $("niveaux").innerHTML = L.slice(0, montresN).map(x => {
+    const j = x.id != null && par(x.id), d = x.debut == null ? null : x.niveau - x.debut;
+    const t = `<span class="n">${x.rang}</span><span class="j">${ech(x.nom)}<small>${ech([POSTES[x.poste], CLUB[x.club] || x.club].filter(Boolean).join(", "))}</small></span>
+      <span class="v"><i style="width:${Math.max(0, x.niveau / max * 70)}%"></i>${signe(x.niveau)}</span>
+      <span class="ev">${d == null ? "" : Math.abs(d) < .3 ? "Stable depuis août" : `${signe(d)} depuis août`}${j ? `, ${e(j.rang)} au mérite` : ""}</span>`;
+    return j ? `<button class="ligneN" data-j="${ech(x.id)}">${t}</button>` : `<div class="ligneN">${t}</div>`;
+  }).join("");
+  $("plusNiveaux").hidden = L.length <= montresN;
+}
+function niveauFiche(j) {
+  const n = j.niveau;
+  if (!n) return "";
+  const avis = { haut: "au-dessus de son niveau", egal: "à son niveau", bas: "en dessous de son niveau" };
+  return `<div><h3>Son niveau, match après match</h3><div class="graphe" id="ficheNiveau" style="height:200px"></div>
+    <p class="petit">${n.rang ? `${e(n.rang)} sur ${n.sur} ${D.en_cours ? "aujourd'hui" : "en fin de saison"}. ` : ""}En buts et passes de plus qu'un joueur moyen à son poste, pour 10 matchs. Chaque point marque le début d'une compétition.</p>
+    ${n.rendez_vous.map(r => `<div class="rdv"><strong>${ech(r.titre)}</strong><span>Niveau la veille : ${signe(r.niveau)}${r.rang ? ` (${e(r.rang)})` : ""}. Il y a joué à ${signe(r.fait)} en ${r.matchs} match${r.matchs > 1 ? "s" : ""}, <b class="${r.avis}">${avis[r.avis]}</b>.${r.avance ? ` Pour amener le ballon près du but adverse : ${e(r.avance[0])} milieu sur ${r.avance[1]}, par match joué.` : ""}</span></div>`).join("")}</div>`;
+}
+function courbeNiveau(boite, n) {
+  const L = boite.clientWidth, H = boite.clientHeight, t = s => Date.parse(s + "T12:00:00"), P = n.courbe.map(([d, y]) => ({ x: t(d), y }));
+  if (!L || P.length < 2) { boite.innerHTML = `<p class="vide">Pas assez de matchs pour tracer sa courbe.</p>`; return; }
+  const R = n.rendez_vous.map(r => ({ x: t(r.date), y: r.niveau, r })), x0 = P[0].x, x1 = P.at(-1).x, ys = [...P, ...R].map(p => p.y);
+  let y0 = Math.min(0, ...ys), y1 = Math.max(1, ...ys);
+  const pas = [.5, 1, 2, 5].find(p => (y1 - y0) / p <= 5) || 10;
+  y0 = Math.floor(y0 / pas) * pas; y1 = Math.ceil(y1 / pas) * pas;
+  const g = 34, X = v => g + (v - x0) / (x1 - x0) * (L - g - 14), Y = v => 10 + (y1 - v) / (y1 - y0) * (H - 40);
+  let s = "";
+  for (let v = y0; v <= y1 + 1e-9; v += pas) s += `<line class="${Math.abs(v) < 1e-9 ? "zero" : "grille"}" x1="${g}" x2="${L - 14}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${g - 8}" y="${Y(v) + 4}" text-anchor="end">${fr(v, pas < 1 ? 1 : 0)}</text>`;
+  const d = new Date(x0); d.setDate(1); d.setMonth(d.getMonth() + 1);
+  for (; d < x1; d.setMonth(d.getMonth() + 3)) s += `<text x="${X(+d)}" y="${H - 6}" text-anchor="middle">${d.toLocaleDateString("fr-FR", { month: "short" })}</text>`;
+  s += `<path d="M${P.map(p => `${X(p.x).toFixed(1)} ${Y(p.y).toFixed(1)}`).join("L")}" fill="none" stroke="var(--j0)" stroke-width="2" stroke-linejoin="round"/>`;
+  s += R.map(p => `<circle cx="${X(Math.max(x0, p.x))}" cy="${Y(p.y)}" r="5" fill="var(--j0)" stroke="var(--fond)" stroke-width="2"/>`).join("");
+  boite.innerHTML = `<svg role="img" aria-label="Niveau de ${signe(P[0].y)} en début de saison à ${signe(P.at(-1).y)}">${s}</svg>`;
+  boite.onpointermove = boite.onpointerdown = ev => {
+    const v = x0 + (ev.clientX - boite.getBoundingClientRect().left - g) / (L - g - 14) * (x1 - x0), p = P.reduce((a, b) => Math.abs(b.x - v) < Math.abs(a.x - v) ? b : a);
+    bulle(ev, `${new Date(p.x).toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" })}<br>Niveau : ${signe(p.y)}`);
+  };
+  boite.onpointerleave = () => { $("bulle").hidden = true; };
+}
+
 /* ---------- par poste ---------- */
 const jauges = q => `<span class="jauges">${QUALITES.map((n, i) => `<span class="jauge"><span>${n}</span><span class="fond"><i style="width:${q[i]}%"></i></span><span>${q[i]}</span></span>`).join("")}</span>`;
 function postes() {
@@ -299,6 +345,7 @@ function fiche(id) {
   h += palmares(j);
   const pr = P6?.saisons[D.saison]?.profils[j.id];
   if (pr) h += `<div><h3>Son profil : ${pr.poste.toLowerCase()}</h3>${jauges(pr.qualites)}<p class="petit">${pr.rang ? `${e(pr.rang)} sur ${pr.effectif} à ce poste. ` : ""}Une note de 90 veut dire : mieux que 90 % des joueurs de ce poste.</p></div>`;
+  h += niveauFiche(j);
   if (j.volets) {
     const V = Object.entries(VOLETS).map(([k, n]) => [n, j.volets[k]]), bas = Math.min(0, ...V.map(v => v[1])), haut = Math.max(.5, ...V.map(v => v[1])), z = -bas / (haut - bas) * 100;
     h += `<div><h3>D'où vient son apport</h3>${V.map(([n, v]) => { const w = Math.abs(v) / (haut - bas) * 100;
@@ -315,12 +362,14 @@ function fiche(id) {
   f.querySelector(".fermer").onclick = () => f.close();
   if (!f.open) f.showModal();
   f.scrollTop = 0;
+  if (j.niveau) courbeNiveau($("ficheNiveau"), j.niveau);
   if (j.parcours) courbe($("ficheCourbe"), [{ j, c: "var(--j0)" }]);
 }
 $("fiche").addEventListener("click", ev => { if (ev.target === $("fiche")) $("fiche").close(); });
 $("fiche").addEventListener("close", () => { $("bulle").hidden = true; });
 $("page").addEventListener("click", ev => { const b = ev.target.closest("[data-j]"); if (b && D) fiche(b.dataset.j); });
 for (const [id, ev] of [["cherche", "input"], ["poste", "change"], ["championnat", "change"]]) $(id).addEventListener(ev, () => { montres = 15; if (D) classement(); });
+$("plusNiveaux").onclick = () => { montresN = 30; niveauListe(); };
 $("plusPostes").onclick = () => { montresP += 15; postes(); };
 $("plus").onclick = () => { montres += 20; classement(); };
 let largeur = innerWidth, attente = 0;

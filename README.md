@@ -18,6 +18,7 @@ contribution mesurée, puis comparer ce classement aux votes du Ballon d'Or.
 - `calcul/saison.py` : le modèle de mérite, le même pour toutes les saisons ; met à jour la saison en cours (`python calcul/saison.py 2026`)
 - `calcul/toutes.py` : recalcule toutes les saisons, les votants et l'application (environ 30 minutes)
 - `calcul/votants.py`, `calcul/publie.py` : modèle des votants, palmarès et fichiers de l'application
+- `calcul/niveau.py` : niveau de chaque joueur, match après match, séparé du mérite
 - `archives/v1/` : résultats et serveur de la première version
 - `donnees/votes_ballon_dor.csv` : points officiels, éditions 2018 à 2026 sauf 2020
 

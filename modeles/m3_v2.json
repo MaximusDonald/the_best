@@ -29,109 +29,109 @@
   "saison_vide"
  ],
  "coefficients": [
-  0.15039,
-  0.56693,
-  0.2643,
-  -0.09715,
-  1.24559,
-  0.54805,
-  1.12133,
-  1.2435,
-  0.12946,
-  1.04406,
-  0.53421,
-  0.63592,
-  0.67628,
-  -0.15475,
-  0.36527,
-  -1.30424
+  0.15704,
+  0.55943,
+  0.23376,
+  -0.09529,
+  1.23345,
+  0.54579,
+  1.11448,
+  1.23813,
+  0.13325,
+  1.02534,
+  0.53293,
+  0.61743,
+  0.68319,
+  -0.14772,
+  0.38027,
+  -1.29368
  ],
  "regularisation": 0.01,
  "multiplicateurs": {
-  "merite": 1.16,
-  "buts_10": 1.76,
-  "passes_10": 1.3,
+  "merite": 1.17,
+  "buts_10": 1.75,
+  "passes_10": 1.26,
   "titre_championnat": 0.91,
-  "ligue_des_champions": 3.47,
+  "ligue_des_champions": 3.43,
   "matchs_elim_C1": 1.73,
-  "matchs_elim_selection": 3.07,
-  "coupe_du_monde": 3.47,
+  "matchs_elim_selection": 3.05,
+  "coupe_du_monde": 3.45,
   "titre_continental": 1.14,
-  "prix_meilleur_joueur": 2.84,
-  "meilleur_passeur": 1.71,
-  "renommee": 1.89,
-  "elo_club": 1.97,
+  "prix_meilleur_joueur": 2.79,
+  "meilleur_passeur": 1.7,
+  "renommee": 1.85,
+  "elo_club": 1.98,
   "defenseur": 0.86,
-  "milieu": 1.44,
+  "milieu": 1.46,
   "saison_vide": 0.27
  },
  "extremes_sans_une_edition": {
   "merite": [
    1.11,
-   1.3
+   1.28
   ],
   "buts_10": [
-   1.63,
-   1.92
+   1.6,
+   1.91
   ],
   "passes_10": [
-   1.15,
-   1.47
+   1.1,
+   1.44
   ],
   "titre_championnat": [
    0.79,
    1.16
   ],
   "ligue_des_champions": [
-   2.97,
-   3.89
+   2.92,
+   3.85
   ],
   "matchs_elim_C1": [
-   1.36,
-   1.98
+   1.34,
+   1.97
   ],
   "matchs_elim_selection": [
-   2.38,
-   3.67
+   2.36,
+   3.6
   ],
   "coupe_du_monde": [
-   2.96,
-   4.32
+   2.93,
+   4.33
   ],
   "titre_continental": [
    0.83,
-   1.38
+   1.39
   ],
   "prix_meilleur_joueur": [
-   2.31,
-   3.67
+   2.25,
+   3.59
   ],
   "meilleur_passeur": [
    1.36,
-   2.33
+   2.34
   ],
   "renommee": [
-   1.61,
-   2.55
+   1.55,
+   2.52
   ],
   "elo_club": [
-   1.84,
-   2.2
+   1.85,
+   2.22
   ],
   "defenseur": [
-   0.65,
+   0.66,
    0.98
   ],
   "milieu": [
-   1.29,
-   1.64
+   1.31,
+   1.68
   ],
   "saison_vide": [
    0.2,
    0.35
   ]
  },
- "erreur_hors_edition": 3.189,
+ "erreur_hors_edition": 3.187,
  "rang_du_vainqueur": {
   "2018": 3,
   "2019": 1,
@@ -143,7 +143,7 @@
   "2026": 1
  },
  "top10_communs": {
-  "2018": 9,
+  "2018": 8,
   "2019": 6,
   "2021": 5,
   "2022": 7,
