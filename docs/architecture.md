@@ -105,3 +105,13 @@ Les trophées et les prix individuels servent à M3 (votants), pas au mérite.
 
 Les réglages du mérite (M1, M2, poids des compétitions, échelle de M1) sont figés avant
 l'ouverture des saisons de test 2024/25 et 2025/26. Toute nouvelle idée va dans `docs/v2.md`.
+
+## M3, les votants (notebook 05)
+
+- Cible : part des points du Ballon d'Or, modélisée par un softmax régularisé.
+- Entraînement : éditions 2018, 2019, 2021, 2022, 2023. Contrôle : 2024. Test : 2025 et 2026.
+- Critères : mérite, buts, passes, titres, triplé, prix de meilleur joueur, soulier d'or,
+  matchs à élimination directe, renommée (votes de l'édition précédente), niveau du club, poste.
+- Limites : les éditions 2018, 2019 et 2021 jugeaient l'année civile ; depuis 2024 chaque juré
+  classe dix joueurs au lieu de cinq ; gardiens et joueurs hors des cinq championnats exclus.
+- M3 ne modifie jamais le classement au mérite.

@@ -8,6 +8,8 @@ contribution mesurée, puis comparer ce classement aux votes du Ballon d'Or.
 - `notebooks/02_traitement.ipynb` : liens entre sources et tables propres (entrée : dataset « brut »)
 - `notebooks/03_socle_et_m2.ipynb` : buts attendus, enjeu des matchs, M2 et premier classement (entrée : dataset « traité », Internet activé)
 - `notebooks/04_m1_et_score_final.ipynb` : M1 (impact collectif) et score final (entrées : dataset « traité » et sorties du notebook 03)
+- `notebooks/05_votants_et_verdict.ipynb` : M3 (votants) et ouverture des saisons de test (mêmes entrées que le 04)
+- `donnees/votes_ballon_dor.csv` : points officiels, éditions 2018 à 2026 sauf 2020
 
 ## Où vont les fichiers
 

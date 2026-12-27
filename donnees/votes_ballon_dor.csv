@@ -1,0 +1,241 @@
+edition,saison,rang,joueur,points
+2018,2017/18,1,Luka Modrić,753
+2018,2017/18,2,Cristiano Ronaldo,478
+2018,2017/18,3,Antoine Griezmann,414
+2018,2017/18,4,Kylian Mbappé,347
+2018,2017/18,5,Lionel Messi,280
+2018,2017/18,6,Mohamed Salah,188
+2018,2017/18,7,Raphaël Varane,121
+2018,2017/18,8,Eden Hazard,119
+2018,2017/18,9,Kevin De Bruyne,29
+2018,2017/18,10,Harry Kane,25
+2018,2017/18,11,N'Golo Kanté,24
+2018,2017/18,12,Neymar,19
+2018,2017/18,13,Luis Suárez,17
+2018,2017/18,14,Thibaut Courtois,12
+2018,2017/18,15,Paul Pogba,9
+2018,2017/18,16,Sergio Agüero,7
+2018,2017/18,17,Gareth Bale,6
+2018,2017/18,18,Karim Benzema,6
+2018,2017/18,19,Roberto Firmino,4
+2018,2017/18,20,Ivan Rakitić,4
+2018,2017/18,21,Sergio Ramos,4
+2018,2017/18,22,Edinson Cavani,3
+2018,2017/18,23,Sadio Mané,3
+2018,2017/18,24,Marcelo,3
+2018,2017/18,25,Alisson,2
+2018,2017/18,26,Mario Mandžukić,2
+2018,2017/18,27,Jan Oblak,2
+2018,2017/18,28,Diego Godín,1
+2018,2017/18,29,Isco,0
+2018,2017/18,30,Hugo Lloris,0
+2019,2018/19,1,Lionel Messi,686
+2019,2018/19,2,Virgil van Dijk,679
+2019,2018/19,3,Cristiano Ronaldo,476
+2019,2018/19,4,Sadio Mané,347
+2019,2018/19,5,Mohamed Salah,178
+2019,2018/19,6,Kylian Mbappé,89
+2019,2018/19,7,Alisson,67
+2019,2018/19,8,Robert Lewandowski,44
+2019,2018/19,9,Bernardo Silva,41
+2019,2018/19,10,Riyad Mahrez,33
+2019,2018/19,11,Frenkie de Jong,31
+2019,2018/19,12,Raheem Sterling,30
+2019,2018/19,13,Eden Hazard,25
+2019,2018/19,14,Kevin De Bruyne,14
+2019,2018/19,15,Matthijs de Ligt,13
+2019,2018/19,16,Sergio Agüero,12
+2019,2018/19,17,Roberto Firmino,11
+2019,2018/19,18,Antoine Griezmann,9
+2019,2018/19,19,Trent Alexander-Arnold,8
+2019,2018/19,20,Pierre-Emerick Aubameyang,5
+2019,2018/19,21,Dušan Tadić,5
+2019,2018/19,22,Heung-min Son,4
+2019,2018/19,23,Hugo Lloris,3
+2019,2018/19,24,Kalidou Koulibaly,2
+2019,2018/19,25,Marc-André ter Stegen,2
+2019,2018/19,26,Karim Benzema,1
+2019,2018/19,27,Georginio Wijnaldum,1
+2019,2018/19,28,João Félix,0
+2019,2018/19,29,Marquinhos,0
+2019,2018/19,30,Donny van de Beek,0
+2021,2020/21,1,Lionel Messi,613
+2021,2020/21,2,Robert Lewandowski,580
+2021,2020/21,3,Jorginho,460
+2021,2020/21,4,Karim Benzema,239
+2021,2020/21,5,N'Golo Kanté,186
+2021,2020/21,6,Cristiano Ronaldo,178
+2021,2020/21,7,Mohamed Salah,121
+2021,2020/21,8,Kevin De Bruyne,73
+2021,2020/21,9,Kylian Mbappé,58
+2021,2020/21,10,Gianluigi Donnarumma,36
+2021,2020/21,11,Erling Haaland,33
+2021,2020/21,12,Romelu Lukaku,26
+2021,2020/21,13,Giorgio Chiellini,26
+2021,2020/21,14,Leonardo Bonucci,18
+2021,2020/21,15,Raheem Sterling,10
+2021,2020/21,16,Neymar,9
+2021,2020/21,17,Luis Suárez,8
+2021,2020/21,18,Simon Kjær,8
+2021,2020/21,19,Mason Mount,7
+2021,2020/21,20,Riyad Mahrez,7
+2021,2020/21,21,Bruno Fernandes,6
+2021,2020/21,22,Lautaro Martínez,6
+2021,2020/21,23,Harry Kane,4
+2021,2020/21,24,Pedri,3
+2021,2020/21,25,Phil Foden,2
+2021,2020/21,26,Gerard Moreno,1
+2021,2020/21,27,Nicolò Barella,1
+2021,2020/21,28,Rúben Dias,1
+2021,2020/21,29,Luka Modrić,0
+2021,2020/21,30,César Azpilicueta,0
+2022,2021/22,1,Karim Benzema,549
+2022,2021/22,2,Sadio Mané,193
+2022,2021/22,3,Kevin De Bruyne,175
+2022,2021/22,4,Robert Lewandowski,170
+2022,2021/22,5,Mohamed Salah,116
+2022,2021/22,6,Kylian Mbappé,85
+2022,2021/22,7,Thibaut Courtois,82
+2022,2021/22,8,Vinicius Junior,61
+2022,2021/22,9,Luka Modrić,20
+2022,2021/22,10,Erling Haaland,18
+2022,2021/22,11,Heung-min Son,5
+2022,2021/22,12,Riyad Mahrez,4
+2022,2021/22,13,Sébastien Haller,2
+2022,2021/22,14,Fabinho,2
+2022,2021/22,15,Rafael Leão,2
+2022,2021/22,16,Virgil van Dijk,1
+2022,2021/22,17,Casemiro,1
+2022,2021/22,18,Dušan Vlahović,1
+2022,2021/22,19,Luis Díaz,1
+2022,2021/22,20,Cristiano Ronaldo,0
+2022,2021/22,21,Harry Kane,0
+2022,2021/22,22,Trent Alexander-Arnold,0
+2022,2021/22,23,Phil Foden,0
+2022,2021/22,24,Bernardo Silva,0
+2022,2021/22,25,Joshua Kimmich,0
+2022,2021/22,26,Mike Maignan,0
+2022,2021/22,27,Antonio Rüdiger,0
+2022,2021/22,28,João Cancelo,0
+2022,2021/22,29,Christopher Nkunku,0
+2022,2021/22,30,Darwin Núñez,0
+2023,2022/23,1,Lionel Messi,462
+2023,2022/23,2,Erling Haaland,357
+2023,2022/23,3,Kylian Mbappé,270
+2023,2022/23,4,Kevin De Bruyne,100
+2023,2022/23,5,Rodri,57
+2023,2022/23,6,Vinicius Junior,49
+2023,2022/23,7,Julián Alvarez,28
+2023,2022/23,8,Victor Osimhen,24
+2023,2022/23,9,Bernardo Silva,20
+2023,2022/23,10,Luka Modrić,19
+2023,2022/23,11,Mohamed Salah,13
+2023,2022/23,12,Robert Lewandowski,12
+2023,2022/23,13,Yassine Bounou,10
+2023,2022/23,14,İlkay Gündoğan,8
+2023,2022/23,15,Emiliano Martínez,7
+2023,2022/23,16,Karim Benzema,6
+2023,2022/23,17,Khvicha Kvaratskhelia,6
+2023,2022/23,18,Jude Bellingham,5
+2023,2022/23,19,Harry Kane,4
+2023,2022/23,20,Lautaro Martínez,4
+2023,2022/23,21,Antoine Griezmann,4
+2023,2022/23,22,Min-jae Kim,3
+2023,2022/23,23,André Onana,2
+2023,2022/23,24,Bukayo Saka,1
+2023,2022/23,25,Josko Gvardiol,1
+2023,2022/23,26,Jamal Musiala,0
+2023,2022/23,27,Nicolò Barella,0
+2023,2022/23,28,Randal Kolo Muani,0
+2023,2022/23,29,Martin Ødegaard,0
+2023,2022/23,30,Rúben Dias,0
+2024,2023/24,1,Rodri,1170
+2024,2023/24,2,Vinicius Junior,1129
+2024,2023/24,3,Jude Bellingham,917
+2024,2023/24,4,Daniel Carvajal,550
+2024,2023/24,5,Erling Haaland,432
+2024,2023/24,6,Kylian Mbappé,420
+2024,2023/24,7,Lautaro Martínez,402
+2024,2023/24,8,Lamine Yamal,383
+2024,2023/24,9,Toni Kroos,291
+2024,2023/24,10,Harry Kane,201
+2024,2023/24,11,Phil Foden,157
+2024,2023/24,12,Florian Wirtz,101
+2024,2023/24,13,Dani Olmo,86
+2024,2023/24,14,Ademola Lookman,82
+2024,2023/24,15,Nico Williams,73
+2024,2023/24,16,Granit Xhaka,60
+2024,2023/24,17,Federico Valverde,58
+2024,2023/24,18,Emiliano Martínez,28
+2024,2023/24,19,Martin Ødegaard,16
+2024,2023/24,20,Hakan Çalhanoğlu,15
+2024,2023/24,21,Bukayo Saka,14
+2024,2023/24,22,Antonio Rüdiger,13
+2024,2023/24,23,Rúben Dias,8
+2024,2023/24,24,William Saliba,8
+2024,2023/24,25,Cole Palmer,7
+2024,2023/24,26,Declan Rice,5
+2024,2023/24,27,Vitinha,5
+2024,2023/24,28,Alejandro Grimaldo,2
+2024,2023/24,29,Artem Dovbyk,0
+2024,2023/24,30,Mats Hummels,0
+2025,2024/25,1,Ousmane Dembélé,1380
+2025,2024/25,2,Lamine Yamal,1059
+2025,2024/25,3,Vitinha,703
+2025,2024/25,4,Mohamed Salah,657
+2025,2024/25,5,Raphinha,620
+2025,2024/25,6,Achraf Hakimi,484
+2025,2024/25,7,Kylian Mbappé,378
+2025,2024/25,8,Cole Palmer,211
+2025,2024/25,9,Gianluigi Donnarumma,172
+2025,2024/25,10,Nuno Mendes,171
+2025,2024/25,11,Pedri,124
+2025,2024/25,12,Khvicha Kvaratskhelia,123
+2025,2024/25,13,Harry Kane,112
+2025,2024/25,14,Désiré Doué,74
+2025,2024/25,15,Viktor Gyökeres,56
+2025,2024/25,16,Vinicius Junior,51
+2025,2024/25,17,Robert Lewandowski,49
+2025,2024/25,18,Scott McTominay,45
+2025,2024/25,19,João Neves,40
+2025,2024/25,20,Lautaro Martínez,37
+2025,2024/25,21,Serhou Guirassy,25
+2025,2024/25,22,Alexis Mac Allister,21
+2025,2024/25,23,Jude Bellingham,21
+2025,2024/25,24,Fabián Ruiz,20
+2025,2024/25,25,Denzel Dumfries,20
+2025,2024/25,26,Erling Haaland,18
+2025,2024/25,27,Declan Rice,13
+2025,2024/25,28,Virgil van Dijk,7
+2025,2024/25,29,Florian Wirtz,5
+2025,2024/25,30,Michael Olise,4
+2026,2025/26,1,Harry Kane,1055
+2026,2025/26,2,Kylian Mbappé,1027
+2026,2025/26,3,Lamine Yamal,881
+2026,2025/26,4,Rodri,726
+2026,2025/26,5,Lionel Messi,612
+2026,2025/26,6,Khvicha Kvaratskhelia,541
+2026,2025/26,7,Ousmane Dembélé,418
+2026,2025/26,8,Erling Haaland,378
+2026,2025/26,9,Michael Olise,296
+2026,2025/26,10,Fabián Ruiz,201
+2026,2025/26,11,Jude Bellingham,107
+2026,2025/26,12,Pau Cubarsí,101
+2026,2025/26,13,Achraf Hakimi,65
+2026,2025/26,14,Vitinha,59
+2026,2025/26,15,Declan Rice,57
+2026,2025/26,16,Ferran Torres,44
+2026,2025/26,17,Vinicius Junior,26
+2026,2025/26,18,Marc Cucurella,16
+2026,2025/26,19,João Neves,15
+2026,2025/26,20,Willian Pacho,12
+2026,2025/26,21,Gabriel Magalhães,11
+2026,2025/26,22,Lautaro Martínez,11
+2026,2025/26,23,Nuno Mendes,8
+2026,2025/26,24,Luis Díaz,8
+2026,2025/26,25,Marquinhos,7
+2026,2025/26,26,Dayot Upamecano,5
+2026,2025/26,27,Bruno Fernandes,5
+2026,2025/26,28,Julián Quiñones,4
+2026,2025/26,29,Sadio Mané,2
+2026,2025/26,30,William Saliba,2
