@@ -239,12 +239,11 @@ function postes() {
   $("onglets").innerHTML = s ? Object.keys(PLURIEL).map(p => `<button data-p="${p}" aria-pressed="${p === posteVu}">${PLURIEL[p]}</button>`).join("") : "";
   $("onglets").querySelectorAll("button").forEach(b => b.onclick = () => { posteVu = b.dataset.p; montresP = 10; postes(); });
   if (!s) {
-    $("postesNote").textContent = "Pas encore disponible pour cette saison : nos sources actuelles n'en couvrent que les premières journées.";
+    $("postesNote").textContent = "Pas encore disponible pour cette saison.";
     $("postes").innerHTML = ""; $("plusPostes").hidden = true; return;
   }
   const g = s.postes[posteVu], L = g.joueurs;
-  $("postesNote").textContent = `${g.effectif} joueurs classés. Une note de 90 veut dire : mieux que 90 % d'entre eux.` +
-    (s.etat === "partielle" ? " Saison partielle : la récupération et les duels s'arrêtent en février 2025." : "");
+  $("postesNote").textContent = `${g.effectif} joueurs classés. Une note de 90 veut dire : mieux que 90 % d'entre eux.`;
   $("postes").innerHTML = L.slice(0, montresP).map(j => {
     const t = `<span class="n">${j.rang}</span><span class="j">${ech(j.nom)}<small>${ech(j.club)}<br>${j.bas === j.haut ? `${e(j.bas)} quels que soient les poids` : `Entre ${e(j.bas)} et ${e(j.haut)} selon les poids`}</small></span>${jauges(j.qualites)}`;
     return j.id && par(j.id) ? `<button class="ligneP" data-j="${ech(j.id)}">${t}</button>` : `<div class="ligneP">${t}</div>`;
@@ -281,7 +280,7 @@ function fiche(id) {
     <div class="fCorps"><div class="chiffres">${c.map(([a, b]) => `<div><b>${b}</b>${a}</div>`).join("")}</div>`;
   h += palmares(j);
   const pr = P6?.saisons[D.saison]?.profils[j.id];
-  if (pr) h += `<div><h3>Son profil : ${pr.poste.toLowerCase()}</h3>${jauges(pr.qualites)}<p class="petit">${pr.rang ? `${e(pr.rang)} sur ${pr.effectif} à ce poste. ` : ""}Une note de 90 veut dire : mieux que 90 % des joueurs de ce poste, en championnat.</p></div>`;
+  if (pr) h += `<div><h3>Son profil : ${pr.poste.toLowerCase()}</h3>${jauges(pr.qualites)}<p class="petit">${pr.rang ? `${e(pr.rang)} sur ${pr.effectif} à ce poste. ` : ""}Une note de 90 veut dire : mieux que 90 % des joueurs de ce poste.</p></div>`;
   if (j.volets) {
     const V = Object.entries(VOLETS).map(([k, n]) => [n, j.volets[k]]), bas = Math.min(0, ...V.map(v => v[1])), haut = Math.max(.5, ...V.map(v => v[1])), z = -bas / (haut - bas) * 100;
     h += `<div><h3>D'où vient son apport</h3>${V.map(([n, v]) => { const w = Math.abs(v) / (haut - bas) * 100;
