@@ -100,3 +100,8 @@ Un match ordinaire de championnat vaut 1.
 Score = M2 + échelle x M1. L'échelle est apprise sur l'entraînement.
 Ces poids sont un choix de valeurs ; ils ne sont pas réglés pour reproduire le Ballon d'Or.
 Les trophées et les prix individuels servent à M3 (votants), pas au mérite.
+
+## Gel de la v1 (27 décembre 2026)
+
+Les réglages du mérite (M1, M2, poids des compétitions, échelle de M1) sont figés avant
+l'ouverture des saisons de test 2024/25 et 2025/26. Toute nouvelle idée va dans `docs/v2.md`.
