@@ -83,8 +83,21 @@ Trois saisons, c'est peu : ce repère donne un ordre de grandeur.
 
 ## [ ] Étape 4 : modèle des votants v2
 
-- Ajouter la « saison sans titre, sans titre de buteur et sans record » (votes multipliés par 0,4 dans l'essai).
-- Tester les prix de championnat et les trophées UEFA.
+**Règles fixées le 27 décembre 2026, avant le calcul.**
+
+- **Données** : tous les joueurs évalués (environ 900 par saison) des huit éditions 2018 à 2026, sans 2020, recalculés avec la source Opta. Le premier essai ne portait que sur
+  les joueurs de l'application, en partie choisis parce qu'ils avaient des votes : son résultat (votes multipliés par 0,4) est à confirmer.
+- **Mesure** : chaque édition est prédite par un modèle qui ne l'a pas vue. On compare l'erreur (entropie croisée) à celle des critères de la v1, réappris sur les mêmes données.
+- **Un critère est gardé** s'il réduit l'erreur moyenne d'au moins 0,02 **et** l'améliore sur au moins 6 éditions sur 8.
+- **Ordre des essais**, chacun ajouté à ce qui est déjà gardé :
+  1. saison vide : ni titre, ni titre de buteur, ni record ;
+  2. prix du meilleur joueur d'un des cinq championnats ;
+  3. joueur UEFA de l'année (remis avant le vote, jusqu'en 2023) ;
+  4. Ligue Europa et Ligue Conférence ;
+  5. record ;
+  6. modèle allégé, sans coupe nationale, triplé ni meilleur buteur : gardé s'il ne fait pas moins bien.
+- Les prix remis en même temps que le Ballon d'Or ou après (Kopa, Gerd Müller, The Best) sont exclus : on ne les connaîtrait pas.
+- Le vrai test de cette v2 sera le Ballon d'Or 2027 : ces huit éditions servent à la construire.
 
 ## [ ] Étape 5 : mérite v2
 
