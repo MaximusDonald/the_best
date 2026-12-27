@@ -40,7 +40,8 @@ def tableau(o, s, precedent):
             manquants.append(n)
         return max(k, key=lambda i: t.score[i]) if k else None
     ensemble = lambda L: {trouve(n, True) for n in L} - {None}
-    clubs = pd.concat([M[["home_team_id", "home_team"]].set_axis(["i", "n"], axis=1), M[["away_team_id", "away_team"]].set_axis(["i", "n"], axis=1)]).drop_duplicates("i").set_index("i").n
+    L_ = M[M.competition.isin(LIGUES)]
+    clubs = pd.concat([L_[["home_team_id", "home_team"]].set_axis(["i", "n"], axis=1), L_[["away_team_id", "away_team"]].set_axis(["i", "n"], axis=1)]).drop_duplicates("i").set_index("i").n
     par = d[d.type == "club"].groupby(["player_id", "team_id"]).minutes.sum()
     par = par[par >= 450].reset_index()
     def joueurs_de(cles):
@@ -77,7 +78,7 @@ def tableau(o, s, precedent):
         if i is not None:
             X.loc[i, "renommee"] = np.sqrt(v / max(precedent.values()))
     i = M.set_index("match_id")
-    cl = d[d.type == "club"]
+    cl = d[(d.type == "club") & d.competition.isin([*LIGUES, "Ligue des champions"])]
     niveau = pd.Series(np.where(cl.domicile, cl.match_id.map(i.Eh_c), cl.match_id.map(i.Ea_c)), index=cl.index)
     X["elo_club"] = (niveau.groupby(cl.player_id).mean().reindex(t.index) - niveau.mean()).fillna(0) / 100
     X["defenseur"], X["milieu"] = (t.poste == "Defender").astype(float), (t.poste == "Midfield").astype(float)
@@ -133,7 +134,9 @@ def hors_edition(D, cols, eds=EDITIONS):
     return out
 
 def prevoit(o, s, precedent):
-    """Part de votes prevue par la v2 (modeles/m3_v2.json) pour une saison terminee dont calcul/palmares.py est rempli."""
+    """Part de votes prevue par la v2 (modeles/m3_v2.json) pour une saison terminee dont calcul/palmares.py est rempli.
+
+    o : resultat de saison.calcule(..., options=saison.V1). Les votes suivent mieux ce merite que la v2 (erreur 3,14 contre 3,18)."""
     m = json.loads((MODELES / "m3_v2.json").read_text(encoding="utf-8"))
     X, noms, _, info = tableau(o, s, precedent)
     p = pd.Series(part(X[m["colonnes"]].to_numpy(float), np.array(m["coefficients"])), index=X.index)

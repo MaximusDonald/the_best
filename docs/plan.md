@@ -116,7 +116,7 @@ Trois saisons, c'est peu : ce repère donne un ordre de grandeur.
 - **Limites** : l'idée est venue de ces mêmes éditions, et huit éditions, c'est peu. Les prix de championnat sont incomplets (Liga avant 2023/24 surtout).
 - La v1 reste affichée pour les saisons passées. La v2 sert à partir de 2026/27.
 
-## [ ] Étape 5 : mérite v2
+## [x] Étape 5 : mérite v2
 
 **Règles fixées le 27 décembre 2026, avant le calcul.** La v1 reste figée pour les saisons jusqu'à 2025/26 ; la v2 du mérite servira à partir de 2026/27.
 
@@ -152,8 +152,31 @@ un joueur moyen marque 18 % de plus que prévu en Bundesliga, 0 % en Liga. L'att
 - Correction : les buts attendus d'une compétition sont multipliés par (buts marqués + 100) / (buts prévus + 100), sur la saison et les deux précédentes.
 - Gardé si la corrélation ne baisse pas de plus de 0,005, avec l'ancienne cible comme avec la cible corrigée, **et** si l'écart entre championnats se réduit sur 2023/24-2025/26.
 
+**Résultat (27 décembre 2026)**, 10 436 joueurs-saisons. Corrélation avec la seconde moitié de saison :
+
+| Version | Corrélation | Écart avec la précédente | Saisons améliorées | Décision |
+|---|---|---|---|---|
+| Départ (version B) | 0,3345 | | | |
+| 1. + coupes nationales, supercoupes | 0,3317 | -0,0029 (± 0,0038) | 5 sur 9 | **gardé** |
+| 2. + Ligue Europa, Ligue Conférence | 0,3332 | +0,0015 (± 0,0020) | 6 sur 9 | **gardé** |
+| 3. + xG partout | 0,3434 | **+0,0102** (± 0,0019) | 9 sur 9 | **gardé** |
+| 4. + penalty obtenu | 0,3448 | +0,0013 (± 0,0011) | 5 sur 9 | **gardé** |
+| 5. + niveau de buts par compétition | 0,3421 | -0,0026 (± 0,0006) | 1 sur 9 | écarté |
+
+- **Buts attendus** des clubs des cinq championnats, sur les saisons de contrôle (réel / prévu) : coupes nationales 1,07 après une correction de -17 points Elo pour les divisions
+  inférieures ; Ligue Europa et Conférence réunies 1,08, mais Ligue Europa seule 1,11.
+- **Essai 5 écarté malgré sa règle** : il la respecte à la lettre, mais ne corrige presque rien (Bundesliga 1,20 à 1,18) et prévoit moins bien 8 saisons sur 9.
+- **Effet sur le classement** : 8 joueurs communs dans le top 10 de 2025/26 et de 2026/27, 10 en 2024/25, 6 en 2023/24.
+- **Votants** : ils suivent mieux l'ancien mérite (erreur 3,14 contre 3,18). Le modèle de l'étape 4 reste inchangé et se calcule avec les options de la v1.
+
+**Problèmes ouverts**
+
+- L'attendu reste trop bas là où l'on marque beaucoup : Bundesliga, Premier League et surtout Ligue des champions. Les joueurs de ces compétitions sont un peu avantagés, en v1 comme en v2.
+- Le Community Shield et les supercoupes d'Allemagne et d'Italie manquent dans la source : seules celles d'Espagne et de France comptent.
+- Avant 2022/23, des matchs de coupe manquent en Italie et en France.
+
 ## [ ] Étape 6 : verdict
 
-- Remplir `calcul/palmares.py` pour 2026/27 (titres, buteurs, prix), puis lancer `votants.prevoit`.
+- Remplir `calcul/palmares.py` pour 2026/27 (titres, buteurs, prix), puis lancer `votants.prevoit` sur un calcul fait avec les options de la v1.
 - À la fin de 2026/27, figer la v2 et déposer la prévision **avant** l'annonce du Ballon d'Or 2027.
 - Comparer ensuite au vote.

@@ -11,7 +11,7 @@ const VOLETS = { finition: "Finition", creation: "Création", construction: "Con
 const CRITERES = { matchs_elim_selection: "4 matchs à élimination directe en sélection", prix_meilleur_joueur: "Meilleur joueur d'un tournoi", ligue_des_champions: "Ligue des champions gagnée",
   elo_club: "Club plus fort de 100 points Elo", coupe_du_monde: "Coupe du monde gagnée", titre_continental: "Titre continental", buts_10: "10 buts de plus", renommee: "Renommée (votes précédents)",
   matchs_elim_C1: "7 matchs à élimination directe en C1", merite: "Meilleur score au mérite", meilleur_passeur: "Meilleur passeur du championnat", passes_10: "10 passes décisives de plus" };
-const COMP = { C1: "Ligue des champions", CM: "Coupe du monde", CH: "Championnat", SE: "Sélection" };
+const COMP = { C1: "Ligue des champions", CM: "Coupe du monde", CH: "Championnat", SE: "Sélection", CN: "Coupe nationale", SU: "Supercoupe", EU: "Autre coupe d'Europe" };
 const PREMIERE = 2017, DERNIERE = 2026;
 
 const CLUB = { "Società Sportiva Lazio S.p.A.": "Lazio", "Associazione Sportiva Roma": "AS Roma" };
@@ -229,6 +229,7 @@ function filtres() {
   $("filtres").hidden = D.joueurs.length <= 10;
   if ($("filtres").hidden) { $("cherche").value = $("poste").value = $("championnat").value = ""; }
   $("classementNote").textContent = "Le score compte les buts créés au-dessus de l'attendu, à poste, équipe et adversaire comparables. Les grands matchs pèsent plus." +
+    (D.merite_v2 ? " Nouveau en 2026/27 : les coupes nationales, les supercoupes et toutes les coupes d'Europe comptent. On juge les matchs joués, pas les titres." : "") +
     (D.niveau === "complet" ? ` ${D.candidats} joueurs évalués.` : " Liste partielle : les statistiques complètes arrivent avec le calcul détaillé.");
 }
 function classement() {
@@ -299,7 +300,7 @@ function fiche(id) {
   const pr = P6?.saisons[D.saison]?.profils[j.id];
   if (pr) h += `<div><h3>Son profil : ${pr.poste.toLowerCase()}</h3>${jauges(pr.qualites)}<p class="petit">${pr.rang ? `${e(pr.rang)} sur ${pr.effectif} à ce poste. ` : ""}Une note de 90 veut dire : mieux que 90 % des joueurs de ce poste.</p></div>`;
   if (j.volets) {
-    const V = Object.entries(VOLETS).map(([k, n]) => [n, j.volets[k]]), bas = Math.min(0, ...V.map(v => v[1])), haut = Math.max(.5, ...V.map(v => v[1])), z = -bas / (haut - bas) * 100;
+    const V = Object.entries(VOLETS).map(([k, n]) => [k === "penaltys" && D.merite_v2 ? "Penaltys tirés et obtenus" : n, j.volets[k]]), bas = Math.min(0, ...V.map(v => v[1])), haut = Math.max(.5, ...V.map(v => v[1])), z = -bas / (haut - bas) * 100;
     h += `<div><h3>D'où vient son apport</h3>${V.map(([n, v]) => { const w = Math.abs(v) / (haut - bas) * 100;
       return `<div class="volet"><span>${n}</span><span class="axe" style="--z:${z}%"><i style="width:${w}%;left:${v < 0 ? z - w : z}%;border-radius:${v < 0 ? "4px 0 0 4px" : "0 4px 4px 0"}"></i></span><span>${signe(v)}</span></div>`; }).join("")}
       <p class="petit">En buts au-dessus de l'attendu. Le score final retire la moyenne des candidats (${fr(D.moyenne)}).</p></div>`;

@@ -1,4 +1,4 @@
-"""Merite d'une saison, terminee ou en cours, avec les donnees Opta. Version B du notebook 07 : rien n'est reentraine.
+"""Merite d'une saison, terminee ou en cours, avec les donnees Opta. Modeles de la v1, sans reentrainement ; OPTIONS ajoute les choix de la v2 (docs/plan.md, etape 5).
 
     python calcul/saison.py 2026                     saison 2026/27 a ce jour
     python calcul/saison.py 2025 --jusqu-a 2025-12-27   la saison 2025/26 telle qu'on l'aurait vue ce jour-la
@@ -25,14 +25,27 @@ L5 = {"EPL": "Premier League", "La_Liga": "La Liga", "Serie_A": "Serie A", "Bund
 LIGUES = list(L5.values())
 TOURNOIS = {"World_Cup": "FIFA World Cup", "UEFA_Euros": "UEFA Euro", "Copa_America": "Copa America", "AFCON": "African Cup of Nations"}
 NOMS = {**L5, "UCL": "Ligue des champions", **TOURNOIS}
+COUPES = {"FA_Cup": "FA Cup", "Copa_del_Rey": "Coupe du Roi", "DFB_Pokal": "Coupe d'Allemagne", "Coppa_Italia": "Coupe d'Italie", "Coupe_de_France": "Coupe de France", "League_Cup": "Coupe de la Ligue anglaise"}
+SUPERCOUPES = {"Supercopa": "Supercoupe d'Espagne", "Trophee_Champions": "Trophée des champions", "UEFA_Super_Cup": "Supercoupe d'Europe", "FIFA_Intercontinental_Cup": "Coupe intercontinentale"}
+EUROPE = {"UEL": "Ligue Europa", "Conference_League": "Ligue Conférence"}
+AJOUTS = {**COUPES, **SUPERCOUPES, **EUROPE}
+# Merite v2 : chaque ajout peut etre coupe. Tous a False : version B de l'etape 1, qui retrouve la v1.
+V1 = {"coupes": False, "europe": False, "xg_partout": False, "penalty_obtenu": False}
+OPTIONS = {k: True for k in V1}                           # les quatre essais gardes a l'etape 5
 MINUTES_PLEINES, MINUTES_M1 = 1800, 900
 R = json.loads((MODELES / "opta_reglages.json").read_text(encoding="utf-8"))
 B = {k: np.array(v) for k, v in R["poisson"].items()}
 OFF = R["niveau_championnats"]
+DIVISIONS = R.get("divisions_inferieures", 0.0)            # clubs hors des cinq championnats, en coupe nationale
 XG_TOURNOIS = {("FIFA World Cup", 2017), ("FIFA World Cup", 2022), ("UEFA Euro", 2020), ("UEFA Euro", 2023), ("Copa America", 2023), ("African Cup of Nations", 2023)}
 INTERVALLES = {"part_xg": [0.25, 0.75], "rho": [0.2, 0.8], "alpha": [0.0, 3.0], "coef_construction": [0.0, 0.5], "coef_penalty": [0.25, 0.75], "gamma": [0.5, 1.5], "force_m1": [0.5, 1.5]}
 CENTRE = {k: sum(v) / 2 for k, v in INTERVALLES.items()}
-POIDS_TOUR = {"club": (1.5, 1.75, 2.0, 2.5, 3.0, 4.0), "mondial": (2.0, 2.25, 2.5, 3.0, 3.5, 5.0), "continent": (1.6, 1.8, 2.0, 2.4, 2.8, 4.0)}
+POIDS_TOUR = {"club": (1.5, 1.75, 2.0, 2.5, 3.0, 4.0), "mondial": (2.0, 2.25, 2.5, 3.0, 3.5, 5.0), "continent": (1.6, 1.8, 2.0, 2.4, 2.8, 4.0),
+              "coupe": (0.5, 0.5, 0.75, 1.0, 1.25, 2.0), "coupe_ligue": (0.5, 0.5, 0.5, 0.75, 1.0, 1.5), "supercoupe": (1.0, 1.0, 1.0, 1.0, 1.0, 1.25), "super_europe": (1.25, 1.25, 1.25, 1.25, 1.25, 1.5),
+              "europa": (1.0, 1.25, 1.5, 1.75, 2.25, 3.0), "conference": (0.75, 1.0, 1.1, 1.25, 1.5, 2.0)}
+def genre(c):
+    return ("mondial" if c == "FIFA World Cup" else "continent" if c in TOURNOIS.values() else "coupe_ligue" if c == "Coupe de la Ligue anglaise" else "coupe" if c in COUPES.values()
+            else "super_europe" if c in ("Supercoupe d'Europe", "Coupe intercontinentale") else "supercoupe" if c in SUPERCOUPES.values() else "europa" if c == "Ligue Europa" else "conference" if c == "Ligue Conférence" else "club")
 REG, ECHELLE, N_CTRL = 120, 0.5, 7
 PENTE = np.exp(B["club"][0]) * B["club"][1] / 400
 GRAND = {"Goalkeeper": "Goalkeeper", "Centre-Back": "Defender", "Left-Back": "Defender", "Right-Back": "Defender", "Defensive Midfield": "Midfield", "Central Midfield": "Midfield",
@@ -54,7 +67,37 @@ def lam(g, a, b, t=0.0):
     return np.exp(B[g][0] + B[g][1] * (np.asarray(a) - np.asarray(b)) / 400 + B[g][2] * np.asarray(t))
 
 # ---------- matchs et tours ----------
-def calendrier(brut, s, jusqu_a):
+def tours_europe(x, a, cp):
+    """Tours d'une coupe d'Europe par la date (rangs 0 a 5), sans attendre le tirage au sort."""
+    md = x.date.dt.month * 100 + x.date.dt.day + np.where(x.date.dt.year > a, 0, -2000)
+    if a == 2019:                                            # saison interrompue : fin de tournoi en aout 2020
+        q, d, f = (810, 818, 823) if cp == "UCL" else (810, 815, 821)
+        t = np.select([md >= f, md >= d, md >= q, md >= 301, md >= 205], [5, 4, 3, 2, 1], 0)
+        fin = md >= f
+    else:
+        t = np.select([md >= 422, md >= 401, md >= 301, md >= 205], [4, 3, 2, 1], 0)
+        fin = (x.date == x.date.max()) & (md >= 515)
+    if cp == "UCL" and a < 2024:                             # pas de barrages : les 8es commencent en fevrier
+        t = np.where(t == 1, 2, t)
+    return np.where(fin & (fin.sum() == 1), 5, t)
+
+# Debut habituel des 8es, quarts et demies (mois x 100 + jour, + 1200 apres le Nouvel An) : sert tant que la coupe n'est pas finie
+TOURS_COUPE = {"DFB_Pokal": (1201, 1401, 1601), "Coppa_Italia": (1201, 1401, 1501), "Copa_del_Rey": (1310, 1401, 1409), "FA_Cup": (1425, 1515, 1615), "Coupe_de_France": (1401, 1425, 1601), "League_Cup": (1020, 1210, 1304)}
+def tours_coupe(x, a, cp):
+    """Tours d'une coupe : en remontant depuis la finale si elle est jouee, sinon par la date."""
+    paire = [frozenset(p) for p in zip(x.home_team_id, x.away_team_id)]
+    x = x.assign(paire=paire)
+    q = x.groupby("paire").agg(a=("date", "min"), b=("date", "max")).sort_values("b")
+    if x.home_score.notna().all() and 2 <= q.b.iloc[-1].month <= 8 and q.b.iloc[-1].year > a and (q.b == q.b.iloc[-1]).sum() == 1:
+        dist = {}
+        for p in reversed(list(q.index)):
+            suite = [k for k in dist if k & p and q.a[k] > q.b[p]]
+            dist[p] = dist[min(suite, key=lambda k: q.a[k])] + 1 if suite else (0 if not dist else 9)
+        return np.array([max(5 - dist[p], 0) if dist[p] <= 3 else 0 for p in x.paire])
+    md = x.date.dt.month * 100 + x.date.dt.day + np.where(x.date.dt.year > a, 1200, 0)
+    return np.select([md >= k for k in TOURS_COUPE[cp][::-1]], [4, 3, 2], 0)
+
+def calendrier(brut, s, jusqu_a, options=V1):
     """Tous les matchs de s-3 a s. Apres `jusqu_a`, les scores sont effaces : ces matchs restent a jouer."""
     fx = pd.read_parquet(telecharge(brut, "opta_fixtures.parquet", OPTA), columns=["match_id", "match_date", "match_status", "home_team", "away_team", "home_team_id", "away_team_id", "home_score", "away_score", "competition", "season"])
     fx["date"] = pd.to_datetime(fx.match_date.astype(str).str[:10])
@@ -62,34 +105,33 @@ def calendrier(brut, s, jusqu_a):
         fx[k] = pd.to_numeric(fx[k], errors="coerce")
         fx.loc[(fx.date > jusqu_a) | ~fx.match_status.isin(["Played", "Awarded"]), k] = np.nan
     fx = fx[~fx.match_status.eq("Cancelled")].drop_duplicates("match_id").sort_values(["date", "match_id"])
-    mt = fx[fx.competition.isin(NOMS)].copy()
+    noms = {**NOMS, **({**COUPES, **SUPERCOUPES} if options["coupes"] else {}), **(EUROPE if options["europe"] else {})}
+    mt = fx[fx.competition.isin(noms)].copy()
     debut = mt.groupby(["competition", "season"]).date.transform("min")
-    mt["saison"] = np.where(mt.competition.isin([*L5, "UCL"]), mt.season.str[:4], (debut.dt.year - (debut.dt.month < 8)).astype(str)).astype(int)
-    mt = mt[mt.saison.between(s - 3, s)].copy()
+    mt["saison"] = np.where(~mt.competition.isin(TOURNOIS), mt.season.str[:4], (debut.dt.year - (debut.dt.month < 8)).astype(str)).astype(int)
+    mt = mt[mt.saison.between(s - 3, s) & (~mt.competition.isin(AJOUTS) | mt.saison.eq(s))].copy()
     mt["type"], mt["tour"] = np.where(mt.competition.isin(TOURNOIS), "selection", "club"), 0
     hors = []
-    for (cp, a), x in mt[mt.competition.isin(["UCL", *TOURNOIS])].groupby(["competition", "saison"]):
+    for (cp, a), x in mt[mt.competition.isin(["UCL", *TOURNOIS, *AJOUTS])].groupby(["competition", "saison"]):
         x = x.sort_values(["date", "match_id"])
-        if cp == "UCL":                                      # par la date : marche aussi quand la suite n'est pas encore tiree au sort
-            x = x[x.date >= pd.Timestamp(a, 9, 3)] if a != 2020 else x[x.date >= pd.Timestamp(2020, 10, 15)]
+        if cp in ("UCL", *EUROPE):                           # par la date : marche aussi quand la suite n'est pas encore tiree au sort
+            x = x[x.date >= (pd.Timestamp(a, 9, 3) if a != 2020 else pd.Timestamp(2020, 10, 15))]
             hors += [i for i in mt.index[(mt.competition == cp) & (mt.saison == a)] if i not in set(x.index)]
-            ko = x[x.date >= pd.Timestamp(a + 1, 2, 5)]
-            md = ko.date.dt.month * 100 + ko.date.dt.day
-            if a >= 2020:
-                mt.loc[ko.index, "tour"] = np.select([md >= 520, md >= 422, md >= 401, (md >= 301) | (a < 2024)], [5, 4, 3, 2], 1)
-                continue
-            plan = [(5, 1), (4, 2), (3, 4), (2, 16)] if a == 2019 else [(5, 1), (4, 4), (3, 8), (2, 16)]
-        else:
-            n = len(x)
-            plan = [(5, 1)] + ([(0, 1)] if cp != "UEFA_Euros" else []) + [(4, 2), (3, 4)] + ([(2, 8)] if cp != "Copa_America" else []) + ([(1, 16)] if n > 100 else [])
-            if x.home_score.isna().any() and (x.date.max() - x.date.min()).days < 20:
-                plan = []                                     # tournoi commence, tableau final pas encore connu
+            mt.loc[x.index, "tour"] = tours_europe(x, a, cp)
+            continue
+        if cp in AJOUTS:
+            mt.loc[x.index, "tour"] = tours_coupe(x, a, cp) if cp in COUPES else np.where(np.arange(len(x)) == len(x) - 1, 5, 4) if cp != "FIFA_Intercontinental_Cup" or x.date.max().month == 12 else 4
+            continue
+        n = len(x)
+        plan = [(5, 1)] + ([(0, 1)] if cp != "UEFA_Euros" else []) + [(4, 2), (3, 4)] + ([(2, 8)] if cp != "Copa_America" else []) + ([(1, 16)] if n > 100 else [])
+        if x.home_score.isna().any() and (x.date.max() - x.date.min()).days < 20:
+            plan = []                                     # tournoi commence, tableau final pas encore connu
         reste = list(x.index)
         for rang, k in plan:
             mt.loc[reste[-k:], "tour"] = rang
             reste = reste[:-k]
     mt = mt.drop(index=hors)
-    mt["competition"] = mt.competition.map(NOMS)
+    mt["competition"] = mt.competition.map(noms)
     return fx, mt.reset_index(drop=True)
 
 # ---------- niveau des clubs et des selections ----------
@@ -260,16 +302,17 @@ ACTIONS = {"tacles": "wonTackle", "interceptions": "interception", "recuperation
 def joueurs(brut, mt, s):
     """Une ligne par joueur et par match joue de la saison s."""
     joue = mt[(mt.saison == s) & mt.home_score.notna()].set_index("match_id")
-    ident = ["match_id", "player_id", "player_name", "first_name", "last_name", "team_id", "team_name", "position", "position_side", "team_formation", "minsPlayed", "gameStarted", "goals", "goalAssist", "competition", "season"]
+    ident = ["match_id", "player_id", "player_name", "first_name", "last_name", "team_id", "team_name", "position", "position_side", "team_formation", "minsPlayed", "gameStarted", "goals", "goalAssist", "penaltyWon", "competition", "season"]
     jm = pq.read_table(telecharge(brut, "opta_player_stats.parquet", OPTA), columns=[*ident, *dict.fromkeys([*OUTILS, *ACTIONS.values()])],
                        filters=[("match_id", "in", list(joue.index)), ("minsPlayed", ">", 0)]).to_pandas().drop_duplicates(["match_id", "player_id"]).reset_index(drop=True)
     jm = jm.rename(columns={"minsPlayed": "minutes", "goals": "buts", "goalAssist": "passes_d", "competition": "code"})
     for k in ("saison", "competition", "type", "date", "tour"):
         jm[k] = jm.match_id.map(joue[k])
-    chiffres = ["buts", "passes_d", *dict.fromkeys([*OUTILS, *ACTIONS.values()])]
+    chiffres = ["buts", "passes_d", "penaltyWon", *dict.fromkeys([*OUTILS, *ACTIONS.values()])]
     jm[chiffres] = jm[chiffres].fillna(0)
     jm["domicile"] = jm.team_id == jm.match_id.map(joue.home_team_id)
     v = tirs(brut, list(joue.index))
+    jm["tirs_xg"] = jm.match_id.isin(v[v.xg > 0].match_id)
     v = v[~v.csc].assign(np=lambda d: d.xg.where(~d.pen, 0.0), pm=lambda d: d.pen & d.is_goal).groupby(["match_id", "player_id"]).agg(npxg=("np", "sum"), pen_tentes=("pen", "sum"), penaltys=("pm", "sum"))
     jm = jm.join(v, on=["match_id", "player_id"]).fillna({"npxg": 0, "pen_tentes": 0, "penaltys": 0})
     jm["npxg"] *= R["echelle_xg"]
@@ -277,6 +320,8 @@ def joueurs(brut, mt, s):
     cle = ["code", "season", "team_id", "player_id"]
     cles = jm.totalAttAssist + 2 * jm.bigChanceCreated + 1e-3 * jm.minutes / 90
     jm["xa"] = jm.join(xm.rename("xa_s"), on=cle).xa_s.fillna(0).to_numpy() * cles / cles.groupby([jm[k] for k in cle]).transform("sum") * R["echelle_xa"]
+    sans = ~jm.code.isin(xm.index.get_level_values(0))       # coupes : xA absente, estimee avec la valeur moyenne d'une passe cle
+    jm.loc[sans, "xa"] = cles[sans] * jm.xa[~sans].sum() / cles[~sans].sum()
     # poste le plus joue
     p, cote, trois = jm.position, jm.position_side.isin(["Left", "Right"]), jm.team_formation.astype(str).str[0].isin(["3", "5"])
     pointes = jm.assign(a=p.eq("Striker")).groupby(["match_id", "team_id"]).a.transform("sum")
@@ -311,13 +356,13 @@ def contexte(mt, jm, s, rng):
     enjeu = {}
     for _, x in M[M.competition.isin(LIGUES)].groupby("competition"):
         enjeu.update(enjeux_championnat(x, lam, rng))
-    val = difficulte(M.assign(Eh=M.Eh_c, Ea=M.Ea_c), lam, R["difficulte_maximale"], rng)
+    val = difficulte(M[~M.competition.isin(AJOUTS.values())].assign(Eh=M.Eh_c, Ea=M.Ea_c), lam, R["difficulte_maximale"], rng)
     d["enjeu"] = [enjeu.get((a, b), 0.0) * val[(c, s)] if c in LIGUES else 0.0 for a, b, c in zip(jm.match_id, jm.team_id, jm.competition)]
     return d
 
 # ---------- M1 : l'equipe avec et sans le joueur ----------
-def segments(brut, mt, s):
-    M = mt[(mt.type == "club") & mt.home_score.notna()]
+def segments(brut, mt, s, xg_partout=False):
+    M = mt[(mt.type == "club") & mt.home_score.notna() & ~mt.competition.isin(AJOUTS.values())]
     ids = list(M.match_id)
     st = pq.read_table(telecharge(brut, "opta_player_stats.parquet", OPTA), columns=["match_id", "team_id", "player_id", "minsPlayed", "gameStarted"], filters=[("match_id", "in", ids), ("minsPlayed", ">", 0)]).to_pandas()
     xi = {k: set(v) for k, v in st[st.gameStarted.eq(1)].groupby(["match_id", "team_id"]).player_id}
@@ -348,7 +393,7 @@ def segments(brut, mt, s):
                     else:
                         terrain[r.team_id].discard(r.player_id)
             k, av = (sm > a) & (sm <= z), (sm <= a) & but
-            seg.append((m.saison, m.competition in LIGUES, m.Eh_c, m.Ea_c, z - a, sorted(terrain[H]), sorted(terrain[A]), (k & but & cote).sum(), (k & but & ~cote).sum(),
+            seg.append((m.saison, xg_partout or m.competition in LIGUES, m.Eh_c, m.Ea_c, z - a, sorted(terrain[H]), sorted(terrain[A]), (k & but & cote).sum(), (k & but & ~cote).sum(),
                         (av & cote).sum() - (av & ~cote).sum(), len(terrain[H]) - len(terrain[A]), np_xg[k & chez].sum(), np_xg[k & ~chez].sum()))
     seg = pd.DataFrame(seg, columns=["saison", "axg", "elo_h", "elo_a", "duree", "H", "A", "buts_h", "buts_a", "ecart_avant", "avantage_num", "xg_h", "xg_a"])
     return seg[seg.duree > 0]
@@ -409,9 +454,8 @@ def impact(seg, s, mini):
     return x, [m["noms"][q] for q in g], C
 
 # ---------- score ----------
-def merite(jm, ctx, seg, s, avancement, tirages, rng):
-    mini, mini1 = MINUTES_PLEINES * avancement, MINUTES_M1 * avancement
-    x1, noms_c, C = impact(seg, s, mini1)
+def prepare(jm, ctx, s, options):
+    """Attendus de chaque joueur dans chaque match et colonnes du score."""
     MOD = {k: lgb.Booster(model_file=str(MODELES / f"m2_{k}.txt")) for k in ("buts", "xg", "passes", "xa", "constr")}
     cats = MOD["buts"].pandas_categorical[0]
     parts = sum(t * (jm[f] / jm.groupby(["match_id", "team_id"])[f].transform("sum").clip(lower=1)) for f, t in R["construction"].items())
@@ -421,10 +465,20 @@ def merite(jm, ctx, seg, s, avancement, tirages, rng):
         X = pd.DataFrame({"sp": pd.Categorical(jm.sp.where(jm.sp.isin(cats), "inconnu"), categories=cats), "minutes": jm.minutes, "lam": ctx[a], "lam_a": ctx[b], "titu": jm.gameStarted.fillna(0).astype(int), "est_sel": jm.type.eq("selection").astype(int)})
         for k, m in MOD.items():
             d[f"p_{k}_{r}"] = m.predict(X, raw_score=True) + base
-    genre = np.where(d.competition.eq("FIFA World Cup"), "mondial", np.where(d.type.eq("selection"), "continent", "club"))
-    d["poids_tour"] = [1.0 if c in LIGUES else POIDS_TOUR[g][t] for c, g, t in zip(d.competition, genre, d.tour)]
+    d["poids_tour"] = [1.0 if c in LIGUES else POIDS_TOUR[genre(c)][t] for c, t in zip(d.competition, d.tour)]
     d["a_xg"] = d.competition.isin(LIGUES) | np.array([(c, s) in XG_TOURNOIS for c in d.competition])
+    if options["xg_partout"]:
+        d["a_xg"] = d.tirs_xg
     d["npg"], d["pen_net"] = (d.buts - d.penaltys).clip(lower=0), d.penaltys - (d.pen_tentes - d.penaltys).clip(lower=0)
+    if options["penalty_obtenu"]:                            # la moitie d'un penalty (0,76 but) au joueur fauche, moins la moyenne de son poste
+        moyen = d.penaltyWon.groupby(d.sp).sum() / d.minutes.groupby(d.sp).sum()
+        d["pen_net"] = d.pen_net + 0.76 * (d.penaltyWon - d.sp.map(moyen) * d.minutes)
+    return d, MOD
+
+def merite(jm, ctx, seg, s, avancement, tirages, rng, options=V1):
+    mini, mini1 = MINUTES_PLEINES * avancement, MINUTES_M1 * avancement
+    x1, noms_c, C = impact(seg, s, mini1)
+    d, MOD = prepare(jm, ctx, s, options)
     d = d[d.poste.ne("Goalkeeper")]
     mn, ml = d.groupby("player_id").minutes.sum(), d[d.competition.isin(LIGUES)].groupby("player_id").minutes.sum()
     dans = set(noms_c)
@@ -463,16 +517,19 @@ def merite(jm, ctx, seg, s, avancement, tirages, rng):
     t["rang_poste"] = t.groupby("poste").score.rank(ascending=False).astype(int)
     return t, d, float(total.mean())
 
-def calcule(brut, s, jusqu_a, tirages=10000):
+def calcule(brut, s, jusqu_a, tirages=10000, options=None):
+    options = options or OPTIONS
     rng, t0 = np.random.default_rng(42), time.time()
     dit = lambda m: print(f"[{time.time() - t0:4.0f} s] {m}", flush=True)
-    fx, mt = calendrier(brut, s, jusqu_a)
+    fx, mt = calendrier(brut, s, jusqu_a, options)
     mt = mt.join(elo_clubs(brut, fx), on="match_id")
     q = mt.type.eq("selection").to_numpy()
     mt.loc[q, ["Eh", "Ea"]] = elo_selections(brut, mt[q])
     ligue = {(r.saison, i): r.competition for r in mt[mt.competition.isin(LIGUES)].itertuples() for i in (r.home_team_id, r.away_team_id)}
+    grand = np.array([(a, h) in ligue or (a, v) in ligue for a, h, v in zip(mt.saison, mt.home_team_id, mt.away_team_id)])
+    mt = mt[~mt.competition.isin(AJOUTS.values()) | grand].reset_index(drop=True)      # coupes : seuls comptent les matchs d'un club des cinq championnats
     for c in ("home", "away"):
-        mt[f"E{c[0]}_c"] = mt[f"E{c[0]}"] + [OFF.get(ligue.get(k), 0.0) for k in zip(mt.saison, mt[f"{c}_team_id"])]
+        mt[f"E{c[0]}_c"] = mt[f"E{c[0]}"] + [OFF[ligue[k]] if k in ligue else DIVISIONS if cp in COUPES.values() else 0.0 for cp, k in zip(mt.competition, zip(mt.saison, mt[f"{c}_team_id"]))]
     mt["Eh_brut"], mt["Ea_brut"] = mt.Eh, mt.Ea
     lg = mt[(mt.saison == s) & mt.competition.isin(LIGUES)]
     avancement = float(lg.home_score.notna().mean())
@@ -481,9 +538,9 @@ def calcule(brut, s, jusqu_a, tirages=10000):
     jm = joueurs(brut, mt, s)
     ctx = contexte(mt, jm, s, rng)
     dit(f"{len(jm)} lignes joueur-match, enjeu simule")
-    seg = segments(brut, mt, s)
+    seg = segments(brut, mt, s, options["xg_partout"])
     dit(f"{len(seg)} periodes de jeu")
-    t, d, moyenne = merite(jm, ctx, seg, s, avancement, tirages, rng)
+    t, d, moyenne = merite(jm, ctx, seg, s, avancement, tirages, rng, options)
     dit(f"{len(t)} joueurs classes")
     return {"t": t, "d": d, "jm": jm, "moyenne": moyenne, "avancement": avancement, "fini": bool(fini), "dernier": lg.date[lg.home_score.notna()].max(), "matchs": mt[mt.saison == s]}
 
@@ -491,7 +548,7 @@ def calcule(brut, s, jusqu_a, tirages=10000):
 USAGE = {"Mohamed Zabiri": "Yassir Zabiri", "Alexander Freeman": "Alex Freeman", "Jacob Maguire": "Harry Maguire", "Matthew Targett": "Matt Targett", "Matthew Doherty": "Matt Doherty", "Marc Kempf": "Marc-Oliver Kempf", "Nicolás Paz": "Nico Paz", "Treymaurice Nyoni": "Trey Nyoni", "Dayotchanculle Upamecano": "Dayot Upamecano", "Jonathan Evans": "Jonny Evans", "Daniel Carvajal": "Dani Carvajal", "Badobre Agbadou": "Emmanuel Agbadou", "Addji Guéhi": "Marc Guéhi", "Alexander Iwobi": "Alex Iwobi",
          "Diop Spence": "Djed Spence", "Oluwafikayomi Tomori": "Fikayo Tomori", "Onyinye Ndidi": "Wilfred Ndidi", "Mathis Cherki": "Rayan Cherki", "Xavier Simons": "Xavi Simons", "Joseph Gomez": "Joe Gomez", "Yeray": "Yeray Álvarez",
          "Kevin Abraham": "Tammy Abraham", "Yuri": "Yuri Berchiche"}
-CODE = {"Ligue des champions": "C1", "FIFA World Cup": "CM"}
+CODE = {"Ligue des champions": "C1", "FIFA World Cup": "CM", **{c: "CH" for c in LIGUES}, **{c: "CN" for c in COUPES.values()}, **{c: "SU" for c in SUPERCOUPES.values()}, **{c: "EU" for c in EUROPE.values()}}
 
 def nom_complet(court, prenom):
     """« K. Mbappé » devient « Kylian Mbappé »."""
@@ -516,16 +573,16 @@ def exporte(o, s, jusqu_a, dossier):
         J.append({"id": ident[i], "nom": noms[i], "club": club.get(i), "championnat": x.championnat, "poste": x.poste, "rang": int(x["rang"]), "rang_poste": int(x.rang_poste), "score": r(x.score), "p1": r(x.p1, 3), "p3": r(x.p3, 3), "p10": r(x.p10, 3),
                   "minutes": int(x.minutes), "matchs": len(m), "buts": int(x.buts), "passes": int(x.passes), "penaltys": int(m.penaltys.sum()), "buts_xg": int(g.npg.sum()), "xg": r(g.npxg.sum()), "passes_xg": int(g.passes_d.sum()), "xa": r(g.xa.sum()),
                   "volets": {"finition": r(x.finition, 2), "creation": r(x.creation, 2), "construction": r(x.construction, 2), "penaltys": r(x.penaltys_v, 2), "impact": r(x.impact, 2)}, "rang_officiel": None, "points": 0, "rang_votants": None, "part_votants": None,
-                  "parcours": [[str(a)[:10], r(b, 2), int(c), int(e), CODE.get(k, "CH" if k in LIGUES else "SE")] for a, b, c, e, k in zip(m.date, m.apport, m.buts, m.passes_d, m.competition)]})
+                  "parcours": [[str(a)[:10], r(b, 2), int(c), int(e), CODE.get(k, "SE")] for a, b, c, e, k in zip(m.date, m.apport, m.buts, m.passes_d, m.competition)]})
     lg = o["matchs"][o["matchs"].competition.isin(LIGUES)]
     mult = json.loads((MODELES / "m3_v2.json").read_text(encoding="utf-8"))["multiplicateurs"]
-    sortie = {"saison": s, "libelle": f"{s}/{s + 1 - 2000}", "edition": s + 1, "niveau": "complet", "candidats": len(t), "moyenne": r(o["moyenne"], 3),
+    sortie = {"saison": s, "libelle": f"{s}/{s + 1 - 2000}", "edition": s + 1, "niveau": "complet", "merite_v2": True, "candidats": len(t), "moyenne": r(o["moyenne"], 3),
               "en_cours": None if o["fini"] else {"dernier_match": str(o["dernier"])[:10], "avancement": r(o["avancement"], 3), "matchs_joues": int(lg.home_score.notna().sum()), "matchs_total": len(lg), "minutes_min": round(MINUTES_PLEINES * o["avancement"])},
               "joueurs": J, "officiel": [], "votants": {"statut": "a_venir", "mesures": None, "correlation_merite": None}, "multiplicateurs": mult}
     ecrit = lambda f, x, **k: (dossier / f).write_text(json.dumps(x, ensure_ascii=False, allow_nan=False, **k), encoding="utf-8")
     ecrit(f"saison_{s}.json", sortie)
     P = json.loads((dossier / "postes.json").read_text(encoding="utf-8"))
-    rp = postes.classe(jm, ACTIONS, LIGUES, MINUTES_PLEINES * o["avancement"], np.random.default_rng(42))
+    rp = postes.classe(jm[~jm.competition.isin(AJOUTS.values())], ACTIONS, LIGUES, MINUTES_PLEINES * o["avancement"], np.random.default_rng(42))
     P["saisons"][str(s)] = postes.volet_application(rp, noms, ident, o["avancement"])
     ecrit("postes.json", P, separators=(",", ":"))
     print("Ecrit :", f"saison_{s}.json,", len(J), "joueurs ; en tete :", ", ".join(f"{j['nom']} {j['score']}" for j in J[:10]))

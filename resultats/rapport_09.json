@@ -1,0 +1,46 @@
+{
+ "joueurs_saisons": 10436,
+ "correlation": {
+  "depart": 0.3345,
+  "coupes": 0.3317,
+  "coupes_europe": 0.3332,
+  "xg_partout": 0.3434,
+  "penalty_obtenu": 0.3448,
+  "niveau_de_buts": 0.3421
+ },
+ "ecarts": {
+  "coupes": [
+   -0.0029,
+   0.0038,
+   5
+  ],
+  "europe": [
+   0.0015,
+   0.002,
+   6
+  ],
+  "xg_partout": [
+   0.0102,
+   0.0019,
+   9
+  ],
+  "penalty_obtenu": [
+   0.0013,
+   0.0011,
+   5
+  ],
+  "niveau_de_buts": [
+   -0.0026,
+   0.0006,
+   1
+  ]
+ },
+ "lecture_ecarts": "ecart, incertitude, saisons ameliorees sur 9",
+ "divisions_inferieures": -17.1,
+ "retenus": [
+  "coupes",
+  "europe",
+  "xg_partout",
+  "penalty_obtenu"
+ ]
+}
