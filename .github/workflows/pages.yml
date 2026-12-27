@@ -1,0 +1,27 @@
+# Met en ligne application/web sur GitHub Pages a chaque modification.
+name: Site
+on:
+  push:
+    branches: [main]
+    paths: ["application/web/**", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.publication.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: application/web
+      - id: publication
+        uses: actions/deploy-pages@v4
