@@ -6,6 +6,7 @@ contribution mesurée, puis comparer ce classement aux votes du Ballon d'Or.
 - [Règles et architecture](docs/architecture.md)
 - [Application « Mérite ou vote »](application/README.md)
 - [Résultats de la v1](docs/resultats_v1.md)
+- [Plan de la suite](docs/plan.md)
 - [Axes d'amélioration](docs/v2.md)
 - `notebooks/01_collecte_brute.ipynb` : collecte et contrôle de couverture
 - `notebooks/02_traitement.ipynb` : liens entre sources et tables propres (entrée : dataset « brut »)
@@ -13,6 +14,7 @@ contribution mesurée, puis comparer ce classement aux votes du Ballon d'Or.
 - `notebooks/04_m1_et_score_final.ipynb` : M1 (impact collectif) et score final (entrées : dataset « traité » et sorties du notebook 03)
 - `notebooks/05_votants_et_verdict.ipynb` : M3 (votants) et ouverture des saisons de test (mêmes entrées que le 04)
 - `notebooks/06_postes.ipynb` : classement par poste et profil des joueurs (aucune entrée, Internet activé)
+- `notebooks/07_source_opta.ipynb` : la v1 recalculée avec la source Opta, qui suit la saison en cours (aucune entrée, Internet activé)
 - `donnees/votes_ballon_dor.csv` : points officiels, éditions 2018 à 2026 sauf 2020
 
 ## Où vont les fichiers

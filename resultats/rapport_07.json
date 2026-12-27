@@ -1,0 +1,414 @@
+{
+ "elo": {
+  "matchs": 5644,
+  "clubs_5_ligues_relies": 1.0,
+  "nous": {
+   "tous": 0.6208,
+   "championnats": 0.6203,
+   "C1": 0.6276,
+   "gain": [
+    0.0,
+    0.0
+   ],
+   "gain_C1": [
+    0.0,
+    0.0
+   ]
+  },
+  "ce": {
+   "tous": 0.6201,
+   "championnats": 0.6207,
+   "C1": 0.6119,
+   "gain": [
+    0.0008,
+    0.001
+   ],
+   "gain_C1": [
+    0.0157,
+    0.008
+   ]
+  },
+  "mel": {
+   "tous": 0.6189,
+   "championnats": 0.6194,
+   "C1": 0.6133,
+   "gain": [
+    0.0019,
+    0.0008
+   ],
+   "gain_C1": [
+    0.0143,
+    0.007
+   ]
+  },
+  "melange_garde": true
+ },
+ "tirs": {
+  "matchs_avec_tirs": 0.9996,
+  "buts_retrouves": 1.0019,
+  "xa_trouvee": 0.72
+ },
+ "niveau_championnats_nous": {
+  "Premier League": 114.4,
+  "La Liga": 147.2,
+  "Serie A": 130.6,
+  "Bundesliga": 131.4,
+  "Ligue 1": 57.1
+ },
+ "niveau_championnats_mel": {
+  "Premier League": 1.6,
+  "La Liga": -2.9,
+  "Serie A": 2.6,
+  "Bundesliga": 2.1,
+  "Ligue 1": -1.1
+ },
+ "joueurs_v1_retrouves": "600 sur 603",
+ "echelle": {
+  "xg": 1.019,
+  "xa": 1.329,
+  "accord_xg": 0.992,
+  "accord_xa": 0.937,
+  "construction": {
+   "accurateFwdZonePass": 1.65,
+   "accurateBackZonePass": 0.58,
+   "finalThirdEntries": 0.0
+  }
+ },
+ "segments": {
+  "matchs": 0.9995,
+  "scores_reconstruits": 0.9994
+ },
+ "2023_A": {
+  "joueurs": 67,
+  "candidats": [
+   865,
+   865
+  ],
+  "buts_a_1_pres": 1.0,
+  "accord_rangs": 0.756,
+  "accord_scores": 0.847,
+  "top10": 8,
+  "top30": 23,
+  "premier_v1_chez_nous": 1,
+  "notre_premier_en_v1": 1,
+  "volets": {
+   "finition": 0.83,
+   "creation": 0.91,
+   "construction": 0.61,
+   "penaltys": 0.98,
+   "impact": 0.97
+  },
+  "valide": false,
+  "dix_premiers": [
+   "Harry Kane 29.1",
+   "Vinicius Junior 20.3",
+   "Jude Bellingham 20.0",
+   "Kai Lukas Havertz 19.5",
+   "Cole Palmer 19.1",
+   "Rodri 19.1",
+   "Phil Foden 18.2",
+   "Bukayo Saka 18.1",
+   "Martin Ødegaard 17.9",
+   "Kylian Mbappé 17.4"
+  ]
+ },
+ "2023_B": {
+  "joueurs": 67,
+  "candidats": [
+   865,
+   865
+  ],
+  "buts_a_1_pres": 1.0,
+  "accord_rangs": 0.748,
+  "accord_scores": 0.844,
+  "top10": 8,
+  "top30": 23,
+  "premier_v1_chez_nous": 1,
+  "notre_premier_en_v1": 1,
+  "volets": {
+   "finition": 0.83,
+   "creation": 0.91,
+   "construction": 0.61,
+   "penaltys": 0.98,
+   "impact": 0.97
+  },
+  "valide": false,
+  "dix_premiers": [
+   "Harry Kane 28.3",
+   "Vinicius Junior 20.1",
+   "Jude Bellingham 19.7",
+   "Kai Lukas Havertz 19.4",
+   "Rodri 19.2",
+   "Cole Palmer 18.9",
+   "Martin Ødegaard 18.0",
+   "Phil Foden 17.9",
+   "Bukayo Saka 17.8",
+   "Kylian Mbappé 17.1"
+  ]
+ },
+ "2023_C": {
+  "joueurs": 67,
+  "candidats": [
+   865,
+   865
+  ],
+  "buts_a_1_pres": 1.0,
+  "accord_rangs": 0.763,
+  "accord_scores": 0.838,
+  "top10": 7,
+  "top30": 23,
+  "premier_v1_chez_nous": 1,
+  "notre_premier_en_v1": 1,
+  "volets": {
+   "finition": 0.82,
+   "creation": 0.88,
+   "construction": 0.65,
+   "penaltys": 0.98,
+   "impact": 0.95
+  },
+  "valide": false,
+  "dix_premiers": [
+   "Harry Kane 27.3",
+   "Kylian Mbappé 22.7",
+   "Kai Lukas Havertz 20.7",
+   "Vinicius Junior 19.4",
+   "Rodri 19.2",
+   "Cole Palmer 18.8",
+   "Jude Bellingham 18.1",
+   "Martin Ødegaard 17.7",
+   "Erling Haaland 17.2",
+   "Phil Foden 16.8"
+  ]
+ },
+ "2024_A": {
+  "joueurs": 66,
+  "candidats": [
+   871,
+   860
+  ],
+  "buts_a_1_pres": 1.0,
+  "accord_rangs": 0.845,
+  "accord_scores": 0.962,
+  "top10": 9,
+  "top30": 24,
+  "premier_v1_chez_nous": 1,
+  "notre_premier_en_v1": 1,
+  "volets": {
+   "finition": 0.99,
+   "creation": 0.95,
+   "construction": 0.71,
+   "penaltys": 0.98,
+   "impact": 0.98
+  },
+  "valide": false,
+  "dix_premiers": [
+   "Raphinha 45.6",
+   "Ousmane Dembélé 37.9",
+   "Mohamed Salah 28.7",
+   "Achraf Hakimi 25.0",
+   "Harry Kane 24.3",
+   "Serhou Guirassy 20.0",
+   "Désiré Doué 19.6",
+   "Lamine Yamal 18.1",
+   "Bradley Barcola 17.4",
+   "Robert Lewandowski 16.3"
+  ]
+ },
+ "2024_B": {
+  "joueurs": 66,
+  "candidats": [
+   871,
+   860
+  ],
+  "buts_a_1_pres": 1.0,
+  "accord_rangs": 0.859,
+  "accord_scores": 0.965,
+  "top10": 9,
+  "top30": 24,
+  "premier_v1_chez_nous": 1,
+  "notre_premier_en_v1": 1,
+  "volets": {
+   "finition": 0.99,
+   "creation": 0.95,
+   "construction": 0.73,
+   "penaltys": 0.98,
+   "impact": 0.98
+  },
+  "valide": false,
+  "dix_premiers": [
+   "Raphinha 45.4",
+   "Ousmane Dembélé 37.8",
+   "Mohamed Salah 27.7",
+   "Achraf Hakimi 25.1",
+   "Harry Kane 24.1",
+   "Serhou Guirassy 20.0",
+   "Désiré Doué 19.6",
+   "Lamine Yamal 17.6",
+   "Bradley Barcola 17.4",
+   "Robert Lewandowski 15.9"
+  ]
+ },
+ "2024_C": {
+  "joueurs": 66,
+  "candidats": [
+   871,
+   860
+  ],
+  "buts_a_1_pres": 1.0,
+  "accord_rangs": 0.754,
+  "accord_scores": 0.941,
+  "top10": 8,
+  "top30": 21,
+  "premier_v1_chez_nous": 1,
+  "notre_premier_en_v1": 1,
+  "volets": {
+   "finition": 0.96,
+   "creation": 0.93,
+   "construction": 0.77,
+   "penaltys": 0.98,
+   "impact": 0.97
+  },
+  "valide": false,
+  "dix_premiers": [
+   "Raphinha 40.0",
+   "Ousmane Dembélé 33.5",
+   "Mohamed Salah 28.7",
+   "Achraf Hakimi 24.6",
+   "Harry Kane 24.0",
+   "Bradley Barcola 22.0",
+   "Serhou Guirassy 19.5",
+   "Robert Lewandowski 18.3",
+   "Michael Olise 18.1",
+   "Désiré Doué 17.9"
+  ]
+ },
+ "2025_A": {
+  "joueurs": 69,
+  "candidats": [
+   909,
+   907
+  ],
+  "buts_a_1_pres": 1.0,
+  "accord_rangs": 0.916,
+  "accord_scores": 0.966,
+  "top10": 8,
+  "top30": 26,
+  "premier_v1_chez_nous": 1,
+  "notre_premier_en_v1": 1,
+  "volets": {
+   "finition": 0.98,
+   "creation": 0.96,
+   "construction": 0.59,
+   "penaltys": 0.97,
+   "impact": 0.97
+  },
+  "valide": true,
+  "dix_premiers": [
+   "Kylian Mbappé 45.9",
+   "Michael Olise 42.0",
+   "Harry Kane 37.9",
+   "Erling Haaland 32.2",
+   "Ousmane Dembélé 28.9",
+   "Khvicha Kvaratskhelia 27.6",
+   "Luis Díaz 25.8",
+   "Jude Bellingham 23.6",
+   "Enzo Fernández 21.1",
+   "Deniz Undav 18.3"
+  ]
+ },
+ "2025_B": {
+  "joueurs": 69,
+  "candidats": [
+   909,
+   907
+  ],
+  "buts_a_1_pres": 1.0,
+  "accord_rangs": 0.912,
+  "accord_scores": 0.966,
+  "top10": 8,
+  "top30": 26,
+  "premier_v1_chez_nous": 1,
+  "notre_premier_en_v1": 1,
+  "volets": {
+   "finition": 0.98,
+   "creation": 0.96,
+   "construction": 0.6,
+   "penaltys": 0.97,
+   "impact": 0.97
+  },
+  "valide": true,
+  "dix_premiers": [
+   "Kylian Mbappé 45.1",
+   "Michael Olise 41.9",
+   "Harry Kane 37.6",
+   "Erling Haaland 31.6",
+   "Ousmane Dembélé 29.2",
+   "Khvicha Kvaratskhelia 27.6",
+   "Luis Díaz 25.7",
+   "Jude Bellingham 23.1",
+   "Enzo Fernández 21.1",
+   "Deniz Undav 18.1"
+  ]
+ },
+ "2025_C": {
+  "joueurs": 69,
+  "candidats": [
+   909,
+   907
+  ],
+  "buts_a_1_pres": 1.0,
+  "accord_rangs": 0.884,
+  "accord_scores": 0.948,
+  "top10": 7,
+  "top30": 26,
+  "premier_v1_chez_nous": 1,
+  "notre_premier_en_v1": 1,
+  "volets": {
+   "finition": 0.94,
+   "creation": 0.91,
+   "construction": 0.64,
+   "penaltys": 0.97,
+   "impact": 0.95
+  },
+  "valide": false,
+  "dix_premiers": [
+   "Kylian Mbappé 41.4",
+   "Michael Olise 40.9",
+   "Harry Kane 31.6",
+   "Erling Haaland 30.3",
+   "Luis Díaz 28.8",
+   "Ousmane Dembélé 22.6",
+   "Lamine Yamal 20.7",
+   "Jude Bellingham 20.5",
+   "Vinicius Junior 20.1",
+   "Enzo Fernández 19.5"
+  ]
+ },
+ "repere_hasard_2023": [
+  0.56,
+  0.67,
+  0.76
+ ],
+ "repere_hasard_2024": [
+  0.6,
+  0.69,
+  0.79
+ ],
+ "repere_hasard_2025": [
+  0.63,
+  0.73,
+  0.82
+ ],
+ "etape_1_validee": {
+  "A": true,
+  "B": true,
+  "C": false
+ },
+ "seuils": {
+  "buts_a_1_pres": 0.98,
+  "accord_rangs": 0.9,
+  "top10": 7,
+  "top30": 21,
+  "premier": 3
+ }
+}
