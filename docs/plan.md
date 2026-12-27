@@ -42,15 +42,36 @@ Validée pour la saison demandée, avec trois réserves :
 
 ClubElo est gardé (détail dans v2.md). La version avec les xG de la Ligue des champions (C) n'atteint pas le seuil (0,88) : elle change le modèle, elle sera jugée à l'étape 5.
 
-## [ ] Étape 2 : saison 2026/27 en cours
+## [x] Étape 2 : saison 2026/27 en cours
 
-- Calculer le mérite provisoire et l'ajouter à l'application, marqué « en cours ».
-- Utiliser la version B validée à l'étape 1.
-- Minimum de minutes proportionnel à l'avancement de la saison.
+Script : `python calcul/saison.py 2026`, environ une minute et demie de calcul après le téléchargement. Réglages de la version B figés dans `modeles/opta_reglages.json`, rien n'est réentraîné.
+
+- Minimum de minutes proportionnel à l'avancement : 772 au 26 décembre 2026 (751 matchs de championnat sur 1 752).
+- La course au titre simule aussi les matchs restants. Les tours de Ligue des champions sont déduits des dates.
+- Pas de prévision du vote en cours de saison : titres et prix manquent encore.
+
+**Contrôles**
+
+| Contrôle | Résultat |
+|---|---|
+| Le script redonne 2025/26 de l'étape 1 | accord des rangs 0,9995, mêmes 12 premiers |
+| Buts en Liga de Raphinha, Mbappé et Yamal | 24, 17 et 12, comme les sources publiques |
+| Saisons 2017/18 à 2025/26 de l'application | inchangées |
+
+**Que vaut un classement de fin décembre ?** Même calcul arrêté au 27 décembre des trois saisons passées :
+
+| Saison | Rang en décembre du futur premier | Top 10 de décembre encore dans le top 10 final | Encore dans le top 30 |
+|---|---|---|---|
+| 2023/24 | 1er | 3 | 9 |
+| 2024/25 | 2e | 4 | 10 |
+| 2025/26 | 1er | 5 | 9 |
+
+Trois saisons, c'est peu : ce repère donne un ordre de grandeur.
 
 ## [ ] Étape 3 : mise à jour depuis l'interface
 
 - Une action GitHub refait le calcul et remet le site à jour, à la demande ou à date fixe.
+- L'action lancera `calcul/saison.py`, puis publiera les deux fichiers modifiés.
 - Aucun jeton dans la page : le bouton mène à l'action GitHub.
 
 ## [ ] Étape 4 : modèle des votants v2

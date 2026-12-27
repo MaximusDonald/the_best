@@ -126,6 +126,7 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
 .chiffres div{font-size:14px;color:var(--gris);line-height:1.3}
 .chiffres b{display:block;font-size:26px;font-weight:750;color:var(--encre);line-height:1.15}
 .volet{display:grid;grid-template-columns:112px minmax(0,1fr) 48px;gap:10px;align-items:center;min-height:32px}
+.avance{height:14px;background:var(--trait);margin:4px 0 14px}.avance i{display:block;height:100%;background:var(--mBleu)}
 .volet .axe{position:relative;height:14px}
 .volet .axe::before{content:"";position:absolute;left:var(--z);top:-9px;bottom:-9px;width:1px;background:var(--gris)}
 .volet .axe i{position:absolute;top:0;bottom:0;background:var(--mBleu)}
