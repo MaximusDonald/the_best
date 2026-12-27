@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Mérite ou vote</title>
+<meta name="claude:search" content="Application interactive en français qui classe les meilleurs footballeurs d'une saison au mérite et compare ce classement aux votes du Ballon d'Or. On choisit une saison de 2017/18 à 2025/26, puis on explore classement, écarts avec les votants, parcours et fiches de joueurs. Deux grands aplats bleu et or ouvrent la page.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%232348c7' d='M0 0h16v32H0z'/%3E%3Cpath fill='%23f5b81c' d='M16 0h16v32H16z'/%3E%3C/svg%3E">
+<link rel="preload" href="archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="haut">
+  <div class="cadre barre">
+    <h1>Mérite ou vote</h1>
+    <p>Le meilleur joueur de la saison, selon notre modèle et selon le Ballon d'Or</p>
+  </div>
+  <nav class="cadre saisons" aria-label="Choisir une saison">
+    <button class="pas" id="avant" aria-label="Saison précédente">‹</button>
+    <div class="piste" id="piste" role="group"></div>
+    <button class="pas" id="apres" aria-label="Saison suivante">›</button>
+  </nav>
+</header>
+
+<main id="page" aria-busy="true">
+  <section id="tache" class="tache" hidden aria-live="polite"></section>
+  <section id="duel" class="duel"></section>
+
+  <section class="cadre bloc" id="ecarts">
+    <h2>Mérite et vote, face à face</h2>
+    <p class="note" id="ecartsNote"></p>
+    <div class="face" id="face"></div>
+    <p class="legende" id="faceLegende"></p>
+  </section>
+
+  <section class="cadre bloc" id="parcoursBloc">
+    <h2>Le film de la saison</h2>
+    <p class="note">Apport cumulé match après match, en buts au-dessus de ce qu'on attend d'un joueur dans la même situation. Compare jusqu'à trois joueurs.</p>
+    <div class="puces" id="puces"></div>
+    <div class="graphe" id="parcours"></div>
+  </section>
+
+  <section class="cadre bloc" id="classementBloc">
+    <h2>Classement au mérite</h2>
+    <p class="note" id="classementNote"></p>
+    <div class="filtres" id="filtres">
+      <label for="cherche">Joueur <input id="cherche" type="search" placeholder="Nom" autocomplete="off"></label>
+      <label for="poste">Poste <select id="poste"><option value="">Tous</option><option value="Attack">Attaquants</option><option value="Midfield">Milieux</option><option value="Defender">Défenseurs</option></select></label>
+      <label for="championnat" id="champLabel">Championnat <select id="championnat"><option value="">Tous</option></select></label>
+    </div>
+    <div id="classement"></div>
+    <button class="plus" id="plus" hidden>Afficher plus de joueurs</button>
+  </section>
+
+  <section class="cadre bloc" id="votantsBloc">
+    <h2>Ce qui pèse dans les votes</h2>
+    <p class="note">Par combien chaque critère multiplie les votes d'un joueur, à critères égaux par ailleurs. Appris sur les Ballons d'Or 2018 à 2024 : retiens l'ordre de grandeur.</p>
+    <div class="deux">
+      <div id="criteres"></div>
+      <div id="previsions"></div>
+    </div>
+  </section>
+
+  <section class="cadre bloc limites">
+    <h2>Avant de conclure</h2>
+    <ul>
+      <li>La première version mesure surtout l'apport offensif. Le travail défensif d'un milieu ou d'un défenseur y est presque invisible.</li>
+      <li>Les gardiens et les joueurs hors des cinq grands championnats ne sont pas évalués.</li>
+      <li>Il faut au moins 1 800 minutes dans la saison pour être classé.</li>
+      <li>Une saison va d'août à juillet, tournois de sélections compris.</li>
+    </ul>
+    <p><a href="https://github.com/MaximusDonald/the_best">Méthode, code et résultats sur GitHub</a></p>
+  </section>
+</main>
+<dialog id="fiche" aria-labelledby="ficheNom"></dialog>
+<div id="bulle" class="bulle" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

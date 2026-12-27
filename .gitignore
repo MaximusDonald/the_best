@@ -7,3 +7,5 @@ kaggle.json
 access_token
 .ipynb_checkpoints/
 __pycache__/
+
+stockage/

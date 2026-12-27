@@ -1,0 +1,12 @@
+# Serveur
+fastapi>=0.115
+uvicorn>=0.30
+# Collecte et modèles (les notebooks)
+kagglehub
+pandas>=2.2
+numpy
+scipy
+scikit-learn
+lightgbm
+pyarrow
+requests
