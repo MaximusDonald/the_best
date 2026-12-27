@@ -157,3 +157,20 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
 .palmares ul{list-style:none;padding:0;display:grid;gap:5px}
 .palmares li{padding-left:18px;position:relative;line-height:1.35;font-weight:600}
 .palmares li::before{content:"";position:absolute;left:0;top:.35em;width:9px;height:9px;border-radius:50%;background:var(--or)}
+
+.onglets{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0 4px}
+.onglets button{min-height:44px;padding:0 14px;border:1.5px solid var(--trait);border-radius:6px;background:none;font-weight:600}
+.onglets button[aria-pressed=true]{background:var(--encre);color:var(--fond);border-color:var(--encre)}
+#postes{margin-top:14px}
+.ligneP{display:grid;grid-template-columns:38px minmax(0,1fr) minmax(0,1.6fr);gap:8px 14px;align-items:center;width:100%;padding:14px 0;border:0;border-top:1px solid var(--trait);background:none;text-align:left}
+button.ligneP:hover{background:var(--voile)}
+.ligneP .n{font-size:27px;font-weight:800;font-stretch:78%;font-variant-numeric:tabular-nums;align-self:start}
+.ligneP .j{font-weight:650;line-height:1.2}
+.ligneP small{display:block;font-weight:400;font-size:14px;color:var(--gris);line-height:1.35;margin-top:2px}
+.jauges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 28px}
+.jauge{display:grid;grid-template-columns:92px minmax(0,1fr) 28px;gap:8px;align-items:center;font-size:14px;line-height:1.3}
+.jauge>span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.jauge .fond{height:8px;border-radius:4px;background:color-mix(in srgb,var(--mBleu) 16%,transparent);overflow:hidden}
+.jauge i{display:block;height:100%;border-radius:4px;background:var(--mBleu)}
+.fCorps .jauges{grid-template-columns:1fr;gap:8px}
+@media(max-width:700px){.ligneP{grid-template-columns:30px minmax(0,1fr)}.ligneP .jauges{grid-column:2;grid-template-columns:1fr;gap:5px}}

@@ -16,6 +16,9 @@ const PREMIERE = 2017, DERNIERE = 2025;
 
 const CLUB = { "Società Sportiva Lazio S.p.A.": "Lazio", "Associazione Sportiva Roma": "AS Roma" };
 
+const QUALITES = ["Récupération", "Duels", "Relance", "Création"];
+const PLURIEL = { "Milieu": "Milieux", "Milieu offensif": "Milieux offensifs", "Défenseur central": "Défenseurs centraux", "Latéral": "Latéraux" };
+let P6 = null, posteVu = "Milieu", montresP = 10;
 let T = {}, D = null, S = null, serveur = false, niveaux = {}, choisis = [], montres = 15, minuteur = 0, demande = 0, essaye = false;
 const par = id => D.joueurs.find(j => j.id === id);
 
@@ -27,6 +30,7 @@ async function json(url, options) {
 }
 async function demarre() {
   const trophees = json("donnees/trophees.json").then(t => { T = t; }).catch(() => { });
+  const postes = json("donnees/postes.json").then(p => { P6 = p; }).catch(() => { });
   try {
     const r = await json("api/saisons");
     serveur = true;
@@ -42,7 +46,7 @@ async function demarre() {
   }
   $("avant").onclick = () => ouvre(S - 1);
   $("apres").onclick = () => ouvre(S + 1);
-  await trophees;
+  await trophees; await postes;
   const h = Number(location.hash.replace("#saison-", ""));
   ouvre(h >= PREMIERE && h <= DERNIERE ? h : DERNIERE);
 }
@@ -62,7 +66,7 @@ async function ouvre(s) {
   try {
     const d = await json(serveur ? "api/saisons/" + s : "donnees/saison_" + s + ".json");
     if (n !== demande) return;
-    D = d; montres = 15;
+    D = d; montres = 15; montresP = 10;
     choisis = D.joueurs.filter(j => j.parcours).slice(0, 3).map(j => j.id);
     dessine();
   } catch (x) {
@@ -109,7 +113,7 @@ function dessine() {
   const complet = D.niveau === "complet";
   document.querySelectorAll(".bloc").forEach(b => b.hidden = false);
   $("parcoursBloc").hidden = !complet;
-  duel(); face(); if (complet) parcours(); filtres(); classement(); votants();
+  duel(); face(); if (complet) parcours(); filtres(); classement(); postes(); votants();
 }
 function duel() {
   const a = D.joueurs[0], o = D.officiel[0], v = o && o.id != null ? par(o.id) : null;
@@ -226,6 +230,28 @@ function classement() {
   $("plus").hidden = L.length <= montres;
 }
 
+/* ---------- par poste ---------- */
+const jauges = q => `<span class="jauges">${QUALITES.map((n, i) => `<span class="jauge"><span>${n}</span><span class="fond"><i style="width:${q[i]}%"></i></span><span>${q[i]}</span></span>`).join("")}</span>`;
+function postes() {
+  const s = P6?.saisons[D.saison];
+  $("postesBloc").hidden = !P6;
+  if (!P6) return;
+  $("onglets").innerHTML = s ? Object.keys(PLURIEL).map(p => `<button data-p="${p}" aria-pressed="${p === posteVu}">${PLURIEL[p]}</button>`).join("") : "";
+  $("onglets").querySelectorAll("button").forEach(b => b.onclick = () => { posteVu = b.dataset.p; montresP = 10; postes(); });
+  if (!s) {
+    $("postesNote").textContent = "Pas encore disponible pour cette saison : nos sources actuelles n'en couvrent que les premières journées.";
+    $("postes").innerHTML = ""; $("plusPostes").hidden = true; return;
+  }
+  const g = s.postes[posteVu], L = g.joueurs;
+  $("postesNote").textContent = `${g.effectif} joueurs classés. Une note de 90 veut dire : mieux que 90 % d'entre eux.` +
+    (s.etat === "partielle" ? " Saison partielle : la récupération et les duels s'arrêtent en février 2025." : "");
+  $("postes").innerHTML = L.slice(0, montresP).map(j => {
+    const t = `<span class="n">${j.rang}</span><span class="j">${ech(j.nom)}<small>${ech(j.club)}<br>${j.bas === j.haut ? `${e(j.bas)} quels que soient les poids` : `Entre ${e(j.bas)} et ${e(j.haut)} selon les poids`}</small></span>${jauges(j.qualites)}`;
+    return j.id && par(j.id) ? `<button class="ligneP" data-j="${ech(j.id)}">${t}</button>` : `<div class="ligneP">${t}</div>`;
+  }).join("");
+  $("plusPostes").hidden = L.length <= montresP;
+}
+
 /* ---------- votants ---------- */
 function votants() {
   const M = Object.entries(D.multiplicateurs).filter(([k]) => CRITERES[k]).sort((a, b) => b[1] - a[1]).slice(0, 8), mx = M[0][1];
@@ -254,6 +280,8 @@ function fiche(id) {
   let h = `<div class="fTete"><button class="fermer" aria-label="Fermer la fiche">×</button><h2 id="ficheNom">${ech(j.nom)}</h2><p>${ech([e(j.rang) + " au mérite en " + D.libelle, POSTES[j.poste] && POSTES[j.poste].toLowerCase(), CLUB[j.club] || j.club || j.championnat].filter(Boolean).join(", "))}</p></div>
     <div class="fCorps"><div class="chiffres">${c.map(([a, b]) => `<div><b>${b}</b>${a}</div>`).join("")}</div>`;
   h += palmares(j);
+  const pr = P6?.saisons[D.saison]?.profils[j.id];
+  if (pr) h += `<div><h3>Son profil : ${pr.poste.toLowerCase()}</h3>${jauges(pr.qualites)}<p class="petit">${pr.rang ? `${e(pr.rang)} sur ${pr.effectif} à ce poste. ` : ""}Une note de 90 veut dire : mieux que 90 % des joueurs de ce poste, en championnat.</p></div>`;
   if (j.volets) {
     const V = Object.entries(VOLETS).map(([k, n]) => [n, j.volets[k]]), bas = Math.min(0, ...V.map(v => v[1])), haut = Math.max(.5, ...V.map(v => v[1])), z = -bas / (haut - bas) * 100;
     h += `<div><h3>D'où vient son apport</h3>${V.map(([n, v]) => { const w = Math.abs(v) / (haut - bas) * 100;
@@ -276,6 +304,7 @@ $("fiche").addEventListener("click", ev => { if (ev.target === $("fiche")) $("fi
 $("fiche").addEventListener("close", () => { $("bulle").hidden = true; });
 $("page").addEventListener("click", ev => { const b = ev.target.closest("[data-j]"); if (b && D) fiche(b.dataset.j); });
 for (const [id, ev] of [["cherche", "input"], ["poste", "change"], ["championnat", "change"]]) $(id).addEventListener(ev, () => { montres = 15; if (D) classement(); });
+$("plusPostes").onclick = () => { montresP += 15; postes(); };
 $("plus").onclick = () => { montres += 20; classement(); };
 let largeur = innerWidth, attente = 0;
 addEventListener("resize", () => { if (innerWidth === largeur) return; largeur = innerWidth; clearTimeout(attente); attente = setTimeout(() => D && dessine(), 120); });

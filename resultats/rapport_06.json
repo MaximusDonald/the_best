@@ -1,0 +1,777 @@
+{
+ "complements": {
+  "2024 hubertsidorowicz/football-players-stats-2024-2025": {
+   "retenu": false,
+   "bilan": "ModuleNotFoundError(\"No module named 'kagglehub'\")"
+  },
+  "2025 hubertsidorowicz/football-players-stats-2025-2026": {
+   "retenu": false,
+   "bilan": "ModuleNotFoundError(\"No module named 'kagglehub'\")"
+  },
+  "2025 kaanyorgun/european-top-leagues-player-stats-25-26": {
+   "retenu": false,
+   "bilan": "ModuleNotFoundError(\"No module named 'kagglehub'\")"
+  }
+ },
+ "etat": {
+  "2017": {
+   "part": 1.0,
+   "source": "worldfootballR_data"
+  },
+  "2018": {
+   "part": 1.0,
+   "source": "worldfootballR_data"
+  },
+  "2019": {
+   "part": 1.0,
+   "source": "worldfootballR_data"
+  },
+  "2020": {
+   "part": 1.0,
+   "source": "worldfootballR_data"
+  },
+  "2021": {
+   "part": 1.0,
+   "source": "worldfootballR_data"
+  },
+  "2022": {
+   "part": 1.0,
+   "source": "worldfootballR_data"
+  },
+  "2023": {
+   "part": 1.0,
+   "source": "worldfootballR_data"
+  },
+  "2024": {
+   "part": 0.6,
+   "source": "worldfootballR_data"
+  }
+ },
+ "non_relies": {
+  "2017": [],
+  "2018": [],
+  "2019": [],
+  "2020": [],
+  "2021": [],
+  "2022": [],
+  "2023": [],
+  "2024": []
+ },
+ "nommes_ballon_dor": {
+  "nombre": 77,
+  "centile_median": 84.6,
+  "par_poste": {
+   "Défenseur central": {
+    "size": 20,
+    "median": 74.4
+   },
+   "Latéral": {
+    "size": 9,
+    "median": 91.6
+   },
+   "Milieu": {
+    "size": 34,
+    "median": 85.1
+   },
+   "Milieu offensif": {
+    "size": 14,
+    "median": 86.0
+   }
+  },
+  "detail": [
+   {
+    "saison": 2017,
+    "joueur": "Luka Modrić",
+    "groupe": "Milieu",
+    "rang_poste": 27,
+    "effectif": 259,
+    "rang_vote": 1,
+    "centile": 89.76833976833977
+   },
+   {
+    "saison": 2017,
+    "joueur": "Raphaël Varane",
+    "groupe": "Défenseur central",
+    "rang_poste": 169,
+    "effectif": 251,
+    "rang_vote": 7,
+    "centile": 32.86852589641435
+   },
+   {
+    "saison": 2017,
+    "joueur": "Kevin De Bruyne",
+    "groupe": "Milieu",
+    "rang_poste": 14,
+    "effectif": 259,
+    "rang_vote": 9,
+    "centile": 94.78764478764478
+   },
+   {
+    "saison": 2017,
+    "joueur": "N'Golo Kanté",
+    "groupe": "Milieu",
+    "rang_poste": 5,
+    "effectif": 259,
+    "rang_vote": 11,
+    "centile": 98.26254826254826
+   },
+   {
+    "saison": 2017,
+    "joueur": "Paul Pogba",
+    "groupe": "Milieu",
+    "rang_poste": 20,
+    "effectif": 259,
+    "rang_vote": 15,
+    "centile": 92.47104247104248
+   },
+   {
+    "saison": 2017,
+    "joueur": "Ivan Rakitic",
+    "groupe": "Milieu",
+    "rang_poste": 73,
+    "effectif": 259,
+    "rang_vote": 20,
+    "centile": 72.00772200772201
+   },
+   {
+    "saison": 2017,
+    "joueur": "Sergio Ramos",
+    "groupe": "Défenseur central",
+    "rang_poste": 11,
+    "effectif": 251,
+    "rang_vote": 21,
+    "centile": 95.81673306772909
+   },
+   {
+    "saison": 2017,
+    "joueur": "Marcelo",
+    "groupe": "Latéral",
+    "rang_poste": 17,
+    "effectif": 225,
+    "rang_vote": 24,
+    "centile": 92.66666666666666
+   },
+   {
+    "saison": 2017,
+    "joueur": "Diego Godín",
+    "groupe": "Défenseur central",
+    "rang_poste": 176,
+    "effectif": 251,
+    "rang_vote": 28,
+    "centile": 30.079681274900395
+   },
+   {
+    "saison": 2017,
+    "joueur": "Isco",
+    "groupe": "Milieu offensif",
+    "rang_poste": 6,
+    "effectif": 51,
+    "rang_vote": 29,
+    "centile": 89.21568627450979
+   },
+   {
+    "saison": 2018,
+    "joueur": "Virgil van Dijk",
+    "groupe": "Défenseur central",
+    "rang_poste": 6,
+    "effectif": 256,
+    "rang_vote": 2,
+    "centile": 97.8515625
+   },
+   {
+    "saison": 2018,
+    "joueur": "Trent Alexander-Arnold",
+    "groupe": "Latéral",
+    "rang_poste": 33,
+    "effectif": 221,
+    "rang_vote": 19,
+    "centile": 85.29411764705883
+   },
+   {
+    "saison": 2018,
+    "joueur": "Kalidou Koulibaly",
+    "groupe": "Défenseur central",
+    "rang_poste": 40,
+    "effectif": 256,
+    "rang_vote": 24,
+    "centile": 84.5703125
+   },
+   {
+    "saison": 2018,
+    "joueur": "Georginio Wijnaldum",
+    "groupe": "Milieu",
+    "rang_poste": 205,
+    "effectif": 275,
+    "rang_vote": 27,
+    "centile": 25.636363636363633
+   },
+   {
+    "saison": 2018,
+    "joueur": "Marquinhos",
+    "groupe": "Défenseur central",
+    "rang_poste": 8,
+    "effectif": 256,
+    "rang_vote": 29,
+    "centile": 97.0703125
+   },
+   {
+    "saison": 2020,
+    "joueur": "Jorginho",
+    "groupe": "Milieu",
+    "rang_poste": 42,
+    "effectif": 265,
+    "rang_vote": 3,
+    "centile": 84.33962264150944
+   },
+   {
+    "saison": 2020,
+    "joueur": "N'Golo Kanté",
+    "groupe": "Milieu",
+    "rang_poste": 47,
+    "effectif": 265,
+    "rang_vote": 5,
+    "centile": 82.45283018867924
+   },
+   {
+    "saison": 2020,
+    "joueur": "Kevin De Bruyne",
+    "groupe": "Milieu offensif",
+    "rang_poste": 1,
+    "effectif": 51,
+    "rang_vote": 8,
+    "centile": 99.01960784313727
+   },
+   {
+    "saison": 2020,
+    "joueur": "Leonardo Bonucci",
+    "groupe": "Défenseur central",
+    "rang_poste": 177,
+    "effectif": 253,
+    "rang_vote": 14,
+    "centile": 30.237154150197632
+   },
+   {
+    "saison": 2020,
+    "joueur": "Simon Kjær",
+    "groupe": "Défenseur central",
+    "rang_poste": 142,
+    "effectif": 253,
+    "rang_vote": 18,
+    "centile": 44.07114624505929
+   },
+   {
+    "saison": 2020,
+    "joueur": "Mason Mount",
+    "groupe": "Milieu offensif",
+    "rang_poste": 3,
+    "effectif": 51,
+    "rang_vote": 19,
+    "centile": 95.09803921568627
+   },
+   {
+    "saison": 2020,
+    "joueur": "Bruno Fernandes",
+    "groupe": "Milieu offensif",
+    "rang_poste": 2,
+    "effectif": 51,
+    "rang_vote": 21,
+    "centile": 97.05882352941177
+   },
+   {
+    "saison": 2020,
+    "joueur": "Pedri",
+    "groupe": "Milieu",
+    "rang_poste": 133,
+    "effectif": 265,
+    "rang_vote": 24,
+    "centile": 50.0
+   },
+   {
+    "saison": 2020,
+    "joueur": "Nicolò Barella",
+    "groupe": "Milieu",
+    "rang_poste": 55,
+    "effectif": 265,
+    "rang_vote": 27,
+    "centile": 79.43396226415094
+   },
+   {
+    "saison": 2020,
+    "joueur": "Rúben Dias",
+    "groupe": "Défenseur central",
+    "rang_poste": 205,
+    "effectif": 253,
+    "rang_vote": 28,
+    "centile": 19.1699604743083
+   },
+   {
+    "saison": 2020,
+    "joueur": "Luka Modrić",
+    "groupe": "Milieu",
+    "rang_poste": 17,
+    "effectif": 265,
+    "rang_vote": 29,
+    "centile": 93.77358490566039
+   },
+   {
+    "saison": 2020,
+    "joueur": "César Azpilicueta",
+    "groupe": "Défenseur central",
+    "rang_poste": 68,
+    "effectif": 253,
+    "rang_vote": 30,
+    "centile": 73.3201581027668
+   },
+   {
+    "saison": 2021,
+    "joueur": "Kevin De Bruyne",
+    "groupe": "Milieu offensif",
+    "rang_poste": 2,
+    "effectif": 51,
+    "rang_vote": 3,
+    "centile": 97.05882352941177
+   },
+   {
+    "saison": 2021,
+    "joueur": "Luka Modrić",
+    "groupe": "Milieu",
+    "rang_poste": 78,
+    "effectif": 262,
+    "rang_vote": 9,
+    "centile": 70.41984732824427
+   },
+   {
+    "saison": 2021,
+    "joueur": "Heung-min Son",
+    "groupe": "Milieu offensif",
+    "rang_poste": 43,
+    "effectif": 51,
+    "rang_vote": 11,
+    "centile": 16.666666666666664
+   },
+   {
+    "saison": 2021,
+    "joueur": "Fabinho",
+    "groupe": "Milieu",
+    "rang_poste": 141,
+    "effectif": 262,
+    "rang_vote": 14,
+    "centile": 46.37404580152672
+   },
+   {
+    "saison": 2021,
+    "joueur": "Virgil van Dijk",
+    "groupe": "Défenseur central",
+    "rang_poste": 55,
+    "effectif": 249,
+    "rang_vote": 16,
+    "centile": 78.11244979919678
+   },
+   {
+    "saison": 2021,
+    "joueur": "Casemiro",
+    "groupe": "Milieu",
+    "rang_poste": 14,
+    "effectif": 262,
+    "rang_vote": 17,
+    "centile": 94.8473282442748
+   },
+   {
+    "saison": 2021,
+    "joueur": "Trent Alexander-Arnold",
+    "groupe": "Latéral",
+    "rang_poste": 4,
+    "effectif": 217,
+    "rang_vote": 22,
+    "centile": 98.38709677419355
+   },
+   {
+    "saison": 2021,
+    "joueur": "Joshua Kimmich",
+    "groupe": "Milieu",
+    "rang_poste": 10,
+    "effectif": 262,
+    "rang_vote": 25,
+    "centile": 96.37404580152672
+   },
+   {
+    "saison": 2021,
+    "joueur": "Antonio Rüdiger",
+    "groupe": "Défenseur central",
+    "rang_poste": 5,
+    "effectif": 249,
+    "rang_vote": 27,
+    "centile": 98.19277108433735
+   },
+   {
+    "saison": 2021,
+    "joueur": "João Cancelo",
+    "groupe": "Latéral",
+    "rang_poste": 2,
+    "effectif": 217,
+    "rang_vote": 28,
+    "centile": 99.30875576036865
+   },
+   {
+    "saison": 2022,
+    "joueur": "Kevin De Bruyne",
+    "groupe": "Milieu",
+    "rang_poste": 141,
+    "effectif": 267,
+    "rang_vote": 4,
+    "centile": 47.37827715355806
+   },
+   {
+    "saison": 2022,
+    "joueur": "Rodri",
+    "groupe": "Milieu",
+    "rang_poste": 1,
+    "effectif": 267,
+    "rang_vote": 5,
+    "centile": 99.812734082397
+   },
+   {
+    "saison": 2022,
+    "joueur": "Bernardo Silva",
+    "groupe": "Milieu",
+    "rang_poste": 176,
+    "effectif": 267,
+    "rang_vote": 9,
+    "centile": 34.269662921348306
+   },
+   {
+    "saison": 2022,
+    "joueur": "Luka Modrić",
+    "groupe": "Milieu offensif",
+    "rang_poste": 9,
+    "effectif": 54,
+    "rang_vote": 10,
+    "centile": 84.25925925925925
+   },
+   {
+    "saison": 2022,
+    "joueur": "İlkay Gündoğan",
+    "groupe": "Milieu",
+    "rang_poste": 115,
+    "effectif": 267,
+    "rang_vote": 14,
+    "centile": 57.11610486891385
+   },
+   {
+    "saison": 2022,
+    "joueur": "Jude Bellingham",
+    "groupe": "Milieu",
+    "rang_poste": 10,
+    "effectif": 267,
+    "rang_vote": 18,
+    "centile": 96.44194756554307
+   },
+   {
+    "saison": 2022,
+    "joueur": "Min-jae Kim",
+    "groupe": "Défenseur central",
+    "rang_poste": 4,
+    "effectif": 266,
+    "rang_vote": 22,
+    "centile": 98.68421052631578
+   },
+   {
+    "saison": 2022,
+    "joueur": "Josko Gvardiol",
+    "groupe": "Défenseur central",
+    "rang_poste": 121,
+    "effectif": 266,
+    "rang_vote": 25,
+    "centile": 54.69924812030076
+   },
+   {
+    "saison": 2022,
+    "joueur": "Jamal Musiala",
+    "groupe": "Milieu offensif",
+    "rang_poste": 23,
+    "effectif": 54,
+    "rang_vote": 26,
+    "centile": 58.33333333333333
+   },
+   {
+    "saison": 2022,
+    "joueur": "Nicolò Barella",
+    "groupe": "Milieu",
+    "rang_poste": 54,
+    "effectif": 267,
+    "rang_vote": 27,
+    "centile": 79.9625468164794
+   },
+   {
+    "saison": 2022,
+    "joueur": "Rúben Dias",
+    "groupe": "Défenseur central",
+    "rang_poste": 134,
+    "effectif": 266,
+    "rang_vote": 30,
+    "centile": 49.81203007518798
+   },
+   {
+    "saison": 2023,
+    "joueur": "Rodri",
+    "groupe": "Milieu",
+    "rang_poste": 1,
+    "effectif": 249,
+    "rang_vote": 1,
+    "centile": 99.79919678714859
+   },
+   {
+    "saison": 2023,
+    "joueur": "Jude Bellingham",
+    "groupe": "Milieu offensif",
+    "rang_poste": 7,
+    "effectif": 50,
+    "rang_vote": 3,
+    "centile": 87.0
+   },
+   {
+    "saison": 2023,
+    "joueur": "Daniel Carvajal",
+    "groupe": "Latéral",
+    "rang_poste": 122,
+    "effectif": 198,
+    "rang_vote": 4,
+    "centile": 38.63636363636363
+   },
+   {
+    "saison": 2023,
+    "joueur": "Toni Kroos",
+    "groupe": "Milieu",
+    "rang_poste": 2,
+    "effectif": 249,
+    "rang_vote": 9,
+    "centile": 99.3975903614458
+   },
+   {
+    "saison": 2023,
+    "joueur": "Florian Wirtz",
+    "groupe": "Milieu offensif",
+    "rang_poste": 8,
+    "effectif": 50,
+    "rang_vote": 12,
+    "centile": 85.0
+   },
+   {
+    "saison": 2023,
+    "joueur": "Granit Xhaka",
+    "groupe": "Milieu",
+    "rang_poste": 26,
+    "effectif": 249,
+    "rang_vote": 16,
+    "centile": 89.75903614457832
+   },
+   {
+    "saison": 2023,
+    "joueur": "Federico Valverde",
+    "groupe": "Milieu",
+    "rang_poste": 8,
+    "effectif": 249,
+    "rang_vote": 17,
+    "centile": 96.98795180722891
+   },
+   {
+    "saison": 2023,
+    "joueur": "Hakan Çalhanoğlu",
+    "groupe": "Milieu",
+    "rang_poste": 4,
+    "effectif": 249,
+    "rang_vote": 20,
+    "centile": 98.59437751004016
+   },
+   {
+    "saison": 2023,
+    "joueur": "Antonio Rüdiger",
+    "groupe": "Défenseur central",
+    "rang_poste": 149,
+    "effectif": 258,
+    "rang_vote": 22,
+    "centile": 42.44186046511628
+   },
+   {
+    "saison": 2023,
+    "joueur": "Rúben Dias",
+    "groupe": "Défenseur central",
+    "rang_poste": 64,
+    "effectif": 258,
+    "rang_vote": 23,
+    "centile": 75.3875968992248
+   },
+   {
+    "saison": 2023,
+    "joueur": "William Saliba",
+    "groupe": "Défenseur central",
+    "rang_poste": 88,
+    "effectif": 258,
+    "rang_vote": 24,
+    "centile": 66.08527131782947
+   },
+   {
+    "saison": 2023,
+    "joueur": "Declan Rice",
+    "groupe": "Milieu",
+    "rang_poste": 30,
+    "effectif": 249,
+    "rang_vote": 26,
+    "centile": 88.15261044176707
+   },
+   {
+    "saison": 2023,
+    "joueur": "Vitinha",
+    "groupe": "Milieu",
+    "rang_poste": 97,
+    "effectif": 249,
+    "rang_vote": 27,
+    "centile": 61.24497991967872
+   },
+   {
+    "saison": 2023,
+    "joueur": "Alejandro Grimaldo",
+    "groupe": "Latéral",
+    "rang_poste": 75,
+    "effectif": 198,
+    "rang_vote": 28,
+    "centile": 62.37373737373737
+   },
+   {
+    "saison": 2023,
+    "joueur": "Mats Hummels",
+    "groupe": "Défenseur central",
+    "rang_poste": 28,
+    "effectif": 258,
+    "rang_vote": 30,
+    "centile": 89.34108527131784
+   },
+   {
+    "saison": 2024,
+    "joueur": "Vitinha",
+    "groupe": "Milieu",
+    "rang_poste": 47,
+    "effectif": 229,
+    "rang_vote": 3,
+    "centile": 79.6943231441048
+   },
+   {
+    "saison": 2024,
+    "joueur": "Achraf Hakimi",
+    "groupe": "Latéral",
+    "rang_poste": 2,
+    "effectif": 208,
+    "rang_vote": 6,
+    "centile": 99.27884615384616
+   },
+   {
+    "saison": 2024,
+    "joueur": "Cole Palmer",
+    "groupe": "Milieu offensif",
+    "rang_poste": 19,
+    "effectif": 65,
+    "rang_vote": 8,
+    "centile": 71.53846153846153
+   },
+   {
+    "saison": 2024,
+    "joueur": "Nuno Mendes",
+    "groupe": "Latéral",
+    "rang_poste": 18,
+    "effectif": 208,
+    "rang_vote": 10,
+    "centile": 91.58653846153845
+   },
+   {
+    "saison": 2024,
+    "joueur": "Pedri",
+    "groupe": "Milieu",
+    "rang_poste": 2,
+    "effectif": 229,
+    "rang_vote": 11,
+    "centile": 99.34497816593887
+   },
+   {
+    "saison": 2024,
+    "joueur": "Scott McTominay",
+    "groupe": "Milieu offensif",
+    "rang_poste": 47,
+    "effectif": 65,
+    "rang_vote": 18,
+    "centile": 28.46153846153846
+   },
+   {
+    "saison": 2024,
+    "joueur": "João Neves",
+    "groupe": "Milieu",
+    "rang_poste": 33,
+    "effectif": 229,
+    "rang_vote": 19,
+    "centile": 85.80786026200873
+   },
+   {
+    "saison": 2024,
+    "joueur": "Alexis Mac Allister",
+    "groupe": "Milieu",
+    "rang_poste": 72,
+    "effectif": 229,
+    "rang_vote": 22,
+    "centile": 68.77729257641921
+   },
+   {
+    "saison": 2024,
+    "joueur": "Jude Bellingham",
+    "groupe": "Milieu offensif",
+    "rang_poste": 18,
+    "effectif": 65,
+    "rang_vote": 23,
+    "centile": 73.07692307692308
+   },
+   {
+    "saison": 2024,
+    "joueur": "Fabián Ruiz",
+    "groupe": "Milieu",
+    "rang_poste": 49,
+    "effectif": 229,
+    "rang_vote": 24,
+    "centile": 78.82096069868996
+   },
+   {
+    "saison": 2024,
+    "joueur": "Denzel Dumfries",
+    "groupe": "Latéral",
+    "rang_poste": 185,
+    "effectif": 208,
+    "rang_vote": 25,
+    "centile": 11.298076923076927
+   },
+   {
+    "saison": 2024,
+    "joueur": "Declan Rice",
+    "groupe": "Milieu",
+    "rang_poste": 59,
+    "effectif": 229,
+    "rang_vote": 27,
+    "centile": 74.45414847161572
+   },
+   {
+    "saison": 2024,
+    "joueur": "Virgil van Dijk",
+    "groupe": "Défenseur central",
+    "rang_poste": 31,
+    "effectif": 245,
+    "rang_vote": 28,
+    "centile": 87.55102040816327
+   },
+   {
+    "saison": 2024,
+    "joueur": "Florian Wirtz",
+    "groupe": "Milieu offensif",
+    "rang_poste": 8,
+    "effectif": 65,
+    "rang_vote": 29,
+    "centile": 88.46153846153845
+   }
+  ]
+ }
+}

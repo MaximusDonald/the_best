@@ -41,6 +41,7 @@ seul, sans serveur, par exemple sur GitHub Pages.
 
 - `serveur/moteur.py` : préparation en arrière-plan ; `serveur/main.py` : API
 - `web/` : page, sans bibliothèque externe
+- `web/donnees/postes.json` : classement par poste, produit par le notebook 06
 - `trophees.py` : palmarès affiché sur les fiches (hors score)
 - `resumes.py` : construit les résumés à partir des rapports de Kaggle
 
