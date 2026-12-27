@@ -209,6 +209,33 @@ Une petite perte de prévision reste donc réelle : c'est le prix de championnat
 **Saisons dégradées, gardées avec le même calcul** : matchs de coupe incomplets en Italie et en France avant 2022/23 ; dix matchs de Premier League absents en 2017/18 et en 2022/23 ;
 Ligue 1 2019/20 arrêtée ; xA absente des coupes nationales, estimée partout de la même façon.
 
+## Étape 5 ter : postes, construction et Niveau
+
+**Règles fixées le 27 décembre 2026, avant le calcul.** Départ : deux remarques de Susanoo (Modrić 2017/18, Cristiano Ronaldo 2018/19). Ces deux cas servent à comprendre, pas à juger :
+on ne règle rien pour les faire monter. Tout ce qui est gardé s'applique aux dix saisons.
+
+### [ ] A. Postes mélangés
+
+Un joueur qui change de poste (Kramarić en a occupé six en 2018/19) était jugé sur le seul plus fréquent. On attend désormais de lui la moyenne des postes, pondérée par ses minutes à chacun.
+Gardé si la corrélation avec la seconde moitié de saison ne baisse pas de plus de 0,005, avec la cible de chaque version et avec le juge neutre (même championnat).
+
+### [ ] B. Construction : faire avancer le ballon et le récupérer
+
+- Valeur d'une action (entrée dans le dernier tiers, entrée dans la surface, passe réussie en zone avancée, dribble, récupération, interception, tacle, ballon perdu) : ce qu'elle ajoute
+  à la différence d'xG de l'équipe dans le match, à force égale. Apprise sur 2017/18-2022/23, signe imposé (positif, sauf ballon perdu).
+- Le joueur reçoit la valeur de ses actions, moins ce que fait en moyenne un joueur de ses postes dans une équipe comparable.
+- **Juge** : la note de construction des onze titulaires, mesurée en première moitié de saison, aide-t-elle à prévoir la différence d'xG des matchs de la seconde moitié,
+  une fois connus la force des équipes, leur première moitié et l'apport offensif des onze ?
+- Gardée si son effet est positif et net sur 2017/18-2022/23 (plus de deux fois son incertitude) **et** si elle réduit l'erreur sur 2023/24-2025/26. Son poids dans le mérite est alors celui que donne ce test, entre 0 et 1.
+
+### [ ] C. Niveau, séparé du mérite
+
+- **Niveau du moment** : apport par 90 minutes au-dessus de l'attendu, tous matchs confondus, où les matchs récents comptent plus. Il se lit la veille de chaque compétition : on compare ensuite ce que le joueur y a fait à ce niveau.
+- La vitesse d'oubli et la prudence envers les joueurs qui ont peu joué sont réglées sur 2017/18-2022/23, en prévoyant les matchs des 45 jours suivants.
+- Gardé s'il prévoit mieux que la moyenne de la saison en cours, sur 2023/24-2025/26, et mieux aussi les matchs de tournoi et d'élimination directe.
+- **Niveau long terme** : même calcul, avec un oubli lent fixé d'avance (deux ans). Classement à part.
+- Ni l'un ni l'autre n'entre dans le mérite, qui juge seulement la saison.
+
 ## [ ] Étape 6 : verdict
 
 - Après le vote, ajouter 2026/27 aux tables de `palmares.py`, `prix.py` et aux votes, puis relancer `calcul/toutes.py`.
