@@ -55,7 +55,7 @@ button{cursor:pointer}
 .tache summary{min-height:32px;cursor:pointer;width:max-content}
 .tache pre{margin:6px 0 0;max-height:180px;overflow:auto;font:12px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap}
 .bouton,.plus{min-height:44px;padding:0 18px;border:1.5px solid var(--encre);background:none;border-radius:6px;font-weight:600}
-.bouton{margin-top:12px}.plus{margin-top:18px}
+.bouton{margin-top:12px}a.bouton{display:inline-flex;align-items:center;color:var(--encre);text-decoration:none}.plus{margin-top:18px}
 .bouton:hover,.plus:hover{background:var(--encre);color:var(--fond)}
 
 .face{position:relative;display:grid;grid-template-columns:minmax(0,1fr) clamp(44px,20vw,300px) minmax(0,1fr);margin-top:22px}

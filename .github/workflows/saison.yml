@@ -1,0 +1,58 @@
+# Recalcule la saison en cours et remet le site a jour : bouton "Run workflow", chaque lundi soir, ou quand le calcul change.
+name: Mise a jour de la saison
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 17 * * 1"        # lundi, 17 h 17 UTC : la source a eu le temps d'integrer le week-end
+  push:
+    branches: [main]
+    paths: ["calcul/**", ".github/workflows/saison.yml"]
+env:
+  SAISON: "2026"                 # annee de debut ; a changer en aout 2027
+concurrency:
+  group: saison
+permissions:
+  contents: read
+jobs:
+  calcul:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    outputs:
+      change: ${{ steps.depot.outputs.change }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: calcul/requirements.txt
+      - run: pip install -r calcul/requirements.txt
+      - name: Calcul
+        run: |
+          cp application/web/donnees/saison_$SAISON.json "$RUNNER_TEMP/avant.json"
+          python calcul/saison.py $SAISON --brut "$RUNNER_TEMP/brut"
+      - name: Controle
+        run: python calcul/controle.py "$RUNNER_TEMP/avant.json" application/web/donnees/saison_$SAISON.json
+      - name: Enregistrement
+        id: depot
+        run: |
+          git add application/web/donnees
+          if git diff --cached --quiet; then echo "Aucun nouveau resultat."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Saison $SAISON : mise a jour des resultats"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          echo "change=oui" >> "$GITHUB_OUTPUT"
+  site:
+    needs: calcul
+    if: needs.calcul.outputs.change == 'oui'
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml

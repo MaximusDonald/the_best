@@ -137,7 +137,9 @@ function enCours() {
   $("enCours").innerHTML = `<h2>Saison en cours</h2>
     <div class="avance" role="img" aria-label="${pct(c.avancement)} des matchs de championnat joués"><i style="width:${c.avancement * 100}%"></i></div>
     <p class="note">${c.matchs_joues.toLocaleString("fr-FR")} matchs de championnat sur ${c.matchs_total.toLocaleString("fr-FR")}, jusqu'au ${jour}. Ce classement est provisoire : il dit qui mène, pas qui va gagner.</p>
-    <p class="note">Sur les trois dernières saisons, le futur premier était déjà 1er ou 2e fin décembre, mais seulement 4 joueurs du top 10 y restaient en moyenne.</p>`;
+    <p class="note">Sur les trois dernières saisons, le futur premier était déjà 1er ou 2e fin décembre, mais seulement 4 joueurs du top 10 y restaient en moyenne.</p>
+    <a class="bouton" href="https://github.com/MaximusDonald/the_best/actions/workflows/saison.yml" target="_blank" rel="noopener">Mettre à jour les résultats</a>
+    <p class="legende">Mise à jour automatique chaque lundi soir sur <a href="https://maximusdonald.github.io/the_best/">le site</a>. Le bouton ouvre GitHub : le propriétaire du projet y choisit « Run workflow ».</p>`;
 }
 function face() {
   $("ecarts").hidden = !D.officiel.length;
