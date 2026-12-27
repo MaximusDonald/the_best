@@ -146,6 +146,12 @@ Trois saisons, c'est peu : ce repère donne un ordre de grandeur.
 - Penalty obtenu : le joueur fauché reçoit la moitié de la valeur d'un penalty (0,38 but), moins ce qu'obtient en moyenne un joueur de son poste. Le tireur garde sa part actuelle.
 - Niveau des clubs de divisions inférieures : une seule correction, réglée sur 2017/18-2022/23 et contrôlée sur 2023/24-2025/26.
 
+**Essai 5, ajouté après les quatre premiers** (sa règle est écrite avant sa mesure). Le contrôle des buts attendus montre un biais déjà présent en v1 :
+un joueur moyen marque 18 % de plus que prévu en Bundesliga, 0 % en Liga. L'attendu ignore qu'on marque plus dans certaines compétitions.
+
+- Correction : les buts attendus d'une compétition sont multipliés par (buts marqués + 100) / (buts prévus + 100), sur la saison et les deux précédentes.
+- Gardé si la corrélation ne baisse pas de plus de 0,005, avec l'ancienne cible comme avec la cible corrigée, **et** si l'écart entre championnats se réduit sur 2023/24-2025/26.
+
 ## [ ] Étape 6 : verdict
 
 - Remplir `calcul/palmares.py` pour 2026/27 (titres, buteurs, prix), puis lancer `votants.prevoit`.
