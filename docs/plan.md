@@ -317,6 +317,8 @@ Cette correction a été faite après avoir vu un premier résultat, mais ce ré
 | Erreur de contrôle, 2023/24-2025/26 (sans note : 7,34923) | **7,34430** | 7,34503 |
 | Régularité | **0,402** | 0,394 |
 
+Contrôle du nouveau juge : 12 séries simulées sans effet donnent en moyenne +0,35 fois l'incertitude, avec un écart-type de 1,36 au lieu de 1. **L'incertitude est donc multipliée par 1,36 dans toutes les décisions qui suivent** (écrit avant le calcul de V3.1 bis).
+
 Acquis important : avec un juge qui marche, la finition (5,6 fois l'incertitude) et la création + construction actuelles sont validées pour la première fois.
 
 Par famille, sur 2017/18-2022/23 seulement : passes (+0,46) et conduites (+0,56) utiles ; pertes (-0,59) et dribbles (-1,16) à l'envers : la règle punit ceux qui touchent beaucoup le ballon ; défense sans effet visible.
