@@ -83,3 +83,20 @@ understat.com est hors ligne depuis novembre 2026. L'archive xGTables couvre
 - **Ligue des nations** absente : aucune source n'en donne les minutes.
 - **Finale 2026 de la Ligue des champions** absente de Transfermarkt, reprise chez ESPN.
 - Les classements 2024/25 et 2025/26 ne sont ni calculés ni affichés avant le gel des réglages.
+
+## Poids des compétitions (notebook 04)
+
+Un match ordinaire de championnat vaut 1.
+
+| Tour | Ligue des champions | Coupe du monde | Tournois continentaux |
+|---|---|---|---|
+| Poules | 1,5 | 2 | 1,6 |
+| Barrage / 16e | 1,75 | 2,25 | 1,8 |
+| 8e | 2 | 2,5 | 2 |
+| Quart | 2,5 | 3 | 2,4 |
+| Demi | 3 | 3,5 | 2,8 |
+| Finale | 4 | 5 | 4 |
+
+Score = M2 + échelle x M1. L'échelle est apprise sur l'entraînement.
+Ces poids sont un choix de valeurs ; ils ne sont pas réglés pour reproduire le Ballon d'Or.
+Les trophées et les prix individuels servent à M3 (votants), pas au mérite.
