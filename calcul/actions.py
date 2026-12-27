@@ -23,7 +23,7 @@ CONDUITE = 100
 # type simplifie : passe, dribble, tacle, interception, degagement, recuperation, perte, contre, duel aerien, faute obtenue, gardien, tir, conduite
 CLASSE = {1: 0, 2: 0, 3: 1, 7: 2, 8: 3, 12: 4, 49: 5, 50: 6, 51: 6, 61: 6, 74: 7, 44: 8, 4: 9, **{k: 10 for k in GARDIEN}, **{k: 11 for k in TIRS}, CONDUITE: 12}
 FAMILLE = {0: "passe", 12: "conduite", 1: "dribble", 6: "perte", 2: "defense", 3: "defense", 4: "defense", 5: "defense", 7: "defense", 8: "defense", 9: "faute"}
-FAMILLES = ["passe", "conduite", "dribble", "perte", "defense", "faute"]
+FAMILLES = ["passe", "conduite", "dribble", "perte", "defense", "faute", "avant_tir"]
 QUAL = {"corner": "6", "coup_franc": "5", "touche": "107", "engagement": "279", "sortie_de_but": "124", "centre": "2", "tete": "3", "profondeur": "4", "penalty": "9", "csc": "28"}
 MODELE = {k: S.MODELES / f"actions_{k}.txt" for k in ("marquer", "encaisser")}
 ARRETES = S.MODELES / "actions_arretes.json"
@@ -138,6 +138,13 @@ def par_joueur(brut, comp, saison, M, table):
     a, perdants = suite(d)
     a["v"], a["P"], a["Q"] = valeurs(a, M, table)
     a["famille"] = a.classe.map(FAMILLE)
+    # progression : passes et conduites, sauf l'action juste avant un tir de son equipe (deja dans la creation ou la finition)
+    m, eq, tir = a.match_id.to_numpy(), a.team_id.to_numpy(), a.classe.eq(11).to_numpy()
+    avant = np.zeros(len(a), bool)
+    avant[:-1] = tir[1:] & (m[1:] == m[:-1]) & (eq[1:] == eq[:-1])
+    porte = a.classe.eq(12).to_numpy()
+    avant[:-1] |= avant[1:] & porte[1:] & (m[1:] == m[:-1]) & (eq[1:] == eq[:-1])      # passe, conduite, tir
+    a.loc[avant & a.classe.isin([0, 12]).to_numpy(), "famille"] = "avant_tir"
     # perdant d'un duel : valeur opposee a celle du gagnant (meme match, meme moment, autre equipe)
     g = a[a.classe.isin([1, 8, 9]) & a.outcome.eq(1)][["match_id", "t", "team_id", "v", "classe"]]
     j = perdants.reset_index().merge(g, on=["match_id", "t"], suffixes=("", "_g"))

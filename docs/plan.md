@@ -305,6 +305,31 @@ Le rang des milieux et défenseurs nommés au Ballon d'Or est regardé pour info
 - L'attendu de chaque poste est appris sur 2014/15-2016/17.
 - Le premier contrôle des modèles, fait sur 12 % des actions, donne 0,896 pour les buts encaissés en Espagne, juste hors de la limite. Il est refait sur toutes les actions des cinq championnats ; c'est ce résultat complet qui compte.
 
+**Le juge principal était faux, il est corrigé.** Il donnait un effet négatif même à la finition. Cause : retirer le match jugé de la note tout en comparant à la moyenne de la saison fait baisser la note quand le match est bon.
+Preuve sur des données simulées où aucun joueur n'a d'effet : effet trouvé de -51 fois son incertitude. **Correction** : la note vient d'une moitié des matchs de la saison, tirée au hasard, et juge l'autre moitié ; la moyenne de l'équipe est prise dans cette autre moitié.
+Cette correction a été faite après avoir vu un premier résultat, mais ce résultat ne valait rien pour aucune version, l'actuelle comprise. Les autres conditions n'ont pas bougé.
+
+**Résultat : écartée sous cette forme.**
+
+| | Création + construction (actuelles) | Valeur des actions |
+|---|---|---|
+| Effet en plus de la finition, 2017/18-2022/23 | +0,50 (5,5 fois l'incertitude) | +0,36 (4,3 fois) |
+| Erreur de contrôle, 2023/24-2025/26 (sans note : 7,34923) | **7,34430** | 7,34503 |
+| Régularité | **0,402** | 0,394 |
+
+Acquis important : avec un juge qui marche, la finition (5,6 fois l'incertitude) et la création + construction actuelles sont validées pour la première fois.
+
+Par famille, sur 2017/18-2022/23 seulement : passes (+0,46) et conduites (+0,56) utiles ; pertes (-0,59) et dribbles (-1,16) à l'envers : la règle punit ceux qui touchent beaucoup le ballon ; défense sans effet visible.
+
+## [ ] V3.1 bis : progression du ballon
+
+**Règle, écrite avant le calcul.** Progression = valeur des passes et des conduites seulement. L'action juste avant un tir de son équipe est retirée : la création (passe) ou la finition (conduite) la comptent déjà.
+
+- **Versions comparées**, poids fixes : création + construction (actuelle) ; création + progression ; création + construction + progression ; ces deux dernières avec un poids de progression de 0,5 ou 1 ; création seule.
+- **Choix** : erreur la plus basse sur 2017/18-2022/23, la somme finition + penaltys + version entrant avec un seul coefficient, comme dans le mérite.
+- **Gardée si** : effet de la progression positif et net (plus de deux fois l'incertitude) en plus du reste sur 2017/18-2022/23 ; erreur plus basse que l'actuelle sur 2023/24-2025/26 ; régularité du total au moins égale à celle du total actuel.
+- C'est le dernier essai sur les actions pour la v3 : s'il échoue, le mérite garde sa création et sa construction.
+
 ## [ ] V3.2 : Portugal et Pays-Bas
 
 Des nommés comme Gyökeres, De Jong ou De Ligt n'étaient pas évalués.
