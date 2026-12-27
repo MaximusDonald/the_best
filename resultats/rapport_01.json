@@ -1,0 +1,35 @@
+{
+  "mode": "couverture",
+  "sources": [
+    {
+      "source": "selections",
+      "statut": "OK",
+      "detail": "1768 matchs, jusqu'au 2026-07-19 ; regle des saisons verifiee",
+      "heure_utc": "2026-12-26T18:14:45+00:00"
+    },
+    {
+      "source": "transfermarkt",
+      "statut": "OK",
+      "detail": "88958 matchs, jusqu'au 2026-07-06",
+      "heure_utc": "2026-12-26T18:14:55+00:00"
+    },
+    {
+      "source": "espn",
+      "statut": "OK",
+      "detail": "32/32 matchs complets",
+      "heure_utc": "2026-12-26T18:15:32+00:00"
+    },
+    {
+      "source": "understat",
+      "statut": "OK",
+      "detail": "45/45 championnats-saisons ; problemes : []",
+      "heure_utc": "2026-12-26T18:19:12+00:00"
+    },
+    {
+      "source": "elo",
+      "statut": "OK",
+      "detail": "88958 matchs ; erreur 0.1565 contre 0.1834 sans Elo",
+      "heure_utc": "2026-12-26T18:19:14+00:00"
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+ "matchs_understat_relies": {
+  "valeur": 1.0,
+  "seuil": 0.99,
+  "ok": true
+ },
+ "scores_identiques": {
+  "valeur": 0.9999,
+  "seuil": 0.99,
+  "ok": true
+ },
+ "minutes_understat_reliees": {
+  "valeur": 0.9987,
+  "seuil": 0.98,
+  "ok": true
+ },
+ "selections_elo_trouve": {
+  "valeur": 1.0,
+  "seuil": 0.99,
+  "ok": true
+ },
+ "minutes_reliees_espn": {
+  "valeur": 0.9846,
+  "seuil": 0.6,
+  "ok": true
+ },
+ "minutes_reliees_statsbomb": {
+  "valeur": 0.8104,
+  "seuil": 0.6,
+  "ok": true
+ },
+ "minutes_reliees_grandes_nations": {
+  "valeur": 0.9897,
+  "seuil": 0.97,
+  "ok": true
+ },
+ "equipe_transfermarkt_coherente": {
+  "valeur": 1.0,
+  "seuil": 0.98,
+  "ok": true
+ },
+ "lignes_uniques": {
+  "valeur": 0.9999,
+  "seuil": 0.999,
+  "ok": true
+ },
+ "elo_present": {
+  "valeur": 1.0,
+  "seuil": 0.99,
+  "ok": true
+ },
+ "mondial_2026_matchs": {
+  "valeur": 104.0,
+  "seuil": 104,
+  "ok": true
+ },
+ "matchs_avec_segments": {
+  "valeur": 0.9976,
+  "seuil": 0.97,
+  "ok": true
+ },
+ "scores_reconstruits": {
+  "valeur": 0.9994,
+  "seuil": 0.97,
+  "ok": true
+ },
+ "segments_effectif_plausible": {
+  "valeur": 0.9995,
+  "seuil": 0.98,
+  "ok": true
+ },
+ "minutes_segments_coherentes": {
+  "valeur": 0.9759,
+  "seuil": 0.95,
+  "ok": true
+ },
+ "joueurs_par_match_median": {
+  "valeur": 28.0,
+  "seuil": 26,
+  "ok": true
+ },
+ "buteurs_Premier League_2023": {
+  "valeur": [
+   "Erling Haaland 27 (xG 31.7)",
+   "Cole Palmer 22 (xG 17.8)",
+   "Alexander Isak 21 (xG 22.1)"
+  ],
+  "ok": true
+ },
+ "buteurs_La Liga_2023": {
+  "valeur": [
+   "Artem Dovbyk 24 (xG 23.3)",
+   "Alexander Sørloth 23 (xG 15.4)",
+   "Robert Lewandowski 19 (xG 17.9)"
+  ],
+  "ok": true
+ },
+ "buteurs_Serie A_2023": {
+  "valeur": [
+   "Lautaro Martínez 24 (xG 19.9)",
+   "Dusan Vlahovic 16 (xG 18.2)",
+   "Olivier Giroud 15 (xG 15.6)"
+  ],
+  "ok": true
+ },
+ "buteurs_Bundesliga_2023": {
+  "valeur": [
+   "Harry Kane 36 (xG 33.1)",
+   "Serhou Guirassy 28 (xG 23.5)",
+   "Loïs Openda 24 (xG 24.7)"
+  ],
+  "ok": true
+ },
+ "buteurs_Ligue 1_2023": {
+  "valeur": [
+   "Kylian Mbappe-Lottin 27 (xG 21.3)",
+   "Alexandre Lacazette 19 (xG 14.3)",
+   "Jonathan Christian David 19 (xG 20.2)"
+  ],
+  "ok": true
+ },
+ "buteurs_Ligue des champions_2023": {
+  "valeur": [
+   "Harry Kane 8",
+   "Kylian Mbappé 8",
+   "Antoine Griezmann 6"
+  ],
+  "ok": true
+ },
+ "buteurs_Premier League_2024": {
+  "valeur": [
+   "Mohamed Salah 29 (xG 27.7)",
+   "Alexander Isak 23 (xG 22.4)",
+   "Erling Haaland 22 (xG 24.0)"
+  ],
+  "ok": true
+ },
+ "buteurs_La Liga_2024": {
+  "valeur": [
+   "Kylian Mbappe-Lottin 31 (xG 30.1)",
+   "Robert Lewandowski 27 (xG 29.4)",
+   "Ante Budimir 21 (xG 20.7)"
+  ],
+  "ok": true
+ },
+ "buteurs_Serie A_2024": {
+  "valeur": [
+   "Mateo Retegui 25 (xG 23.1)",
+   "Moise Kean 19 (xG 21.9)",
+   "Riccardo Orsolini 15 (xG 10.4)"
+  ],
+  "ok": true
+ },
+ "buteurs_Bundesliga_2024": {
+  "valeur": [
+   "Harry Kane 26 (xG 24.8)",
+   "Patrik Schick 21 (xG 13.8)",
+   "Serhou Guirassy 21 (xG 24.7)"
+  ],
+  "ok": true
+ },
+ "buteurs_Ligue 1_2024": {
+  "valeur": [
+   "Mason Greenwood 22 (xG 19.3)",
+   "Ousmane Dembélé 21 (xG 18.5)",
+   "Arnaud Kalimuendo Muinga 17 (xG 18.0)"
+  ],
+  "ok": true
+ },
+ "buteurs_Ligue des champions_2024": {
+  "valeur": [
+   "Serhou Guirassy 13",
+   "Raphinha 13",
+   "Robert Lewandowski 11"
+  ],
+  "ok": true
+ },
+ "buteurs_Premier League_2025": {
+  "valeur": [
+   "Erling Haaland 27 (xG 28.8)",
+   "Thiago 22 (xG 24.7)",
+   "Antoine Semenyo 17 (xG 12.8)"
+  ],
+  "ok": true
+ },
+ "buteurs_La Liga_2025": {
+  "valeur": [
+   "Kylian Mbappe-Lottin 25 (xG 25.8)",
+   "Vedat Muriqi 23 (xG 21.6)",
+   "Ante Budimir 17 (xG 19.2)"
+  ],
+  "ok": true
+ },
+ "buteurs_Serie A_2025": {
+  "valeur": [
+   "Lautaro Martínez 17 (xG 17.1)",
+   "Donyell Malen 14 (xG 15.2)",
+   "Tasos Douvikas 14 (xG 15.2)"
+  ],
+  "ok": true
+ },
+ "buteurs_Bundesliga_2025": {
+  "valeur": [
+   "Harry Kane 36 (xG 29.6)",
+   "Deniz Undav 19 (xG 19.1)",
+   "Serhou Guirassy 17 (xG 19.9)"
+  ],
+  "ok": true
+ },
+ "buteurs_Ligue 1_2025": {
+  "valeur": [
+   "Esteban Lepaul 21 (xG 15.7)",
+   "Mason Greenwood 16 (xG 14.3)",
+   "Joaquín Panichelli 16 (xG 14.7)"
+  ],
+  "ok": true
+ },
+ "buteurs_Ligue des champions_2025": {
+  "valeur": [
+   "Kylian Mbappé 15",
+   "Harry Kane 14",
+   "Khvicha Kvaratskhelia 10"
+  ],
+  "ok": true
+ }
+}

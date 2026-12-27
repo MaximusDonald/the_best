@@ -4,6 +4,8 @@ Projet personnel : classer les meilleurs footballeurs d'une saison selon leur
 contribution mesurée, puis comparer ce classement aux votes du Ballon d'Or.
 
 - [Règles et architecture](docs/architecture.md)
+- [Résultats de la v1](docs/resultats_v1.md)
+- [Axes d'amélioration](docs/v2.md)
 - `notebooks/01_collecte_brute.ipynb` : collecte et contrôle de couverture
 - `notebooks/02_traitement.ipynb` : liens entre sources et tables propres (entrée : dataset « brut »)
 - `notebooks/03_socle_et_m2.ipynb` : buts attendus, enjeu des matchs, M2 et premier classement (entrée : dataset « traité », Internet activé)

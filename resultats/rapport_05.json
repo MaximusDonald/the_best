@@ -1,0 +1,2189 @@
+{
+ "poids_moyen_2023": {
+  "African Cup of Nations": 1.82,
+  "Bundesliga": 1.0,
+  "Copa America": 1.86,
+  "La Liga": 1.0,
+  "Ligue 1": 1.0,
+  "Ligue des champions": 1.7,
+  "Premier League": 1.0,
+  "Serie A": 1.0,
+  "UEFA Euro": 1.82
+ },
+ "m3_regularisation": {
+  "essais": {
+   "0.001": 3.617,
+   "0.003": 3.457,
+   "0.01": 3.256,
+   "0.03": 3.186,
+   "0.1": 3.341,
+   "0.3": 3.575
+  },
+  "retenue": 0.03
+ },
+ "m3_test_2024": {
+  "M3": {
+   "entropie": 3.508,
+   "correlation_nommes": 0.733,
+   "top10_communs": 7,
+   "rang_donne_au_vainqueur": 8
+  },
+  "merite_seul": {
+   "entropie": 4.341,
+   "correlation_nommes": 0.502,
+   "top10_communs": 5,
+   "rang_donne_au_vainqueur": 4
+  },
+  "buts_et_passes": {
+   "entropie": 5.102,
+   "correlation_nommes": 0.396,
+   "top10_communs": 6,
+   "rang_donne_au_vainqueur": 54
+  }
+ },
+ "m3_multiplicateurs": {
+  "matchs_elim_selection": 3.32,
+  "prix_meilleur_joueur": 3.02,
+  "ligue_des_champions": 2.57,
+  "elo_club": 2.41,
+  "coupe_du_monde": 2.11,
+  "titre_continental": 1.89,
+  "buts_10": 1.66,
+  "renommee": 1.5,
+  "matchs_elim_C1": 1.39,
+  "merite": 1.32,
+  "meilleur_passeur": 1.24,
+  "passes_10": 1.18,
+  "milieu": 1.18,
+  "coupe_nationale": 1.03,
+  "titre_championnat": 0.87,
+  "triple": 0.82,
+  "defenseur": 0.79,
+  "meilleur_buteur": 0.66
+ },
+ "verdict_2023": {
+  "evaluables": 28,
+  "non_evaluables": [
+   [
+    "Dani Olmo",
+    86
+   ],
+   [
+    "Emiliano Martínez",
+    28
+   ]
+  ],
+  "M3": {
+   "entropie": 3.318,
+   "correlation_nommes": 0.741,
+   "top10_communs": 7,
+   "rang_donne_au_vainqueur": 5
+  },
+  "correlation_merite_votes": 0.502,
+  "sous_cotes": [
+   "Cole Palmer",
+   "Alejandro Grimaldo",
+   "Bukayo Saka",
+   "Vitinha",
+   "Artem Dovbyk"
+  ],
+  "surcotes": [
+   "Lamine Yamal",
+   "Granit Xhaka",
+   "Daniel Carvajal",
+   "Lautaro Martínez",
+   "Toni Kroos"
+  ],
+  "top20_merite": [
+   {
+    "joueur": "Harry Kane",
+    "poste": "Attack",
+    "rang_merite": 1,
+    "score": 31.5,
+    "P(1er)": 0.418,
+    "P(top 10)": 0.905,
+    "rang_M3": 3,
+    "part_M3": 0.122,
+    "rang_officiel": 10.0,
+    "points": 201.0
+   },
+   {
+    "joueur": "Vinicius Junior",
+    "poste": "Attack",
+    "rang_merite": 2,
+    "score": 26.0,
+    "P(1er)": 0.179,
+    "P(top 10)": 0.772,
+    "rang_M3": 2,
+    "part_M3": 0.138,
+    "rang_officiel": 2.0,
+    "points": 1129.0
+   },
+   {
+    "joueur": "Jude Bellingham",
+    "poste": "Midfield",
+    "rang_merite": 3,
+    "score": 22.8,
+    "P(1er)": 0.09,
+    "P(top 10)": 0.668,
+    "rang_M3": 1,
+    "part_M3": 0.139,
+    "rang_officiel": 3.0,
+    "points": 917.0
+   },
+   {
+    "joueur": "Rodri",
+    "poste": "Midfield",
+    "rang_merite": 4,
+    "score": 21.4,
+    "P(1er)": 0.06,
+    "P(top 10)": 0.608,
+    "rang_M3": 5,
+    "part_M3": 0.041,
+    "rang_officiel": 1.0,
+    "points": 1170.0
+   },
+   {
+    "joueur": "Cole Palmer",
+    "poste": "Midfield",
+    "rang_merite": 5,
+    "score": 19.8,
+    "P(1er)": 0.026,
+    "P(top 10)": 0.547,
+    "rang_M3": 21,
+    "part_M3": 0.005,
+    "rang_officiel": 25.0,
+    "points": 7.0
+   },
+   {
+    "joueur": "Phil Foden",
+    "poste": "Midfield",
+    "rang_merite": 6,
+    "score": 18.8,
+    "P(1er)": 0.041,
+    "P(top 10)": 0.475,
+    "rang_M3": 4,
+    "part_M3": 0.066,
+    "rang_officiel": 11.0,
+    "points": 157.0
+   },
+   {
+    "joueur": "Bukayo Saka",
+    "poste": "Attack",
+    "rang_merite": 7,
+    "score": 18.5,
+    "P(1er)": 0.029,
+    "P(top 10)": 0.451,
+    "rang_M3": 10,
+    "part_M3": 0.018,
+    "rang_officiel": 21.0,
+    "points": 14.0
+   },
+   {
+    "joueur": "Raphinha",
+    "poste": "Attack",
+    "rang_merite": 8,
+    "score": 18.2,
+    "P(1er)": 0.031,
+    "P(top 10)": 0.438,
+    "rang_M3": 42,
+    "part_M3": 0.003,
+    "rang_officiel": null,
+    "points": 0.0
+   },
+   {
+    "joueur": "Kevin De Bruyne",
+    "poste": "Midfield",
+    "rang_merite": 9,
+    "score": 18.1,
+    "P(1er)": 0.028,
+    "P(top 10)": 0.42,
+    "rang_M3": 12,
+    "part_M3": 0.014,
+    "rang_officiel": null,
+    "points": 0.0
+   },
+   {
+    "joueur": "Kylian Mbappé",
+    "poste": "Attack",
+    "rang_merite": 10,
+    "score": 17.5,
+    "P(1er)": 0.027,
+    "P(top 10)": 0.41,
+    "rang_M3": 13,
+    "part_M3": 0.012,
+    "rang_officiel": 6.0,
+    "points": 420.0
+   },
+   {
+    "joueur": "Serhou Guirassy",
+    "poste": "Attack",
+    "rang_merite": 11,
+    "score": 16.5,
+    "P(1er)": 0.007,
+    "P(top 10)": 0.321,
+    "rang_M3": 64,
+    "part_M3": 0.002,
+    "rang_officiel": null,
+    "points": 0.0
+   },
+   {
+    "joueur": "Erling Haaland",
+    "poste": "Attack",
+    "rang_merite": 12,
+    "score": 15.9,
+    "P(1er)": 0.013,
+    "P(top 10)": 0.324,
+    "rang_M3": 8,
+    "part_M3": 0.032,
+    "rang_officiel": 5.0,
+    "points": 432.0
+   },
+   {
+    "joueur": "Alejandro Grimaldo",
+    "poste": "Defender",
+    "rang_merite": 13,
+    "score": 15.8,
+    "P(1er)": 0.002,
+    "P(top 10)": 0.242,
+    "rang_M3": 48,
+    "part_M3": 0.003,
+    "rang_officiel": 28.0,
+    "points": 2.0
+   },
+   {
+    "joueur": "Mohamed Salah",
+    "poste": "Attack",
+    "rang_merite": 14,
+    "score": 15.3,
+    "P(1er)": 0.004,
+    "P(top 10)": 0.26,
+    "rang_M3": 32,
+    "part_M3": 0.004,
+    "rang_officiel": null,
+    "points": 0.0
+   },
+   {
+    "joueur": "Deniz Undav",
+    "poste": "Attack",
+    "rang_merite": 15,
+    "score": 13.4,
+    "P(1er)": 0.001,
+    "P(top 10)": 0.134,
+    "rang_M3": 126,
+    "part_M3": 0.0,
+    "rang_officiel": null,
+    "points": 0.0
+   },
+   {
+    "joueur": "Heung-min Son",
+    "poste": "Attack",
+    "rang_merite": 16,
+    "score": 13.0,
+    "P(1er)": 0.001,
+    "P(top 10)": 0.134,
+    "rang_M3": 103,
+    "part_M3": 0.001,
+    "rang_officiel": null,
+    "points": 0.0
+   },
+   {
+    "joueur": "Loïs Openda",
+    "poste": "Attack",
+    "rang_merite": 17,
+    "score": 12.9,
+    "P(1er)": 0.005,
+    "P(top 10)": 0.183,
+    "rang_M3": 33,
+    "part_M3": 0.004,
+    "rang_officiel": null,
+    "points": 0.0
+   },
+   {
+    "joueur": "İlkay Gündoğan",
+    "poste": "Midfield",
+    "rang_merite": 18,
+    "score": 12.8,
+    "P(1er)": 0.002,
+    "P(top 10)": 0.14,
+    "rang_M3": 43,
+    "part_M3": 0.003,
+    "rang_officiel": null,
+    "points": 0.0
+   },
+   {
+    "joueur": "Daniel Carvajal",
+    "poste": "Defender",
+    "rang_merite": 19,
+    "score": 12.5,
+    "P(1er)": 0.004,
+    "P(top 10)": 0.141,
+    "rang_M3": 7,
+    "part_M3": 0.032,
+    "rang_officiel": 4.0,
+    "points": 550.0
+   },
+   {
+    "joueur": "Ollie Watkins",
+    "poste": "Attack",
+    "rang_merite": 20,
+    "score": 12.1,
+    "P(1er)": 0.001,
+    "P(top 10)": 0.122,
+    "rang_M3": 60,
+    "part_M3": 0.002,
+    "rang_officiel": null,
+    "points": 0.0
+   }
+  ],
+  "nommes": [
+   {
+    "joueur": "Rodri",
+    "poste": "Midfield",
+    "rang_merite": 4,
+    "score": 21.4,
+    "P(1er)": 0.06,
+    "P(top 10)": 0.608,
+    "rang_M3": 5,
+    "part_M3": 0.041,
+    "rang_officiel": 1.0,
+    "points": 1170.0
+   },
+   {
+    "joueur": "Vinicius Junior",
+    "poste": "Attack",
+    "rang_merite": 2,
+    "score": 26.0,
+    "P(1er)": 0.179,
+    "P(top 10)": 0.772,
+    "rang_M3": 2,
+    "part_M3": 0.138,
+    "rang_officiel": 2.0,
+    "points": 1129.0
+   },
+   {
+    "joueur": "Jude Bellingham",
+    "poste": "Midfield",
+    "rang_merite": 3,
+    "score": 22.8,
+    "P(1er)": 0.09,
+    "P(top 10)": 0.668,
+    "rang_M3": 1,
+    "part_M3": 0.139,
+    "rang_officiel": 3.0,
+    "points": 917.0
+   },
+   {
+    "joueur": "Daniel Carvajal",
+    "poste": "Defender",
+    "rang_merite": 19,
+    "score": 12.5,
+    "P(1er)": 0.004,
+    "P(top 10)": 0.141,
+    "rang_M3": 7,
+    "part_M3": 0.032,
+    "rang_officiel": 4.0,
+    "points": 550.0
+   },
+   {
+    "joueur": "Erling Haaland",
+    "poste": "Attack",
+    "rang_merite": 12,
+    "score": 15.9,
+    "P(1er)": 0.013,
+    "P(top 10)": 0.324,
+    "rang_M3": 8,
+    "part_M3": 0.032,
+    "rang_officiel": 5.0,
+    "points": 432.0
+   },
+   {
+    "joueur": "Kylian Mbappé",
+    "poste": "Attack",
+    "rang_merite": 10,
+    "score": 17.5,
+    "P(1er)": 0.027,
+    "P(top 10)": 0.41,
+    "rang_M3": 13,
+    "part_M3": 0.012,
+    "rang_officiel": 6.0,
+    "points": 420.0
+   },
+   {
+    "joueur": "Lautaro Martínez",
+    "poste": "Attack",
+    "rang_merite": 29,
+    "score": 11.0,
+    "P(1er)": 0.001,
+    "P(top 10)": 0.105,
+    "rang_M3": 9,
+    "part_M3": 0.021,
+    "rang_officiel": 7.0,
+    "points": 402.0
+   },
+   {
+    "joueur": "Lamine Yamal",
+    "poste": "Attack",
+    "rang_merite": 73,
+    "score": 6.2,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.015,
+    "rang_M3": 22,
+    "part_M3": 0.005,
+    "rang_officiel": 8.0,
+    "points": 383.0
+   },
+   {
+    "joueur": "Toni Kroos",
+    "poste": "Midfield",
+    "rang_merite": 34,
+    "score": 9.9,
+    "P(1er)": 0.002,
+    "P(top 10)": 0.088,
+    "rang_M3": 16,
+    "part_M3": 0.01,
+    "rang_officiel": 9.0,
+    "points": 291.0
+   },
+   {
+    "joueur": "Harry Kane",
+    "poste": "Attack",
+    "rang_merite": 1,
+    "score": 31.5,
+    "P(1er)": 0.418,
+    "P(top 10)": 0.905,
+    "rang_M3": 3,
+    "part_M3": 0.122,
+    "rang_officiel": 10.0,
+    "points": 201.0
+   },
+   {
+    "joueur": "Phil Foden",
+    "poste": "Midfield",
+    "rang_merite": 6,
+    "score": 18.8,
+    "P(1er)": 0.041,
+    "P(top 10)": 0.475,
+    "rang_M3": 4,
+    "part_M3": 0.066,
+    "rang_officiel": 11.0,
+    "points": 157.0
+   },
+   {
+    "joueur": "Florian Wirtz",
+    "poste": "Midfield",
+    "rang_merite": 27,
+    "score": 11.0,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.034,
+    "rang_M3": 52,
+    "part_M3": 0.002,
+    "rang_officiel": 12.0,
+    "points": 101.0
+   },
+   {
+    "joueur": "Ademola Lookman",
+    "poste": "Attack",
+    "rang_merite": 43,
+    "score": 8.9,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.028,
+    "rang_M3": 75,
+    "part_M3": 0.001,
+    "rang_officiel": 14.0,
+    "points": 82.0
+   },
+   {
+    "joueur": "Nico Williams",
+    "poste": "Attack",
+    "rang_merite": 49,
+    "score": 8.0,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.019,
+    "rang_M3": 57,
+    "part_M3": 0.002,
+    "rang_officiel": 15.0,
+    "points": 73.0
+   },
+   {
+    "joueur": "Granit Xhaka",
+    "poste": "Midfield",
+    "rang_merite": 180,
+    "score": 2.1,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.0,
+    "rang_M3": 107,
+    "part_M3": 0.001,
+    "rang_officiel": 16.0,
+    "points": 60.0
+   },
+   {
+    "joueur": "Federico Valverde",
+    "poste": "Midfield",
+    "rang_merite": 58,
+    "score": 7.1,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.025,
+    "rang_M3": 17,
+    "part_M3": 0.009,
+    "rang_officiel": 17.0,
+    "points": 58.0
+   },
+   {
+    "joueur": "Martin Ødegaard",
+    "poste": "Midfield",
+    "rang_merite": 61,
+    "score": 6.9,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.024,
+    "rang_M3": 59,
+    "part_M3": 0.002,
+    "rang_officiel": 19.0,
+    "points": 16.0
+   },
+   {
+    "joueur": "Hakan Çalhanoğlu",
+    "poste": "Midfield",
+    "rang_merite": 41,
+    "score": 9.1,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.022,
+    "rang_M3": 45,
+    "part_M3": 0.003,
+    "rang_officiel": 20.0,
+    "points": 15.0
+   },
+   {
+    "joueur": "Bukayo Saka",
+    "poste": "Attack",
+    "rang_merite": 7,
+    "score": 18.5,
+    "P(1er)": 0.029,
+    "P(top 10)": 0.451,
+    "rang_M3": 10,
+    "part_M3": 0.018,
+    "rang_officiel": 21.0,
+    "points": 14.0
+   },
+   {
+    "joueur": "Antonio Rüdiger",
+    "poste": "Defender",
+    "rang_merite": 70,
+    "score": 6.3,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.013,
+    "rang_M3": 27,
+    "part_M3": 0.004,
+    "rang_officiel": 22.0,
+    "points": 13.0
+   },
+   {
+    "joueur": "Rúben Dias",
+    "poste": "Defender",
+    "rang_merite": 404,
+    "score": -0.8,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.0,
+    "rang_M3": 56,
+    "part_M3": 0.002,
+    "rang_officiel": 23.0,
+    "points": 8.0
+   },
+   {
+    "joueur": "William Saliba",
+    "poste": "Defender",
+    "rang_merite": 237,
+    "score": 1.1,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.0,
+    "rang_M3": 79,
+    "part_M3": 0.001,
+    "rang_officiel": 24.0,
+    "points": 8.0
+   },
+   {
+    "joueur": "Cole Palmer",
+    "poste": "Midfield",
+    "rang_merite": 5,
+    "score": 19.8,
+    "P(1er)": 0.026,
+    "P(top 10)": 0.547,
+    "rang_M3": 21,
+    "part_M3": 0.005,
+    "rang_officiel": 25.0,
+    "points": 7.0
+   },
+   {
+    "joueur": "Declan Rice",
+    "poste": "Midfield",
+    "rang_merite": 89,
+    "score": 5.1,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.01,
+    "rang_M3": 29,
+    "part_M3": 0.004,
+    "rang_officiel": 26.0,
+    "points": 5.0
+   },
+   {
+    "joueur": "Vitinha",
+    "poste": "Midfield",
+    "rang_merite": 28,
+    "score": 11.0,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.085,
+    "rang_M3": 102,
+    "part_M3": 0.001,
+    "rang_officiel": 27.0,
+    "points": 5.0
+   },
+   {
+    "joueur": "Alejandro Grimaldo",
+    "poste": "Defender",
+    "rang_merite": 13,
+    "score": 15.8,
+    "P(1er)": 0.002,
+    "P(top 10)": 0.242,
+    "rang_M3": 48,
+    "part_M3": 0.003,
+    "rang_officiel": 28.0,
+    "points": 2.0
+   },
+   {
+    "joueur": "Artem Dovbyk",
+    "poste": "Attack",
+    "rang_merite": 30,
+    "score": 10.9,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.08,
+    "rang_M3": 101,
+    "part_M3": 0.001,
+    "rang_officiel": 29.0,
+    "points": 0.0
+   },
+   {
+    "joueur": "Mats Hummels",
+    "poste": "Defender",
+    "rang_merite": 72,
+    "score": 6.2,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.018,
+    "rang_M3": 145,
+    "part_M3": 0.0,
+    "rang_officiel": 30.0,
+    "points": 0.0
+   }
+  ],
+  "top10_M3": [
+   {
+    "joueur": "Jude Bellingham",
+    "part_M3": 0.139,
+    "rang_officiel": 3.0
+   },
+   {
+    "joueur": "Vinicius Junior",
+    "part_M3": 0.138,
+    "rang_officiel": 2.0
+   },
+   {
+    "joueur": "Harry Kane",
+    "part_M3": 0.122,
+    "rang_officiel": 10.0
+   },
+   {
+    "joueur": "Phil Foden",
+    "part_M3": 0.066,
+    "rang_officiel": 11.0
+   },
+   {
+    "joueur": "Rodri",
+    "part_M3": 0.041,
+    "rang_officiel": 1.0
+   },
+   {
+    "joueur": "Julián Alvarez",
+    "part_M3": 0.038,
+    "rang_officiel": null
+   },
+   {
+    "joueur": "Daniel Carvajal",
+    "part_M3": 0.032,
+    "rang_officiel": 4.0
+   },
+   {
+    "joueur": "Erling Haaland",
+    "part_M3": 0.032,
+    "rang_officiel": 5.0
+   },
+   {
+    "joueur": "Lautaro Martínez",
+    "part_M3": 0.021,
+    "rang_officiel": 7.0
+   },
+   {
+    "joueur": "Bukayo Saka",
+    "part_M3": 0.018,
+    "rang_officiel": 21.0
+   }
+  ]
+ },
+ "verdict_2024": {
+  "evaluables": 28,
+  "non_evaluables": [
+   [
+    "Gianluigi Donnarumma",
+    172
+   ],
+   [
+    "Viktor Gyökeres",
+    56
+   ]
+  ],
+  "M3": {
+   "entropie": 3.578,
+   "correlation_nommes": 0.37,
+   "top10_communs": 5,
+   "rang_donne_au_vainqueur": 1
+  },
+  "correlation_merite_votes": 0.493,
+  "sous_cotes": [
+   "Michael Olise",
+   "Serhou Guirassy",
+   "Denzel Dumfries",
+   "Declan Rice",
+   "Harry Kane"
+  ],
+  "surcotes": [
+   "Pedri",
+   "Cole Palmer",
+   "Vitinha",
+   "Scott McTominay",
+   "João Neves"
+  ],
+  "top20_merite": [
+   {
+    "joueur": "Raphinha",
+    "poste": "Attack",
+    "rang_merite": 1,
+    "score": 50.6,
+    "P(1er)": 0.658,
+    "P(top 10)": 0.991,
+    "rang_M3": 2,
+    "part_M3": 0.138,
+    "rang_officiel": 5.0,
+    "points": 620.0
+   },
+   {
+    "joueur": "Ousmane Dembélé",
+    "poste": "Attack",
+    "rang_merite": 2,
+    "score": 38.4,
+    "P(1er)": 0.182,
+    "P(top 10)": 0.954,
+    "rang_M3": 1,
+    "part_M3": 0.207,
+    "rang_officiel": 1.0,
+    "points": 1380.0
+   },
+   {
+    "joueur": "Mohamed Salah",
+    "poste": "Attack",
+    "rang_merite": 3,
+    "score": 31.7,
+    "P(1er)": 0.054,
+    "P(top 10)": 0.884,
+    "rang_M3": 3,
+    "part_M3": 0.073,
+    "rang_officiel": 4.0,
+    "points": 657.0
+   },
+   {
+    "joueur": "Achraf Hakimi",
+    "poste": "Defender",
+    "rang_merite": 4,
+    "score": 26.2,
+    "P(1er)": 0.015,
+    "P(top 10)": 0.697,
+    "rang_M3": 15,
+    "part_M3": 0.009,
+    "rang_officiel": 6.0,
+    "points": 484.0
+   },
+   {
+    "joueur": "Harry Kane",
+    "poste": "Attack",
+    "rang_merite": 5,
+    "score": 25.3,
+    "P(1er)": 0.014,
+    "P(top 10)": 0.65,
+    "rang_M3": 4,
+    "part_M3": 0.033,
+    "rang_officiel": 13.0,
+    "points": 112.0
+   },
+   {
+    "joueur": "Serhou Guirassy",
+    "poste": "Attack",
+    "rang_merite": 6,
+    "score": 24.1,
+    "P(1er)": 0.015,
+    "P(top 10)": 0.574,
+    "rang_M3": 13,
+    "part_M3": 0.009,
+    "rang_officiel": 21.0,
+    "points": 25.0
+   },
+   {
+    "joueur": "Lamine Yamal",
+    "poste": "Attack",
+    "rang_merite": 7,
+    "score": 21.7,
+    "P(1er)": 0.004,
+    "P(top 10)": 0.488,
+    "rang_M3": 9,
+    "part_M3": 0.015,
+    "rang_officiel": 2.0,
+    "points": 1059.0
+   },
+   {
+    "joueur": "Désiré Doué",
+    "poste": "Attack",
+    "rang_merite": 8,
+    "score": 21.4,
+    "P(1er)": 0.036,
+    "P(top 10)": 0.427,
+    "rang_M3": 11,
+    "part_M3": 0.011,
+    "rang_officiel": 14.0,
+    "points": 74.0
+   },
+   {
+    "joueur": "Bradley Barcola",
+    "poste": "Attack",
+    "rang_merite": 9,
+    "score": 20.8,
+    "P(1er)": 0.005,
+    "P(top 10)": 0.441,
+    "rang_M3": 10,
+    "part_M3": 0.014,
+    "rang_officiel": null,
+    "points": 0.0
+   },
+   {
+    "joueur": "Ademola Lookman",
+    "poste": "Attack",
+    "rang_merite": 10,
+    "score": 18.6,
+    "P(1er)": 0.001,
+    "P(top 10)": 0.316,
+    "rang_M3": 39,
+    "part_M3": 0.004,
+    "rang_officiel": null,
+    "points": 0.0
+   },
+   {
+    "joueur": "Robert Lewandowski",
+    "poste": "Attack",
+    "rang_merite": 11,
+    "score": 18.4,
+    "P(1er)": 0.001,
+    "P(top 10)": 0.325,
+    "rang_M3": 6,
+    "part_M3": 0.024,
+    "rang_officiel": 17.0,
+    "points": 49.0
+   },
+   {
+    "joueur": "Kylian Mbappé",
+    "poste": "Attack",
+    "rang_merite": 12,
+    "score": 18.3,
+    "P(1er)": 0.002,
+    "P(top 10)": 0.323,
+    "rang_M3": 5,
+    "part_M3": 0.031,
+    "rang_officiel": 7.0,
+    "points": 378.0
+   },
+   {
+    "joueur": "Michael Olise",
+    "poste": "Attack",
+    "rang_merite": 13,
+    "score": 17.6,
+    "P(1er)": 0.001,
+    "P(top 10)": 0.275,
+    "rang_M3": 17,
+    "part_M3": 0.007,
+    "rang_officiel": 30.0,
+    "points": 4.0
+   },
+   {
+    "joueur": "Bukayo Saka",
+    "poste": "Attack",
+    "rang_merite": 14,
+    "score": 16.8,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.23,
+    "rang_M3": 14,
+    "part_M3": 0.009,
+    "rang_officiel": null,
+    "points": 0.0
+   },
+   {
+    "joueur": "Joshua Kimmich",
+    "poste": "Midfield",
+    "rang_merite": 15,
+    "score": 16.3,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.193,
+    "rang_M3": 41,
+    "part_M3": 0.004,
+    "rang_officiel": null,
+    "points": 0.0
+   },
+   {
+    "joueur": "Denzel Dumfries",
+    "poste": "Defender",
+    "rang_merite": 16,
+    "score": 15.9,
+    "P(1er)": 0.008,
+    "P(top 10)": 0.27,
+    "rang_M3": 35,
+    "part_M3": 0.004,
+    "rang_officiel": 25.0,
+    "points": 20.0
+   },
+   {
+    "joueur": "Vinicius Junior",
+    "poste": "Attack",
+    "rang_merite": 17,
+    "score": 15.4,
+    "P(1er)": 0.001,
+    "P(top 10)": 0.203,
+    "rang_M3": 7,
+    "part_M3": 0.021,
+    "rang_officiel": 16.0,
+    "points": 51.0
+   },
+   {
+    "joueur": "Hakan Çalhanoğlu",
+    "poste": "Midfield",
+    "rang_merite": 18,
+    "score": 14.9,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.121,
+    "rang_M3": 19,
+    "part_M3": 0.007,
+    "rang_officiel": null,
+    "points": 0.0
+   },
+   {
+    "joueur": "Charles De Ketelaere",
+    "poste": "Midfield",
+    "rang_merite": 19,
+    "score": 14.8,
+    "P(1er)": 0.001,
+    "P(top 10)": 0.187,
+    "rang_M3": 55,
+    "part_M3": 0.002,
+    "rang_officiel": null,
+    "points": 0.0
+   },
+   {
+    "joueur": "Mateo Retegui",
+    "poste": "Attack",
+    "rang_merite": 20,
+    "score": 13.9,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.111,
+    "rang_M3": 32,
+    "part_M3": 0.004,
+    "rang_officiel": null,
+    "points": 0.0
+   }
+  ],
+  "nommes": [
+   {
+    "joueur": "Ousmane Dembélé",
+    "poste": "Attack",
+    "rang_merite": 2,
+    "score": 38.4,
+    "P(1er)": 0.182,
+    "P(top 10)": 0.954,
+    "rang_M3": 1,
+    "part_M3": 0.207,
+    "rang_officiel": 1.0,
+    "points": 1380.0
+   },
+   {
+    "joueur": "Lamine Yamal",
+    "poste": "Attack",
+    "rang_merite": 7,
+    "score": 21.7,
+    "P(1er)": 0.004,
+    "P(top 10)": 0.488,
+    "rang_M3": 9,
+    "part_M3": 0.015,
+    "rang_officiel": 2.0,
+    "points": 1059.0
+   },
+   {
+    "joueur": "Vitinha",
+    "poste": "Midfield",
+    "rang_merite": 27,
+    "score": 11.5,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.06,
+    "rang_M3": 23,
+    "part_M3": 0.005,
+    "rang_officiel": 3.0,
+    "points": 703.0
+   },
+   {
+    "joueur": "Mohamed Salah",
+    "poste": "Attack",
+    "rang_merite": 3,
+    "score": 31.7,
+    "P(1er)": 0.054,
+    "P(top 10)": 0.884,
+    "rang_M3": 3,
+    "part_M3": 0.073,
+    "rang_officiel": 4.0,
+    "points": 657.0
+   },
+   {
+    "joueur": "Raphinha",
+    "poste": "Attack",
+    "rang_merite": 1,
+    "score": 50.6,
+    "P(1er)": 0.658,
+    "P(top 10)": 0.991,
+    "rang_M3": 2,
+    "part_M3": 0.138,
+    "rang_officiel": 5.0,
+    "points": 620.0
+   },
+   {
+    "joueur": "Achraf Hakimi",
+    "poste": "Defender",
+    "rang_merite": 4,
+    "score": 26.2,
+    "P(1er)": 0.015,
+    "P(top 10)": 0.697,
+    "rang_M3": 15,
+    "part_M3": 0.009,
+    "rang_officiel": 6.0,
+    "points": 484.0
+   },
+   {
+    "joueur": "Kylian Mbappé",
+    "poste": "Attack",
+    "rang_merite": 12,
+    "score": 18.3,
+    "P(1er)": 0.002,
+    "P(top 10)": 0.323,
+    "rang_M3": 5,
+    "part_M3": 0.031,
+    "rang_officiel": 7.0,
+    "points": 378.0
+   },
+   {
+    "joueur": "Cole Palmer",
+    "poste": "Midfield",
+    "rang_merite": 43,
+    "score": 8.8,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.015,
+    "rang_M3": 60,
+    "part_M3": 0.002,
+    "rang_officiel": 8.0,
+    "points": 211.0
+   },
+   {
+    "joueur": "Nuno Mendes",
+    "poste": "Defender",
+    "rang_merite": 21,
+    "score": 13.4,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.11,
+    "rang_M3": 36,
+    "part_M3": 0.004,
+    "rang_officiel": 10.0,
+    "points": 171.0
+   },
+   {
+    "joueur": "Pedri",
+    "poste": "Midfield",
+    "rang_merite": 124,
+    "score": 3.9,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.0,
+    "rang_M3": 50,
+    "part_M3": 0.003,
+    "rang_officiel": 11.0,
+    "points": 124.0
+   },
+   {
+    "joueur": "Khvicha Kvaratskhelia",
+    "poste": "Attack",
+    "rang_merite": 31,
+    "score": 10.8,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.049,
+    "rang_M3": 34,
+    "part_M3": 0.004,
+    "rang_officiel": 12.0,
+    "points": 123.0
+   },
+   {
+    "joueur": "Harry Kane",
+    "poste": "Attack",
+    "rang_merite": 5,
+    "score": 25.3,
+    "P(1er)": 0.014,
+    "P(top 10)": 0.65,
+    "rang_M3": 4,
+    "part_M3": 0.033,
+    "rang_officiel": 13.0,
+    "points": 112.0
+   },
+   {
+    "joueur": "Désiré Doué",
+    "poste": "Attack",
+    "rang_merite": 8,
+    "score": 21.4,
+    "P(1er)": 0.036,
+    "P(top 10)": 0.427,
+    "rang_M3": 11,
+    "part_M3": 0.011,
+    "rang_officiel": 14.0,
+    "points": 74.0
+   },
+   {
+    "joueur": "Vinicius Junior",
+    "poste": "Attack",
+    "rang_merite": 17,
+    "score": 15.4,
+    "P(1er)": 0.001,
+    "P(top 10)": 0.203,
+    "rang_M3": 7,
+    "part_M3": 0.021,
+    "rang_officiel": 16.0,
+    "points": 51.0
+   },
+   {
+    "joueur": "Robert Lewandowski",
+    "poste": "Attack",
+    "rang_merite": 11,
+    "score": 18.4,
+    "P(1er)": 0.001,
+    "P(top 10)": 0.325,
+    "rang_M3": 6,
+    "part_M3": 0.024,
+    "rang_officiel": 17.0,
+    "points": 49.0
+   },
+   {
+    "joueur": "Scott McTominay",
+    "poste": "Midfield",
+    "rang_merite": 90,
+    "score": 5.2,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.0,
+    "rang_M3": 162,
+    "part_M3": 0.001,
+    "rang_officiel": 18.0,
+    "points": 45.0
+   },
+   {
+    "joueur": "João Neves",
+    "poste": "Midfield",
+    "rang_merite": 110,
+    "score": 4.4,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.001,
+    "rang_M3": 44,
+    "part_M3": 0.003,
+    "rang_officiel": 19.0,
+    "points": 40.0
+   },
+   {
+    "joueur": "Lautaro Martínez",
+    "poste": "Attack",
+    "rang_merite": 29,
+    "score": 11.1,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.103,
+    "rang_M3": 12,
+    "part_M3": 0.01,
+    "rang_officiel": 20.0,
+    "points": 37.0
+   },
+   {
+    "joueur": "Serhou Guirassy",
+    "poste": "Attack",
+    "rang_merite": 6,
+    "score": 24.1,
+    "P(1er)": 0.015,
+    "P(top 10)": 0.574,
+    "rang_M3": 13,
+    "part_M3": 0.009,
+    "rang_officiel": 21.0,
+    "points": 25.0
+   },
+   {
+    "joueur": "Alexis Mac Allister",
+    "poste": "Midfield",
+    "rang_merite": 63,
+    "score": 6.6,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.002,
+    "rang_M3": 40,
+    "part_M3": 0.004,
+    "rang_officiel": 22.0,
+    "points": 21.0
+   },
+   {
+    "joueur": "Jude Bellingham",
+    "poste": "Midfield",
+    "rang_merite": 85,
+    "score": 5.6,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.005,
+    "rang_M3": 16,
+    "part_M3": 0.009,
+    "rang_officiel": 23.0,
+    "points": 21.0
+   },
+   {
+    "joueur": "Fabián Ruiz",
+    "poste": "Midfield",
+    "rang_merite": 28,
+    "score": 11.4,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.06,
+    "rang_M3": 26,
+    "part_M3": 0.005,
+    "rang_officiel": 24.0,
+    "points": 20.0
+   },
+   {
+    "joueur": "Denzel Dumfries",
+    "poste": "Defender",
+    "rang_merite": 16,
+    "score": 15.9,
+    "P(1er)": 0.008,
+    "P(top 10)": 0.27,
+    "rang_M3": 35,
+    "part_M3": 0.004,
+    "rang_officiel": 25.0,
+    "points": 20.0
+   },
+   {
+    "joueur": "Erling Haaland",
+    "poste": "Attack",
+    "rang_merite": 40,
+    "score": 9.1,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.03,
+    "rang_M3": 8,
+    "part_M3": 0.016,
+    "rang_officiel": 26.0,
+    "points": 18.0
+   },
+   {
+    "joueur": "Declan Rice",
+    "poste": "Midfield",
+    "rang_merite": 23,
+    "score": 12.5,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.1,
+    "rang_M3": 18,
+    "part_M3": 0.007,
+    "rang_officiel": 27.0,
+    "points": 13.0
+   },
+   {
+    "joueur": "Virgil van Dijk",
+    "poste": "Defender",
+    "rang_merite": 142,
+    "score": 3.3,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.0,
+    "rang_M3": 74,
+    "part_M3": 0.002,
+    "rang_officiel": 28.0,
+    "points": 7.0
+   },
+   {
+    "joueur": "Florian Wirtz",
+    "poste": "Midfield",
+    "rang_merite": 33,
+    "score": 10.4,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.038,
+    "rang_M3": 21,
+    "part_M3": 0.006,
+    "rang_officiel": 29.0,
+    "points": 5.0
+   },
+   {
+    "joueur": "Michael Olise",
+    "poste": "Attack",
+    "rang_merite": 13,
+    "score": 17.6,
+    "P(1er)": 0.001,
+    "P(top 10)": 0.275,
+    "rang_M3": 17,
+    "part_M3": 0.007,
+    "rang_officiel": 30.0,
+    "points": 4.0
+   }
+  ],
+  "top10_M3": [
+   {
+    "joueur": "Ousmane Dembélé",
+    "part_M3": 0.207,
+    "rang_officiel": 1.0
+   },
+   {
+    "joueur": "Raphinha",
+    "part_M3": 0.138,
+    "rang_officiel": 5.0
+   },
+   {
+    "joueur": "Mohamed Salah",
+    "part_M3": 0.073,
+    "rang_officiel": 4.0
+   },
+   {
+    "joueur": "Harry Kane",
+    "part_M3": 0.033,
+    "rang_officiel": 13.0
+   },
+   {
+    "joueur": "Kylian Mbappé",
+    "part_M3": 0.031,
+    "rang_officiel": 7.0
+   },
+   {
+    "joueur": "Robert Lewandowski",
+    "part_M3": 0.024,
+    "rang_officiel": 17.0
+   },
+   {
+    "joueur": "Vinicius Junior",
+    "part_M3": 0.021,
+    "rang_officiel": 16.0
+   },
+   {
+    "joueur": "Erling Haaland",
+    "part_M3": 0.016,
+    "rang_officiel": 26.0
+   },
+   {
+    "joueur": "Lamine Yamal",
+    "part_M3": 0.015,
+    "rang_officiel": 2.0
+   },
+   {
+    "joueur": "Bradley Barcola",
+    "part_M3": 0.014,
+    "rang_officiel": null
+   }
+  ]
+ },
+ "verdict_2025": {
+  "evaluables": 27,
+  "non_evaluables": [
+   [
+    "Lionel Messi",
+    612
+   ],
+   [
+    "Julián Quiñones",
+    4
+   ],
+   [
+    "Sadio Mané",
+    2
+   ]
+  ],
+  "M3": {
+   "entropie": 3.169,
+   "correlation_nommes": 0.742,
+   "top10_communs": 7,
+   "rang_donne_au_vainqueur": 1
+  },
+  "correlation_merite_votes": 0.432,
+  "sous_cotes": [
+   "Luis Díaz",
+   "Bruno Fernandes",
+   "Lautaro Martínez",
+   "Vinicius Junior",
+   "Dayot Upamecano"
+  ],
+  "surcotes": [
+   "Rodri",
+   "Pau Cubarsí",
+   "Fabián Ruiz",
+   "Lamine Yamal",
+   "Declan Rice"
+  ],
+  "top20_merite": [
+   {
+    "joueur": "Kylian Mbappé",
+    "poste": "Attack",
+    "rang_merite": 1,
+    "score": 48.5,
+    "P(1er)": 0.37,
+    "P(top 10)": 0.976,
+    "rang_M3": 2,
+    "part_M3": 0.197,
+    "rang_officiel": 2.0,
+    "points": 1027.0
+   },
+   {
+    "joueur": "Michael Olise",
+    "poste": "Attack",
+    "rang_merite": 2,
+    "score": 46.1,
+    "P(1er)": 0.286,
+    "P(top 10)": 0.968,
+    "rang_M3": 3,
+    "part_M3": 0.084,
+    "rang_officiel": 9.0,
+    "points": 296.0
+   },
+   {
+    "joueur": "Harry Kane",
+    "poste": "Attack",
+    "rang_merite": 3,
+    "score": 43.6,
+    "P(1er)": 0.202,
+    "P(top 10)": 0.953,
+    "rang_M3": 1,
+    "part_M3": 0.217,
+    "rang_officiel": 1.0,
+    "points": 1055.0
+   },
+   {
+    "joueur": "Erling Haaland",
+    "poste": "Attack",
+    "rang_merite": 4,
+    "score": 34.3,
+    "P(1er)": 0.045,
+    "P(top 10)": 0.826,
+    "rang_M3": 6,
+    "part_M3": 0.043,
+    "rang_officiel": 8.0,
+    "points": 378.0
+   },
+   {
+    "joueur": "Luis Díaz",
+    "poste": "Attack",
+    "rang_merite": 5,
+    "score": 30.3,
+    "P(1er)": 0.026,
+    "P(top 10)": 0.711,
+    "rang_M3": 9,
+    "part_M3": 0.019,
+    "rang_officiel": 24.0,
+    "points": 8.0
+   },
+   {
+    "joueur": "Khvicha Kvaratskhelia",
+    "poste": "Attack",
+    "rang_merite": 6,
+    "score": 29.9,
+    "P(1er)": 0.023,
+    "P(top 10)": 0.683,
+    "rang_M3": 7,
+    "part_M3": 0.032,
+    "rang_officiel": 6.0,
+    "points": 541.0
+   },
+   {
+    "joueur": "Ousmane Dembélé",
+    "poste": "Attack",
+    "rang_merite": 7,
+    "score": 29.3,
+    "P(1er)": 0.033,
+    "P(top 10)": 0.638,
+    "rang_M3": 4,
+    "part_M3": 0.059,
+    "rang_officiel": 7.0,
+    "points": 418.0
+   },
+   {
+    "joueur": "Vinicius Junior",
+    "poste": "Attack",
+    "rang_merite": 8,
+    "score": 22.8,
+    "P(1er)": 0.005,
+    "P(top 10)": 0.412,
+    "rang_M3": 16,
+    "part_M3": 0.008,
+    "rang_officiel": 17.0,
+    "points": 26.0
+   },
+   {
+    "joueur": "Deniz Undav",
+    "poste": "Attack",
+    "rang_merite": 9,
+    "score": 19.5,
+    "P(1er)": 0.001,
+    "P(top 10)": 0.258,
+    "rang_M3": 79,
+    "part_M3": 0.001,
+    "rang_officiel": null,
+    "points": 0.0
+   },
+   {
+    "joueur": "Lautaro Martínez",
+    "poste": "Attack",
+    "rang_merite": 10,
+    "score": 19.4,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.23,
+    "rang_M3": 25,
+    "part_M3": 0.004,
+    "rang_officiel": 22.0,
+    "points": 11.0
+   },
+   {
+    "joueur": "Alejandro Grimaldo",
+    "poste": "Defender",
+    "rang_merite": 11,
+    "score": 19.1,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.2,
+    "rang_M3": 97,
+    "part_M3": 0.001,
+    "rang_officiel": null,
+    "points": 0.0
+   },
+   {
+    "joueur": "Achraf Hakimi",
+    "poste": "Defender",
+    "rang_merite": 12,
+    "score": 18.7,
+    "P(1er)": 0.001,
+    "P(top 10)": 0.221,
+    "rang_M3": 8,
+    "part_M3": 0.02,
+    "rang_officiel": 13.0,
+    "points": 65.0
+   },
+   {
+    "joueur": "Fermín López",
+    "poste": "Midfield",
+    "rang_merite": 13,
+    "score": 18.3,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.206,
+    "rang_M3": 35,
+    "part_M3": 0.003,
+    "rang_officiel": null,
+    "points": 0.0
+   },
+   {
+    "joueur": "Federico Dimarco",
+    "poste": "Defender",
+    "rang_merite": 14,
+    "score": 17.7,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.146,
+    "rang_M3": 101,
+    "part_M3": 0.0,
+    "rang_officiel": null,
+    "points": 0.0
+   },
+   {
+    "joueur": "Anthony Gordon",
+    "poste": "Attack",
+    "rang_merite": 15,
+    "score": 17.3,
+    "P(1er)": 0.001,
+    "P(top 10)": 0.207,
+    "rang_M3": 41,
+    "part_M3": 0.002,
+    "rang_officiel": null,
+    "points": 0.0
+   },
+   {
+    "joueur": "Enzo Fernández",
+    "poste": "Midfield",
+    "rang_merite": 16,
+    "score": 17.3,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.166,
+    "rang_M3": 24,
+    "part_M3": 0.005,
+    "rang_officiel": null,
+    "points": 0.0
+   },
+   {
+    "joueur": "Lamine Yamal",
+    "poste": "Attack",
+    "rang_merite": 17,
+    "score": 17.0,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.171,
+    "rang_M3": 5,
+    "part_M3": 0.047,
+    "rang_officiel": 3.0,
+    "points": 881.0
+   },
+   {
+    "joueur": "Bukayo Saka",
+    "poste": "Attack",
+    "rang_merite": 18,
+    "score": 16.3,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.164,
+    "rang_M3": 18,
+    "part_M3": 0.007,
+    "rang_officiel": null,
+    "points": 0.0
+   },
+   {
+    "joueur": "Joshua Kimmich",
+    "poste": "Midfield",
+    "rang_merite": 19,
+    "score": 15.6,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.104,
+    "rang_M3": 38,
+    "part_M3": 0.002,
+    "rang_officiel": null,
+    "points": 0.0
+   },
+   {
+    "joueur": "Marcus Rashford",
+    "poste": "Attack",
+    "rang_merite": 20,
+    "score": 15.1,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.097,
+    "rang_M3": 28,
+    "part_M3": 0.003,
+    "rang_officiel": null,
+    "points": 0.0
+   }
+  ],
+  "nommes": [
+   {
+    "joueur": "Harry Kane",
+    "poste": "Attack",
+    "rang_merite": 3,
+    "score": 43.6,
+    "P(1er)": 0.202,
+    "P(top 10)": 0.953,
+    "rang_M3": 1,
+    "part_M3": 0.217,
+    "rang_officiel": 1.0,
+    "points": 1055.0
+   },
+   {
+    "joueur": "Kylian Mbappé",
+    "poste": "Attack",
+    "rang_merite": 1,
+    "score": 48.5,
+    "P(1er)": 0.37,
+    "P(top 10)": 0.976,
+    "rang_M3": 2,
+    "part_M3": 0.197,
+    "rang_officiel": 2.0,
+    "points": 1027.0
+   },
+   {
+    "joueur": "Lamine Yamal",
+    "poste": "Attack",
+    "rang_merite": 17,
+    "score": 17.0,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.171,
+    "rang_M3": 5,
+    "part_M3": 0.047,
+    "rang_officiel": 3.0,
+    "points": 881.0
+   },
+   {
+    "joueur": "Rodri",
+    "poste": "Midfield",
+    "rang_merite": 420,
+    "score": -1.0,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.0,
+    "rang_M3": 40,
+    "part_M3": 0.002,
+    "rang_officiel": 4.0,
+    "points": 726.0
+   },
+   {
+    "joueur": "Khvicha Kvaratskhelia",
+    "poste": "Attack",
+    "rang_merite": 6,
+    "score": 29.9,
+    "P(1er)": 0.023,
+    "P(top 10)": 0.683,
+    "rang_M3": 7,
+    "part_M3": 0.032,
+    "rang_officiel": 6.0,
+    "points": 541.0
+   },
+   {
+    "joueur": "Ousmane Dembélé",
+    "poste": "Attack",
+    "rang_merite": 7,
+    "score": 29.3,
+    "P(1er)": 0.033,
+    "P(top 10)": 0.638,
+    "rang_M3": 4,
+    "part_M3": 0.059,
+    "rang_officiel": 7.0,
+    "points": 418.0
+   },
+   {
+    "joueur": "Erling Haaland",
+    "poste": "Attack",
+    "rang_merite": 4,
+    "score": 34.3,
+    "P(1er)": 0.045,
+    "P(top 10)": 0.826,
+    "rang_M3": 6,
+    "part_M3": 0.043,
+    "rang_officiel": 8.0,
+    "points": 378.0
+   },
+   {
+    "joueur": "Michael Olise",
+    "poste": "Attack",
+    "rang_merite": 2,
+    "score": 46.1,
+    "P(1er)": 0.286,
+    "P(top 10)": 0.968,
+    "rang_M3": 3,
+    "part_M3": 0.084,
+    "rang_officiel": 9.0,
+    "points": 296.0
+   },
+   {
+    "joueur": "Fabián Ruiz",
+    "poste": "Midfield",
+    "rang_merite": 173,
+    "score": 2.4,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.0,
+    "rang_M3": 14,
+    "part_M3": 0.009,
+    "rang_officiel": 10.0,
+    "points": 201.0
+   },
+   {
+    "joueur": "Jude Bellingham",
+    "poste": "Midfield",
+    "rang_merite": 24,
+    "score": 14.6,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.13,
+    "rang_M3": 22,
+    "part_M3": 0.005,
+    "rang_officiel": 11.0,
+    "points": 107.0
+   },
+   {
+    "joueur": "Pau Cubarsí",
+    "poste": "Defender",
+    "rang_merite": 666,
+    "score": -2.9,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.0,
+    "rang_M3": 36,
+    "part_M3": 0.002,
+    "rang_officiel": 12.0,
+    "points": 101.0
+   },
+   {
+    "joueur": "Achraf Hakimi",
+    "poste": "Defender",
+    "rang_merite": 12,
+    "score": 18.7,
+    "P(1er)": 0.001,
+    "P(top 10)": 0.221,
+    "rang_M3": 8,
+    "part_M3": 0.02,
+    "rang_officiel": 13.0,
+    "points": 65.0
+   },
+   {
+    "joueur": "Vitinha",
+    "poste": "Midfield",
+    "rang_merite": 28,
+    "score": 12.8,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.059,
+    "rang_M3": 29,
+    "part_M3": 0.003,
+    "rang_officiel": 14.0,
+    "points": 59.0
+   },
+   {
+    "joueur": "Declan Rice",
+    "poste": "Midfield",
+    "rang_merite": 64,
+    "score": 7.3,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.011,
+    "rang_M3": 20,
+    "part_M3": 0.005,
+    "rang_officiel": 15.0,
+    "points": 57.0
+   },
+   {
+    "joueur": "Ferran Torres",
+    "poste": "Attack",
+    "rang_merite": 32,
+    "score": 11.9,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.069,
+    "rang_M3": 10,
+    "part_M3": 0.019,
+    "rang_officiel": 16.0,
+    "points": 44.0
+   },
+   {
+    "joueur": "Vinicius Junior",
+    "poste": "Attack",
+    "rang_merite": 8,
+    "score": 22.8,
+    "P(1er)": 0.005,
+    "P(top 10)": 0.412,
+    "rang_M3": 16,
+    "part_M3": 0.008,
+    "rang_officiel": 17.0,
+    "points": 26.0
+   },
+   {
+    "joueur": "Marc Cucurella",
+    "poste": "Defender",
+    "rang_merite": 155,
+    "score": 3.0,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.001,
+    "rang_M3": 47,
+    "part_M3": 0.002,
+    "rang_officiel": 18.0,
+    "points": 16.0
+   },
+   {
+    "joueur": "João Neves",
+    "poste": "Midfield",
+    "rang_merite": 57,
+    "score": 7.9,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.005,
+    "rang_M3": 26,
+    "part_M3": 0.004,
+    "rang_officiel": 19.0,
+    "points": 15.0
+   },
+   {
+    "joueur": "Willian Pacho",
+    "poste": "Defender",
+    "rang_merite": 159,
+    "score": 3.0,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.0,
+    "rang_M3": 67,
+    "part_M3": 0.001,
+    "rang_officiel": 20.0,
+    "points": 12.0
+   },
+   {
+    "joueur": "Gabriel",
+    "poste": "Defender",
+    "rang_merite": 58,
+    "score": 7.8,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.006,
+    "rang_M3": 46,
+    "part_M3": 0.002,
+    "rang_officiel": 21.0,
+    "points": 11.0
+   },
+   {
+    "joueur": "Lautaro Martínez",
+    "poste": "Attack",
+    "rang_merite": 10,
+    "score": 19.4,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.23,
+    "rang_M3": 25,
+    "part_M3": 0.004,
+    "rang_officiel": 22.0,
+    "points": 11.0
+   },
+   {
+    "joueur": "Nuno Mendes",
+    "poste": "Defender",
+    "rang_merite": 41,
+    "score": 9.7,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.012,
+    "rang_M3": 30,
+    "part_M3": 0.003,
+    "rang_officiel": 23.0,
+    "points": 8.0
+   },
+   {
+    "joueur": "Luis Díaz",
+    "poste": "Attack",
+    "rang_merite": 5,
+    "score": 30.3,
+    "P(1er)": 0.026,
+    "P(top 10)": 0.711,
+    "rang_M3": 9,
+    "part_M3": 0.019,
+    "rang_officiel": 24.0,
+    "points": 8.0
+   },
+   {
+    "joueur": "Marquinhos",
+    "poste": "Defender",
+    "rang_merite": 355,
+    "score": -0.3,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.0,
+    "rang_M3": 87,
+    "part_M3": 0.001,
+    "rang_officiel": 25.0,
+    "points": 7.0
+   },
+   {
+    "joueur": "Dayot Upamecano",
+    "poste": "Defender",
+    "rang_merite": 42,
+    "score": 9.7,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.009,
+    "rang_M3": 37,
+    "part_M3": 0.002,
+    "rang_officiel": 26.0,
+    "points": 5.0
+   },
+   {
+    "joueur": "Bruno Fernandes",
+    "poste": "Midfield",
+    "rang_merite": 27,
+    "score": 14.1,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.043,
+    "rang_M3": 73,
+    "part_M3": 0.001,
+    "rang_officiel": 27.0,
+    "points": 5.0
+   },
+   {
+    "joueur": "William Saliba",
+    "poste": "Defender",
+    "rang_merite": 574,
+    "score": -2.2,
+    "P(1er)": 0.0,
+    "P(top 10)": 0.0,
+    "rang_M3": 52,
+    "part_M3": 0.001,
+    "rang_officiel": 30.0,
+    "points": 2.0
+   }
+  ],
+  "top10_M3": [
+   {
+    "joueur": "Harry Kane",
+    "part_M3": 0.217,
+    "rang_officiel": 1.0
+   },
+   {
+    "joueur": "Kylian Mbappé",
+    "part_M3": 0.197,
+    "rang_officiel": 2.0
+   },
+   {
+    "joueur": "Michael Olise",
+    "part_M3": 0.084,
+    "rang_officiel": 9.0
+   },
+   {
+    "joueur": "Ousmane Dembélé",
+    "part_M3": 0.059,
+    "rang_officiel": 7.0
+   },
+   {
+    "joueur": "Lamine Yamal",
+    "part_M3": 0.047,
+    "rang_officiel": 3.0
+   },
+   {
+    "joueur": "Erling Haaland",
+    "part_M3": 0.043,
+    "rang_officiel": 8.0
+   },
+   {
+    "joueur": "Khvicha Kvaratskhelia",
+    "part_M3": 0.032,
+    "rang_officiel": 6.0
+   },
+   {
+    "joueur": "Achraf Hakimi",
+    "part_M3": 0.02,
+    "rang_officiel": 13.0
+   },
+   {
+    "joueur": "Luis Díaz",
+    "part_M3": 0.019,
+    "rang_officiel": 24.0
+   },
+   {
+    "joueur": "Ferran Torres",
+    "part_M3": 0.019,
+    "rang_officiel": 16.0
+   }
+  ]
+ },
+ "alertes": [],
+ "absents_par_edition": {
+  "2018": [
+   [
+    "Thibaut Courtois",
+    12
+   ],
+   [
+    "Alisson",
+    2
+   ],
+   [
+    "Jan Oblak",
+    2
+   ],
+   [
+    "Hugo Lloris",
+    0
+   ]
+  ],
+  "2019": [
+   [
+    "Alisson",
+    67
+   ],
+   [
+    "Riyad Mahrez",
+    33
+   ],
+   [
+    "Frenkie de Jong",
+    31
+   ],
+   [
+    "Kevin De Bruyne",
+    14
+   ],
+   [
+    "Matthijs de Ligt",
+    13
+   ],
+   [
+    "Dušan Tadić",
+    5
+   ],
+   [
+    "Hugo Lloris",
+    3
+   ],
+   [
+    "Marc-André ter Stegen",
+    2
+   ],
+   [
+    "João Félix",
+    0
+   ],
+   [
+    "Donny van de Beek",
+    0
+   ]
+  ],
+  "2021": [
+   [
+    "Gianluigi Donnarumma",
+    36
+   ]
+  ],
+  "2022": [
+   [
+    "Thibaut Courtois",
+    82
+   ],
+   [
+    "Sébastien Haller",
+    2
+   ],
+   [
+    "Mike Maignan",
+    0
+   ],
+   [
+    "Darwin Núñez",
+    0
+   ]
+  ],
+  "2023": [
+   [
+    "Yassine Bounou",
+    10
+   ],
+   [
+    "Emiliano Martínez",
+    7
+   ],
+   [
+    "André Onana",
+    2
+   ]
+  ],
+  "2024": [
+   [
+    "Dani Olmo",
+    86
+   ],
+   [
+    "Emiliano Martínez",
+    28
+   ]
+  ],
+  "2025": [
+   [
+    "Gianluigi Donnarumma",
+    172
+   ],
+   [
+    "Viktor Gyökeres",
+    56
+   ]
+  ],
+  "2026": [
+   [
+    "Lionel Messi",
+    612
+   ],
+   [
+    "Julián Quiñones",
+    4
+   ],
+   [
+    "Sadio Mané",
+    2
+   ]
+  ]
+ }
+}
