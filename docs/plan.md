@@ -269,6 +269,53 @@ et négatif chacune des neuf saisons. Le mérite ne change donc pas sur ce point
 
 Modrić reste mal vu : son influence n'est pas dans ces chiffres, ou nos données ne savent pas la relier au jeu de l'équipe.
 
+# Vers la v3
+
+**Règles fixées le 28 décembre 2026, avant le calcul.** Départ : une revue extérieure du projet, et la découverte que la source donne chaque action de chaque match avec ses coordonnées.
+La v2 est archivée dans `archives/v2` et sur la branche `v2`. Comme toujours, ce qui est gardé s'applique à toutes les saisons.
+
+## [ ] V3.1 : valeur des actions
+
+**Idée (méthode VAEP)** : une action vaut ce qu'elle change aux chances de marquer, moins ce qu'elle change aux chances d'encaisser, dans les dix actions suivantes.
+Passes, conduites de balle, dribbles, centres, récupérations, interceptions, tacles, dégagements, ballons perdus : tout est jugé avec la même règle, sans poids choisi par nous.
+
+- **Modèles** appris une fois pour toutes sur les cinq championnats de 2013/14 à 2016/17, donc sur aucune saison évaluée.
+- **Les tirs sont exclus** : la finition les compte déjà. La valeur des actions **remplace** la création et la construction, elle ne s'y ajoute pas.
+- Un joueur est comparé à ce que font les joueurs de ses postes, dans une équipe et face à un adversaire comparables. Chaque compétition est ramenée à sa propre moyenne, comme à l'étape 5 bis.
+- Unité : le but. Poids dans le mérite : 1, comme la finition.
+
+**Contrôle des modèles** (condition préalable), sur 2017/18-2025/26 : chances prévues justes à 10 % près au total et dans chaque championnat, et meilleures qu'un modèle qui ne connaît que la position du ballon.
+
+**Pourquoi changer de juge.** Le test qui a écarté la construction demandait de prévoir la suite de la saison. Avec lui, même la production offensive déjà dans le mérite n'a pas d'effet net (0,7 fois son incertitude) :
+il ne sait pas départager. Et prévoir n'est pas mesurer ce qui a été fait. Nouveaux juges :
+
+1. **Juge principal, le terrain.** Pendant un match, l'équipe domine-t-elle plus quand ses joueurs bien notés sont sur le terrain ? On compare chaque période de jeu à la moyenne de la même équipe dans la même saison, à score, terrain,
+   nombre de joueurs et adversaire égaux. La note d'un joueur est calculée **sans le match jugé**. Mesure : différence d'xG de la période.
+2. **Régularité** : la note calculée sur les matchs pairs ressemble-t-elle à celle des matchs impairs ? Mesurée à l'intérieur de chaque poste.
+
+**Gardée si** : effet positif et net (plus de deux fois son incertitude) sur 2017/18-2022/23, erreur plus basse que la version actuelle sur 2023/24-2025/26, et régularité au moins égale à celle de la création et de la construction actuelles.
+Le rang des milieux et défenseurs nommés au Ballon d'Or est regardé pour information : il ne décide de rien.
+
+## [ ] V3.2 : Portugal et Pays-Bas
+
+Des nommés comme Gyökeres, De Jong ou De Ligt n'étaient pas évalués.
+
+- Mêmes calculs que pour les cinq championnats, force des clubs comprise. La finition, les postes et la valeur des actions gardent leurs modèles.
+- **Contrôle par les transferts** : un joueur qui passe de ces championnats à l'un des cinq autres garde-t-il son niveau ? Si l'écart est net (deux fois son incertitude) sur les arrivées jusqu'en 2022/23,
+  l'apport obtenu dans ces championnats est multiplié par un seul facteur, celui que donnent ces transferts, entre 0 et 1. Contrôlé sur les arrivées suivantes.
+- Leurs coupes nationales ne sont pas comptées : limite affichée.
+
+## [ ] V3.3 : Niveau
+
+- Il s'appelle « Niveau offensif » tant qu'il ne contient pas la défense. Si la valeur des actions est gardée, il l'inclut et reprend le nom « Niveau ».
+- Mémoire et prudence sont réglées de nouveau par la méthode de l'étape 5 ter.
+
+## [ ] V3.4 : recalcul, contrôle, mise en ligne
+
+- Toutes les saisons, les votants (mêmes critères), les postes et le palmarès.
+- La mise à jour du lundi doit marcher sur GitHub avec les nouvelles données.
+- Écartés de cette v3 : gardiens (choix du projet), effet de chaque action sur la victoire (double compte), rôles très fins et placement (données absentes).
+
 ## [ ] Étape 6 : verdict
 
 - Après le vote, ajouter 2026/27 aux tables de `palmares.py`, `prix.py` et aux votes, puis relancer `calcul/toutes.py`.

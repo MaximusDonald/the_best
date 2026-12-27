@@ -1,0 +1,155 @@
+{
+ "version": "votants v2, meme merite pour toutes les saisons",
+ "editions": [
+  2018,
+  2019,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "colonnes": [
+  "merite",
+  "buts_10",
+  "passes_10",
+  "titre_championnat",
+  "ligue_des_champions",
+  "matchs_elim_C1",
+  "matchs_elim_selection",
+  "coupe_du_monde",
+  "titre_continental",
+  "prix_meilleur_joueur",
+  "meilleur_passeur",
+  "renommee",
+  "elo_club",
+  "defenseur",
+  "milieu",
+  "saison_vide"
+ ],
+ "coefficients": [
+  0.15704,
+  0.55943,
+  0.23376,
+  -0.09529,
+  1.23345,
+  0.54579,
+  1.11448,
+  1.23813,
+  0.13325,
+  1.02534,
+  0.53293,
+  0.61743,
+  0.68319,
+  -0.14772,
+  0.38027,
+  -1.29368
+ ],
+ "regularisation": 0.01,
+ "multiplicateurs": {
+  "merite": 1.17,
+  "buts_10": 1.75,
+  "passes_10": 1.26,
+  "titre_championnat": 0.91,
+  "ligue_des_champions": 3.43,
+  "matchs_elim_C1": 1.73,
+  "matchs_elim_selection": 3.05,
+  "coupe_du_monde": 3.45,
+  "titre_continental": 1.14,
+  "prix_meilleur_joueur": 2.79,
+  "meilleur_passeur": 1.7,
+  "renommee": 1.85,
+  "elo_club": 1.98,
+  "defenseur": 0.86,
+  "milieu": 1.46,
+  "saison_vide": 0.27
+ },
+ "extremes_sans_une_edition": {
+  "merite": [
+   1.11,
+   1.28
+  ],
+  "buts_10": [
+   1.6,
+   1.91
+  ],
+  "passes_10": [
+   1.1,
+   1.44
+  ],
+  "titre_championnat": [
+   0.79,
+   1.16
+  ],
+  "ligue_des_champions": [
+   2.92,
+   3.85
+  ],
+  "matchs_elim_C1": [
+   1.34,
+   1.97
+  ],
+  "matchs_elim_selection": [
+   2.36,
+   3.6
+  ],
+  "coupe_du_monde": [
+   2.93,
+   4.33
+  ],
+  "titre_continental": [
+   0.83,
+   1.39
+  ],
+  "prix_meilleur_joueur": [
+   2.25,
+   3.59
+  ],
+  "meilleur_passeur": [
+   1.36,
+   2.34
+  ],
+  "renommee": [
+   1.55,
+   2.52
+  ],
+  "elo_club": [
+   1.85,
+   2.22
+  ],
+  "defenseur": [
+   0.66,
+   0.98
+  ],
+  "milieu": [
+   1.31,
+   1.68
+  ],
+  "saison_vide": [
+   0.2,
+   0.35
+  ]
+ },
+ "erreur_hors_edition": 3.187,
+ "rang_du_vainqueur": {
+  "2018": 3,
+  "2019": 1,
+  "2021": 1,
+  "2022": 1,
+  "2023": 2,
+  "2024": 4,
+  "2025": 1,
+  "2026": 1
+ },
+ "top10_communs": {
+  "2018": 8,
+  "2019": 6,
+  "2021": 5,
+  "2022": 7,
+  "2023": 7,
+  "2024": 6,
+  "2025": 6,
+  "2026": 8
+ }
+}

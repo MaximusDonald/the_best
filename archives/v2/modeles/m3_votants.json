@@ -1,0 +1,43 @@
+{
+ "colonnes": [
+  "merite",
+  "buts_10",
+  "passes_10",
+  "titre_championnat",
+  "coupe_nationale",
+  "ligue_des_champions",
+  "triple",
+  "matchs_elim_C1",
+  "matchs_elim_selection",
+  "coupe_du_monde",
+  "titre_continental",
+  "prix_meilleur_joueur",
+  "meilleur_buteur",
+  "meilleur_passeur",
+  "renommee",
+  "elo_club",
+  "defenseur",
+  "milieu"
+ ],
+ "coefficients": [
+  0.28129889744985614,
+  0.5078651047358504,
+  0.16277323446990782,
+  -0.1449742625132712,
+  0.025251430653162918,
+  0.9440605086479198,
+  -0.20164007239392498,
+  0.33052883509929415,
+  1.2009563891103692,
+  0.7457638192434045,
+  0.6383958202088454,
+  1.1046150884670525,
+  -0.4155025139620063,
+  0.21742389048643193,
+  0.4050019552624344,
+  0.8816270912084181,
+  -0.23383173774300464,
+  0.1612952414109757
+ ],
+ "regularisation": 0.03
+}

@@ -1,0 +1,277 @@
+# Plan de la suite
+
+But : évaluer une saison **avant** l'annonce du Ballon d'Or, depuis l'application. Une étape n'est cochée qu'après contrôle de ses résultats.
+**Règle du projet (27 décembre 2026) : toutes les saisons ont le même modèle de calcul**, même celles où les données sont moins complètes. Quand le modèle change, on recalcule toutes les saisons.
+La v1 et ses résultats sont archivés dans `archives/v1`. Les idées et leurs résultats sont dans [v2.md](v2.md).
+
+## [x] Étape 1 : retrouver la v1 avec la nouvelle source
+
+Transfermarkt et Understat ne suivent plus la saison en cours. On refait 2025/26 avec les données Opta (`pannadata`), avec les **poids et réglages de la v1, sans réentraîner**.
+Notebook : `07_source_opta.ipynb`.
+
+Critères fixés le 27 décembre 2026, **avant** le calcul, à remplir pour 2025/26 et contrôlés aussi sur 2023/24 et 2024/25 :
+
+| Contrôle | Seuil |
+|---|---|
+| Buts identiques à un but près | 98 % des joueurs communs |
+| Accord des rangs sur les joueurs de l'application | 0,90 |
+| Joueurs communs dans le top 10 | 7 sur 10 |
+| Joueurs communs dans le top 30 | 21 sur 30 |
+| Premier de chaque classement | dans les 3 premiers de l'autre |
+
+Test inclus : **ClubElo** pour le niveau des clubs. Gardé seulement s'il prévoit mieux les matchs des saisons non utilisées pour les réglages,
+sous une forme utilisable en 2026/27 (l'archive s'arrête au 1er septembre 2026).
+
+**Résultat (27 décembre 2026)**, version B : poids v1, notes ClubElo du 1er août prolongées par notre calcul.
+
+| Contrôle | Seuil | 2025/26 | 2024/25 | 2023/24 |
+|---|---|---|---|---|
+| Buts à un près | 98 % | 100 % | 100 % | 100 % |
+| Accord des rangs | 0,90 | **0,91** | 0,86 (manqué) | 0,75 (manqué) |
+| Top 10 commun | 7 | 8 | 9 | 8 |
+| Top 30 commun | 21 | 26 | 24 | 23 |
+| Même premier | dans les 3 | 1er | 1er | 1er |
+
+Validée pour la saison demandée, avec trois réserves :
+
+- **Les deux saisons de contrôle manquent le seuil des rangs.** Repère : la v1 comparée à elle-même en retirant ses matchs au sort donne 0,67 à 0,73 en médiane.
+  L'écart entre les deux sources est donc plus petit que l'incertitude propre du classement.
+- **Trois corrections faites après un premier essai à 0,84** : ailiers d'un 4-3-3 lus comme avant-centres, tirs au but comptés comme penaltys,
+  milieux de côté lus comme ailiers. Les deux premières sont des erreurs de lecture ; la troisième a été choisie sur 2017/18-2022/23. Seuils inchangés.
+- **Écarts restants** : Vinicius (-5), Kane (-6), Vitinha (-8), Bellingham (+9), Güler (+7). Causes : poste habituel contre poste joué, passes décisives comptées
+  plus strictement par Opta, construction approchée.
+
+ClubElo est gardé (détail dans v2.md). La version avec les xG de la Ligue des champions (C) n'atteint pas le seuil (0,88) : elle change le modèle, elle sera jugée à l'étape 5.
+
+## [x] Étape 2 : saison 2026/27 en cours
+
+Script : `python calcul/saison.py 2026`, environ une minute et demie de calcul après le téléchargement. Réglages de la version B figés dans `modeles/opta_reglages.json`, rien n'est réentraîné.
+
+- Minimum de minutes proportionnel à l'avancement : 772 au 26 décembre 2026 (751 matchs de championnat sur 1 752).
+- La course au titre simule aussi les matchs restants. Les tours de Ligue des champions sont déduits des dates.
+- Pas de prévision du vote en cours de saison : titres et prix manquent encore.
+
+**Contrôles**
+
+| Contrôle | Résultat |
+|---|---|
+| Le script redonne 2025/26 de l'étape 1 | accord des rangs 0,9995, mêmes 12 premiers |
+| Buts en Liga de Raphinha, Mbappé et Yamal | 24, 17 et 12, comme les sources publiques |
+| Saisons 2017/18 à 2025/26 de l'application | inchangées |
+
+**Que vaut un classement de fin décembre ?** Même calcul arrêté au 27 décembre des trois saisons passées :
+
+| Saison | Rang en décembre du futur premier | Top 10 de décembre encore dans le top 10 final | Encore dans le top 30 |
+|---|---|---|---|
+| 2023/24 | 1er | 3 | 9 |
+| 2024/25 | 2e | 4 | 10 |
+| 2025/26 | 1er | 5 | 9 |
+
+Trois saisons, c'est peu : ce repère donne un ordre de grandeur.
+
+## [x] Étape 3 : mise à jour depuis l'interface
+
+- Action GitHub `saison.yml` : recalcule 2026/27 et remet le site à jour. Trois déclencheurs : le bouton « Run workflow », chaque lundi à 17 h 17 UTC (18 h 17 au Bénin), ou une modification du calcul.
+- Dans l'application, « Mettre à jour les résultats » ouvre cette action. Aucun jeton dans la page : seul le propriétaire du dépôt peut la lancer.
+- `calcul/controle.py` bloque la publication si des matchs ou des buts disparaissent, ou si le classement paraît incomplet. La version en ligne reste alors en place.
+
+**Contrôle** : première exécution réelle le 27 décembre 2026, réussie en deux minutes, calcul et mise en ligne compris. Un faux fichier (matchs et buts retirés) est bien refusé.
+
+À savoir :
+
+- L'artefact Claude ne se met pas à jour tout seul : la version vivante est le site.
+- En août 2027, changer `SAISON` dans `saison.yml` et `DERNIERE` dans `app.js`.
+
+## [x] Étape 4 : modèle des votants v2
+
+**Règles fixées le 27 décembre 2026, avant le calcul.**
+
+- **Données** : tous les joueurs évalués (environ 900 par saison) des huit éditions 2018 à 2026, sans 2020, recalculés avec la source Opta. Le premier essai ne portait que sur
+  les joueurs de l'application, en partie choisis parce qu'ils avaient des votes : son résultat (votes multipliés par 0,4) est à confirmer.
+- **Mesure** : chaque édition est prédite par un modèle qui ne l'a pas vue. On compare l'erreur (entropie croisée) à celle des critères de la v1, réappris sur les mêmes données.
+- **Un critère est gardé** s'il réduit l'erreur moyenne d'au moins 0,02 **et** l'améliore sur au moins 6 éditions sur 8.
+- **Ordre des essais**, chacun ajouté à ce qui est déjà gardé :
+  1. saison vide : ni titre, ni titre de buteur, ni record ;
+  2. prix du meilleur joueur d'un des cinq championnats ;
+  3. joueur UEFA de l'année (remis avant le vote, jusqu'en 2023) ;
+  4. Ligue Europa et Ligue Conférence ;
+  5. record ;
+  6. modèle allégé, sans coupe nationale, triplé ni meilleur buteur : gardé s'il ne fait pas moins bien.
+- Les prix remis en même temps que le Ballon d'Or ou après (Kopa, Gerd Müller, The Best) sont exclus : on ne les connaîtrait pas.
+- Le vrai test de cette v2 sera le Ballon d'Or 2027 : ces huit éditions servent à la construire.
+
+**Résultat (27 décembre 2026)** : `calcul/votants.py`, modèle dans `modeles/m3_v2.json`, détail dans `resultats/rapport_08.json`.
+
+| Essai | Erreur | Gain | Éditions améliorées | Décision |
+|---|---|---|---|---|
+| Critères de la v1, réappris | 3,260 | | | point de départ |
+| + saison vide | 3,204 | 0,056 | 7 sur 8 | **gardé** |
+| + meilleur joueur d'un championnat | 3,197 | 0,007 | 5 sur 8 | écarté |
+| + joueur UEFA de l'année | 3,231 | -0,027 | 4 sur 8 | écarté |
+| + Ligue Europa, Ligue Conférence | 3,204 | 0,000 | 4 sur 8 | écarté |
+| + record | 3,191 | 0,013 | 4 sur 8 | écarté |
+| Modèle allégé | **3,140** | 0,064 | 6 sur 8 | **gardé** |
+
+- **Saison vide** : votes multipliés par 0,26 à autres critères égaux, entre 0,19 et 0,33 quand on retire une édition. Avec la régularisation de la v1, 0,40 comme dans le premier essai.
+- **Le vainqueur** est trouvé 5 fois sur 8, comme avec la v1, et toujours dans les trois premiers. Le top 10 commun reste à 6,9 sur 10 : le gain porte surtout sur la répartition des votes.
+- **Limites** : l'idée est venue de ces mêmes éditions, et huit éditions, c'est peu. Les prix de championnat sont incomplets (Liga avant 2023/24 surtout).
+- La v1 reste affichée pour les saisons passées. La v2 sert à partir de 2026/27.
+
+## [x] Étape 5 : mérite v2
+
+**Règles fixées le 27 décembre 2026, avant le calcul.** La v1 reste figée pour les saisons jusqu'à 2025/26 ; la v2 du mérite servira à partir de 2026/27.
+
+- **Mesure** : la même que pour la v1. L'apport d'un joueur en première moitié de saison annonce-t-il ce qu'il fait au-dessus de l'attendu en seconde moitié ?
+  Cible identique pour toutes les versions : buts et passes au-dessus de l'attendu, en championnat et en Ligue des champions. Neuf saisons, mêmes joueurs, au moins 600 minutes dans chaque moitié.
+- Une récompense juge ce qui a été fait : compter plus de matchs est juste par principe. On demande donc de **ne pas dégrader** la mesure.
+
+| Essai, dans cet ordre | Gardé si |
+|---|---|
+| 1. Coupes nationales et supercoupes | corrélation en baisse de 0,005 au plus, et buts attendus justes à 10 % près dans ces matchs |
+| 2. Ligue Europa et Ligue Conférence | mêmes conditions |
+| 3. xG partout où ils existent, Ligue des champions comprise | corrélation au moins égale |
+| 4. Penalty : mérite partagé avec le joueur fauché | corrélation en baisse de 0,005 au plus |
+
+**Poids d'un match**, choisis avant de voir le classement (un match ordinaire de championnat vaut 1) :
+
+| Compétition | Premiers tours | 8e | Quart | Demi | Finale |
+|---|---|---|---|---|---|
+| Coupe nationale | 0,5 | 0,75 | 1 | 1,25 | 2 |
+| Coupe de la Ligue anglaise | 0,5 | 0,5 | 0,75 | 1 | 1,5 |
+| Supercoupes nationales | | | | 1 | 1,25 |
+| Supercoupe d'Europe, Coupe intercontinentale | | | | 1,25 | 1,5 |
+| Ligue Europa (poules 1, barrage 1,25) | | 1,5 | 1,75 | 2,25 | 3 |
+| Ligue Conférence (poules 0,75, barrage 1) | | 1,1 | 1,25 | 1,5 | 2 |
+
+- Un titre ne rapporte rien en soi : on compte ce que le joueur fait dans ces matchs, au-dessus de l'attendu.
+- Penalty obtenu : le joueur fauché reçoit la moitié de la valeur d'un penalty (0,38 but), moins ce qu'obtient en moyenne un joueur de son poste. Le tireur garde sa part actuelle.
+- Niveau des clubs de divisions inférieures : une seule correction, réglée sur 2017/18-2022/23 et contrôlée sur 2023/24-2025/26.
+
+**Essai 5, ajouté après les quatre premiers** (sa règle est écrite avant sa mesure). Le contrôle des buts attendus montre un biais déjà présent en v1 :
+un joueur moyen marque 18 % de plus que prévu en Bundesliga, 0 % en Liga. L'attendu ignore qu'on marque plus dans certaines compétitions.
+
+- Correction : les buts attendus d'une compétition sont multipliés par (buts marqués + 100) / (buts prévus + 100), sur la saison et les deux précédentes.
+- Gardé si la corrélation ne baisse pas de plus de 0,005, avec l'ancienne cible comme avec la cible corrigée, **et** si l'écart entre championnats se réduit sur 2023/24-2025/26.
+
+**Résultat (27 décembre 2026)**, 10 436 joueurs-saisons. Corrélation avec la seconde moitié de saison :
+
+| Version | Corrélation | Écart avec la précédente | Saisons améliorées | Décision |
+|---|---|---|---|---|
+| Départ (version B) | 0,3345 | | | |
+| 1. + coupes nationales, supercoupes | 0,3317 | -0,0029 (± 0,0038) | 5 sur 9 | **gardé** |
+| 2. + Ligue Europa, Ligue Conférence | 0,3332 | +0,0015 (± 0,0020) | 6 sur 9 | **gardé** |
+| 3. + xG partout | 0,3434 | **+0,0102** (± 0,0019) | 9 sur 9 | **gardé** |
+| 4. + penalty obtenu | 0,3448 | +0,0013 (± 0,0011) | 5 sur 9 | **gardé** |
+| 5. + niveau de buts par compétition | 0,3421 | -0,0026 (± 0,0006) | 1 sur 9 | écarté |
+
+- **Buts attendus** des clubs des cinq championnats, sur les saisons de contrôle (réel / prévu) : coupes nationales 1,07 après une correction de -17 points Elo pour les divisions
+  inférieures ; Ligue Europa et Conférence réunies 1,08, mais Ligue Europa seule 1,11.
+- **Essai 5 écarté malgré sa règle** : il la respecte à la lettre, mais ne corrige presque rien (Bundesliga 1,20 à 1,18) et prévoit moins bien 8 saisons sur 9.
+- **Effet sur le classement** : 8 joueurs communs dans le top 10 de 2025/26 et de 2026/27, 10 en 2024/25, 6 en 2023/24.
+- **Votants** : ils suivent mieux l'ancien mérite (erreur 3,14 contre 3,18). Le modèle de l'étape 4 reste inchangé et se calcule avec les options de la v1.
+
+**Problèmes ouverts**
+
+- L'attendu reste trop bas là où l'on marque beaucoup : Bundesliga, Premier League et surtout Ligue des champions. Les joueurs de ces compétitions sont un peu avantagés, en v1 comme en v2.
+- Le Community Shield et les supercoupes d'Allemagne et d'Italie manquent dans la source : seules celles d'Espagne et de France comptent.
+- Avant 2022/23, des matchs de coupe manquent en Italie et en France.
+
+## [x] Étape 5 bis : biais entre compétitions, puis même modèle partout
+
+**Règles fixées le 27 décembre 2026, avant le calcul.**
+
+1. **Correction** : pour chaque saison et chaque compétition, ce qu'on attend d'un joueur (buts, xG, passes, xA, construction) est multiplié par (total réel + 50) / (total attendu + 50),
+   tous joueurs de champ confondus, attendu calculé avec la force réelle de leur équipe. Une seule formule, sans réglage par saison ni par championnat.
+2. **Gardée si** la corrélation avec la seconde moitié de saison ne baisse pas de plus de 0,005, avec l'ancienne cible comme avec la cible corrigée,
+   **et si** un facteur calculé sur la première moitié d'une saison ramène la seconde moitié à 10 % près, dans chaque championnat et en Ligue des champions (neuf saisons réunies).
+3. **Même modèle partout** : les dix saisons sont recalculées avec le mérite retenu, les mêmes postes et le même modèle des votants, réappris sur ce mérite avec les critères de l'étape 4.
+   Pour une édition passée, le vote affiché est celui d'un modèle qui n'a pas vu cette édition. On accepte une petite perte sur les votes pour n'avoir qu'un seul mérite.
+
+**Résultat de la correction (27 décembre 2026)**
+
+| Contrôle | Résultat | Condition |
+|---|---|---|
+| Seconde moitié de saison, réel / attendu, avant puis après | Bundesliga 1,15 puis 1,00 ; Premier League 1,06 puis 1,00 ; Ligue des champions 1,18 puis 1,04 | remplie |
+| Corrélation, cible corrigée | 0,3274 puis 0,3303 | remplie |
+| Corrélation, ancienne cible | 0,3448 puis 0,3345 (-0,0103 ± 0,0019) | **non remplie** |
+| Juge neutre : joueurs d'un même championnat, matchs de championnat seuls | 0,3298 puis 0,3259 (-0,0039 ± 0,0012) | ajouté après coup |
+
+**Gardée malgré la condition manquée.** L'ancienne cible contient le biais : elle récompense le modèle qui a le même. Le juge neutre, ajouté après avoir vu ce résultat, ramène la perte à 0,004.
+Une petite perte de prévision reste donc réelle : c'est le prix de championnats comparables. La correction répare aussi la xA de la Ligue Conférence, deux fois trop haute dans la source.
+
+**Même modèle partout** : dix saisons recalculées par `calcul/toutes.py`.
+
+- Nouveau premier au mérite dans trois saisons : Messi en 2020/21 (avant : Haaland), Salah en 2021/22 (Benzema), Mbappé en 2023/24 (Kane). Six à neuf joueurs communs dans le top 10 selon la saison.
+- Votants, réappris sur ce mérite avec les critères de l'étape 4 : erreur 3,189 sur les éditions non vues (3,140 avec l'ancien mérite). Vainqueur trouvé 5 fois sur 8, toujours dans les quatre premiers.
+- Palmarès recalculé par la même règle : 473 fiches sur 477 identiques à la v1, 4 complétées à la main.
+- Fin décembre, refait avec ce modèle : le futur premier était 3e, 1er et 1er ; 7, 5 et 7 joueurs du top 10 y restaient.
+
+**Saisons dégradées, gardées avec le même calcul** : matchs de coupe incomplets en Italie et en France avant 2022/23 ; dix matchs de Premier League absents en 2017/18 et en 2022/23 ;
+Ligue 1 2019/20 arrêtée ; xA absente des coupes nationales, estimée partout de la même façon.
+
+## Étape 5 ter : postes, construction et Niveau
+
+**Règles fixées le 27 décembre 2026, avant le calcul.** Départ : deux remarques de Susanoo (Modrić 2017/18, Cristiano Ronaldo 2018/19). Ces deux cas servent à comprendre, pas à juger :
+on ne règle rien pour les faire monter. Tout ce qui est gardé s'applique aux dix saisons.
+
+### [x] A. Postes mélangés
+
+Un joueur qui change de poste (Kramarić en a occupé six en 2018/19) était jugé sur le seul plus fréquent. On attend désormais de lui la moyenne des postes, pondérée par ses minutes à chacun.
+Gardé si la corrélation avec la seconde moitié de saison ne baisse pas de plus de 0,005, avec la cible de chaque version et avec le juge neutre (même championnat).
+
+### [x] B. Construction (testée, écartée du mérite) : faire avancer le ballon et le récupérer
+
+- Valeur d'une action (entrée dans le dernier tiers, entrée dans la surface, passe réussie en zone avancée, dribble, récupération, interception, tacle, ballon perdu) : ce qu'elle ajoute
+  à la différence d'xG de l'équipe dans le match, à force égale. Apprise sur 2017/18-2022/23, signe imposé (positif, sauf ballon perdu).
+- Le joueur reçoit la valeur de ses actions, moins ce que fait en moyenne un joueur de ses postes dans une équipe comparable.
+- **Juge** : la note de construction des onze titulaires, mesurée en première moitié de saison, aide-t-elle à prévoir la différence d'xG des matchs de la seconde moitié,
+  une fois connus la force des équipes, leur première moitié et l'apport offensif des onze ?
+- Gardée si son effet est positif et net sur 2017/18-2022/23 (plus de deux fois son incertitude) **et** si elle réduit l'erreur sur 2023/24-2025/26. Son poids dans le mérite est alors celui que donne ce test, entre 0 et 1.
+
+### [x] C. Niveau, séparé du mérite
+
+- **Niveau du moment** : apport par 90 minutes au-dessus de l'attendu, tous matchs confondus, où les matchs récents comptent plus. Il se lit la veille de chaque compétition : on compare ensuite ce que le joueur y a fait à ce niveau.
+- La vitesse d'oubli et la prudence envers les joueurs qui ont peu joué sont réglées sur 2017/18-2022/23, en prévoyant les matchs des 45 jours suivants.
+- Gardé s'il prévoit mieux que la moyenne de la saison en cours, sur 2023/24-2025/26, et mieux aussi les matchs de tournoi et d'élimination directe.
+- **Niveau long terme** : même calcul, avec un oubli lent fixé d'avance (deux ans). Classement à part.
+- Ni l'un ni l'autre n'entre dans le mérite, qui juge seulement la saison.
+
+### Résultats (28 décembre 2026)
+
+**A. Gardé, malgré une condition manquée.** Chaque version gagne avec sa propre cible (-0,038 avec l'ancienne, +0,001 avec la nouvelle) : l'erreur de poste est aussi dans la cible.
+Juge ajouté après coup, sans attendu dans la cible : prévoir les buts et passes bruts de la seconde moitié de saison. Erreur 22,6 contre 23,1, mieux sur 9 saisons sur 9.
+Kramarić passe de la 8e à la 21e place en 2018/19.
+
+**B. Écartée, comme le prévoyait la règle.** À force égale, un onze riche en joueurs qui font avancer le ballon ne crée pas plus de danger ensuite : l'effet est négatif (4 fois son incertitude) sur 2017/18-2022/23,
+et négatif chacune des neuf saisons. Le mérite ne change donc pas sur ce point. Le rang des milieux pour les entrées dans le dernier tiers est affiché sur la fiche, à titre d'information.
+
+**C. Gardé.** Mémoire retenue : deux ans ; 1 350 minutes de prudence.
+
+| Prévoir les matchs des 45 jours suivants (erreur) | Réglage 2017-2022 | Contrôle 2023-2025 |
+|---|---|---|
+| Saison en cours seule | 34,40 | 33,74 |
+| Mémoire de 60 jours | 34,72 | 34,39 |
+| Mémoire de 180 jours | 33,10 | 32,88 |
+| **Mémoire de deux ans** | **32,45** | **32,45** |
+
+- Mieux que la saison seule sur 9 saisons sur 9. Tournois et élimination directe, 2023-2025 : corrélation 0,34 contre 0,30, mieux sur 5 rendez-vous sur 8.
+- La première mesure était faussée (joueurs et dates différents entre les deux versions) ; elle a été refaite à l'identique.
+- **Un seul Niveau** : la mémoire la plus juste est aussi celle prévue pour le long terme. La forme récente seule prévoit moins bien.
+- Le Niveau de 2017/18 s'appuie sur les saisons 2014/15 à 2016/17 (2014/15 incomplète dans la source).
+
+**Les deux cas de départ**
+
+| | Mérite | Niveau |
+|---|---|---|
+| Cristiano Ronaldo 2018/19 | 23e puis 17e | 4e |
+| Duván Zapata 2018/19 | 22e puis 23e | 46e |
+| Modrić 2017/18 | 157e puis 128e | 180e ; au Mondial, 3e milieu sur 76 pour les entrées dans le dernier tiers par match |
+
+Modrić reste mal vu : son influence n'est pas dans ces chiffres, ou nos données ne savent pas la relier au jeu de l'équipe.
+
+## [ ] Étape 6 : verdict
+
+- Après le vote, ajouter 2026/27 aux tables de `palmares.py`, `prix.py` et aux votes, puis relancer `calcul/toutes.py`.
+- Remplir `calcul/palmares.py` pour 2026/27 (titres, buteurs, prix), puis lancer `votants.prevoit`.
+- À la fin de 2026/27, figer la v2 et déposer la prévision **avant** l'annonce du Ballon d'Or 2027.
+- Comparer ensuite au vote.

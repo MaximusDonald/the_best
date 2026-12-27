@@ -1,0 +1,45 @@
+{
+ "origine": "notebook 07, version B, regle sur 2017/18-2022/23",
+ "niveau_championnats": {
+  "Premier League": 1.56,
+  "La Liga": -2.87,
+  "Serie A": 2.63,
+  "Bundesliga": 2.09,
+  "Ligue 1": -1.08
+ },
+ "poisson": {
+  "club": [
+   0.28102,
+   0.69386,
+   0.10524
+  ],
+  "selection": [
+   0.16132,
+   0.75239,
+   0.18981
+  ]
+ },
+ "difficulte_maximale": 3.4692,
+ "echelle_xg": 1.019,
+ "echelle_xa": 1.329,
+ "construction": {
+  "accurateFwdZonePass": 1.6452,
+  "accurateBackZonePass": 0.5807,
+  "finalThirdEntries": 0.0
+ },
+ "construction_poste": {
+  "Attacking Midfield": 0.8255,
+  "Central Midfield": 0.7332,
+  "Centre-Back": 0.7351,
+  "Centre-Forward": 0.7985,
+  "Defensive Midfield": 0.7358,
+  "Left Midfield": 0.7691,
+  "Left Winger": 0.8058,
+  "Left-Back": 0.8027,
+  "Right Midfield": 0.8824,
+  "Right Winger": 0.7794,
+  "Right-Back": 0.8249,
+  "inconnu": 1.1234
+ },
+ "divisions_inferieures": -17.1
+}
