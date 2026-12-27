@@ -81,7 +81,7 @@ Trois saisons, c'est peu : ce repère donne un ordre de grandeur.
 - L'artefact Claude ne se met pas à jour tout seul : la version vivante est le site.
 - En août 2027, changer `SAISON` dans `saison.yml` et `DERNIERE` dans `app.js`.
 
-## [ ] Étape 4 : modèle des votants v2
+## [x] Étape 4 : modèle des votants v2
 
 **Règles fixées le 27 décembre 2026, avant le calcul.**
 
@@ -99,6 +99,23 @@ Trois saisons, c'est peu : ce repère donne un ordre de grandeur.
 - Les prix remis en même temps que le Ballon d'Or ou après (Kopa, Gerd Müller, The Best) sont exclus : on ne les connaîtrait pas.
 - Le vrai test de cette v2 sera le Ballon d'Or 2027 : ces huit éditions servent à la construire.
 
+**Résultat (27 décembre 2026)** : `calcul/votants.py`, modèle dans `modeles/m3_v2.json`, détail dans `resultats/rapport_08.json`.
+
+| Essai | Erreur | Gain | Éditions améliorées | Décision |
+|---|---|---|---|---|
+| Critères de la v1, réappris | 3,260 | | | point de départ |
+| + saison vide | 3,204 | 0,056 | 7 sur 8 | **gardé** |
+| + meilleur joueur d'un championnat | 3,197 | 0,007 | 5 sur 8 | écarté |
+| + joueur UEFA de l'année | 3,231 | -0,027 | 4 sur 8 | écarté |
+| + Ligue Europa, Ligue Conférence | 3,204 | 0,000 | 4 sur 8 | écarté |
+| + record | 3,191 | 0,013 | 4 sur 8 | écarté |
+| Modèle allégé | **3,140** | 0,064 | 6 sur 8 | **gardé** |
+
+- **Saison vide** : votes multipliés par 0,26 à autres critères égaux, entre 0,19 et 0,33 quand on retire une édition. Avec la régularisation de la v1, 0,40 comme dans le premier essai.
+- **Le vainqueur** est trouvé 5 fois sur 8, comme avec la v1, et toujours dans les trois premiers. Le top 10 commun reste à 6,9 sur 10 : le gain porte surtout sur la répartition des votes.
+- **Limites** : l'idée est venue de ces mêmes éditions, et huit éditions, c'est peu. Les prix de championnat sont incomplets (Liga avant 2023/24 surtout).
+- La v1 reste affichée pour les saisons passées. La v2 sert à partir de 2026/27.
+
 ## [ ] Étape 5 : mérite v2
 
 - Compter les matchs de coupes nationales et de supercoupes.
@@ -107,5 +124,6 @@ Trois saisons, c'est peu : ce repère donne un ordre de grandeur.
 
 ## [ ] Étape 6 : verdict
 
+- Remplir `calcul/palmares.py` pour 2026/27 (titres, buteurs, prix), puis lancer `votants.prevoit`.
 - À la fin de 2026/27, figer la v2 et déposer la prévision **avant** l'annonce du Ballon d'Or 2027.
 - Comparer ensuite au vote.

@@ -1,0 +1,134 @@
+{
+ "version": "v2, 27 decembre 2026",
+ "editions": [
+  2018,
+  2019,
+  2021,
+  2022,
+  2023,
+  2024,
+  2025,
+  2026
+ ],
+ "colonnes": [
+  "merite",
+  "buts_10",
+  "passes_10",
+  "titre_championnat",
+  "ligue_des_champions",
+  "matchs_elim_C1",
+  "matchs_elim_selection",
+  "coupe_du_monde",
+  "titre_continental",
+  "prix_meilleur_joueur",
+  "meilleur_passeur",
+  "renommee",
+  "elo_club",
+  "defenseur",
+  "milieu",
+  "saison_vide"
+ ],
+ "coefficients": [
+  0.1239,
+  0.61503,
+  0.30585,
+  -0.07153,
+  1.14405,
+  0.44842,
+  1.09927,
+  1.26334,
+  0.19575,
+  1.02079,
+  0.34225,
+  0.64188,
+  0.69282,
+  -0.20573,
+  0.35619,
+  -1.32949
+ ],
+ "regularisation": 0.01,
+ "multiplicateurs": {
+  "merite": 1.13,
+  "buts_10": 1.85,
+  "passes_10": 1.36,
+  "titre_championnat": 0.93,
+  "ligue_des_champions": 3.14,
+  "matchs_elim_C1": 1.57,
+  "matchs_elim_selection": 3.0,
+  "coupe_du_monde": 3.54,
+  "titre_continental": 1.22,
+  "prix_meilleur_joueur": 2.78,
+  "meilleur_passeur": 1.41,
+  "renommee": 1.9,
+  "elo_club": 2.0,
+  "defenseur": 0.81,
+  "milieu": 1.43,
+  "saison_vide": 0.26
+ },
+ "extremes_sans_une_edition": {
+  "merite": [
+   1.1,
+   1.2
+  ],
+  "buts_10": [
+   1.65,
+   2.01
+  ],
+  "passes_10": [
+   1.19,
+   1.51
+  ],
+  "titre_championnat": [
+   0.8,
+   1.15
+  ],
+  "ligue_des_champions": [
+   2.63,
+   3.43
+  ],
+  "matchs_elim_C1": [
+   1.26,
+   1.84
+  ],
+  "matchs_elim_selection": [
+   2.32,
+   3.55
+  ],
+  "coupe_du_monde": [
+   2.95,
+   4.45
+  ],
+  "titre_continental": [
+   0.92,
+   1.48
+  ],
+  "prix_meilleur_joueur": [
+   2.23,
+   3.44
+  ],
+  "meilleur_passeur": [
+   1.15,
+   1.98
+  ],
+  "renommee": [
+   1.6,
+   2.6
+  ],
+  "elo_club": [
+   1.85,
+   2.2
+  ],
+  "defenseur": [
+   0.63,
+   0.88
+  ],
+  "milieu": [
+   1.25,
+   1.62
+  ],
+  "saison_vide": [
+   0.19,
+   0.33
+  ]
+ }
+}

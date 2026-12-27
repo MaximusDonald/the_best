@@ -1,0 +1,505 @@
+{
+ "criteres v1": {
+  "colonnes": [
+   "merite",
+   "buts_10",
+   "passes_10",
+   "titre_championnat",
+   "coupe_nationale",
+   "ligue_des_champions",
+   "triple",
+   "matchs_elim_C1",
+   "matchs_elim_selection",
+   "coupe_du_monde",
+   "titre_continental",
+   "prix_meilleur_joueur",
+   "meilleur_buteur",
+   "meilleur_passeur",
+   "renommee",
+   "elo_club",
+   "defenseur",
+   "milieu",
+   "saison_vide"
+  ],
+  "entropie": 3.2603,
+  "gain": 0.0,
+  "mieux": 0,
+  "par_edition": {
+   "2018": 3.371,
+   "2019": 3.865,
+   "2021": 3.743,
+   "2022": 2.368,
+   "2023": 2.582,
+   "2024": 3.386,
+   "2025": 3.627,
+   "2026": 3.141
+  },
+  "top10": 6.88,
+  "rang_vainqueur": [
+   4,
+   1,
+   1,
+   1,
+   2,
+   2,
+   1,
+   1
+  ],
+  "reg": [
+   0.03,
+   0.03,
+   0.01,
+   0.03,
+   0.03,
+   0.03,
+   0.03,
+   0.03
+  ]
+ },
+ "+ saison_vide": {
+  "colonnes": [
+   "merite",
+   "buts_10",
+   "passes_10",
+   "titre_championnat",
+   "coupe_nationale",
+   "ligue_des_champions",
+   "triple",
+   "matchs_elim_C1",
+   "matchs_elim_selection",
+   "coupe_du_monde",
+   "titre_continental",
+   "prix_meilleur_joueur",
+   "meilleur_buteur",
+   "meilleur_passeur",
+   "renommee",
+   "elo_club",
+   "defenseur",
+   "milieu",
+   "saison_vide"
+  ],
+  "entropie": 3.2041,
+  "gain": 0.0562,
+  "mieux": 7,
+  "par_edition": {
+   "2018": 3.297,
+   "2019": 3.73,
+   "2021": 3.835,
+   "2022": 2.347,
+   "2023": 2.493,
+   "2024": 3.326,
+   "2025": 3.509,
+   "2026": 3.095
+  },
+  "top10": 6.75,
+  "rang_vainqueur": [
+   4,
+   1,
+   1,
+   1,
+   2,
+   3,
+   1,
+   1
+  ],
+  "reg": [
+   0.01,
+   0.03,
+   0.01,
+   0.03,
+   0.03,
+   0.03,
+   0.03,
+   0.03
+  ]
+ },
+ "+ prix_championnat": {
+  "colonnes": [
+   "merite",
+   "buts_10",
+   "passes_10",
+   "titre_championnat",
+   "coupe_nationale",
+   "ligue_des_champions",
+   "triple",
+   "matchs_elim_C1",
+   "matchs_elim_selection",
+   "coupe_du_monde",
+   "titre_continental",
+   "prix_meilleur_joueur",
+   "meilleur_buteur",
+   "meilleur_passeur",
+   "renommee",
+   "elo_club",
+   "defenseur",
+   "milieu",
+   "saison_vide",
+   "prix_championnat"
+  ],
+  "entropie": 3.1969,
+  "gain": 0.0072,
+  "mieux": 5,
+  "par_edition": {
+   "2018": 3.267,
+   "2019": 3.606,
+   "2021": 3.643,
+   "2022": 2.281,
+   "2023": 2.624,
+   "2024": 3.326,
+   "2025": 3.642,
+   "2026": 3.187
+  },
+  "top10": 6.75,
+  "rang_vainqueur": [
+   4,
+   1,
+   1,
+   1,
+   2,
+   3,
+   1,
+   4
+  ],
+  "reg": [
+   0.03,
+   0.03,
+   0.03,
+   0.03,
+   0.03,
+   0.03,
+   0.03,
+   0.01
+  ]
+ },
+ "+ joueur_uefa": {
+  "colonnes": [
+   "merite",
+   "buts_10",
+   "passes_10",
+   "titre_championnat",
+   "coupe_nationale",
+   "ligue_des_champions",
+   "triple",
+   "matchs_elim_C1",
+   "matchs_elim_selection",
+   "coupe_du_monde",
+   "titre_continental",
+   "prix_meilleur_joueur",
+   "meilleur_buteur",
+   "meilleur_passeur",
+   "renommee",
+   "elo_club",
+   "defenseur",
+   "milieu",
+   "saison_vide",
+   "joueur_uefa"
+  ],
+  "entropie": 3.2309,
+  "gain": -0.0268,
+  "mieux": 4,
+  "par_edition": {
+   "2018": 3.207,
+   "2019": 3.629,
+   "2021": 3.745,
+   "2022": 2.516,
+   "2023": 2.778,
+   "2024": 3.352,
+   "2025": 3.527,
+   "2026": 3.093
+  },
+  "top10": 6.75,
+  "rang_vainqueur": [
+   4,
+   1,
+   1,
+   1,
+   2,
+   3,
+   1,
+   1
+  ],
+  "reg": [
+   0.03,
+   0.03,
+   0.01,
+   0.03,
+   0.03,
+   0.03,
+   0.03,
+   0.03
+  ]
+ },
+ "+ petite_coupe_europe": {
+  "colonnes": [
+   "merite",
+   "buts_10",
+   "passes_10",
+   "titre_championnat",
+   "coupe_nationale",
+   "ligue_des_champions",
+   "triple",
+   "matchs_elim_C1",
+   "matchs_elim_selection",
+   "coupe_du_monde",
+   "titre_continental",
+   "prix_meilleur_joueur",
+   "meilleur_buteur",
+   "meilleur_passeur",
+   "renommee",
+   "elo_club",
+   "defenseur",
+   "milieu",
+   "saison_vide",
+   "petite_coupe_europe"
+  ],
+  "entropie": 3.2041,
+  "gain": -0.0,
+  "mieux": 4,
+  "par_edition": {
+   "2018": 3.291,
+   "2019": 3.733,
+   "2021": 3.834,
+   "2022": 2.348,
+   "2023": 2.499,
+   "2024": 3.323,
+   "2025": 3.505,
+   "2026": 3.1
+  },
+  "top10": 6.75,
+  "rang_vainqueur": [
+   4,
+   1,
+   1,
+   1,
+   2,
+   3,
+   1,
+   1
+  ],
+  "reg": [
+   0.01,
+   0.03,
+   0.01,
+   0.03,
+   0.03,
+   0.03,
+   0.03,
+   0.03
+  ]
+ },
+ "+ record": {
+  "colonnes": [
+   "merite",
+   "buts_10",
+   "passes_10",
+   "titre_championnat",
+   "coupe_nationale",
+   "ligue_des_champions",
+   "triple",
+   "matchs_elim_C1",
+   "matchs_elim_selection",
+   "coupe_du_monde",
+   "titre_continental",
+   "prix_meilleur_joueur",
+   "meilleur_buteur",
+   "meilleur_passeur",
+   "renommee",
+   "elo_club",
+   "defenseur",
+   "milieu",
+   "saison_vide",
+   "record"
+  ],
+  "entropie": 3.1912,
+  "gain": 0.0129,
+  "mieux": 4,
+  "par_edition": {
+   "2018": 3.304,
+   "2019": 3.692,
+   "2021": 3.783,
+   "2022": 2.354,
+   "2023": 2.476,
+   "2024": 3.331,
+   "2025": 3.492,
+   "2026": 3.096
+  },
+  "top10": 6.62,
+  "rang_vainqueur": [
+   4,
+   1,
+   1,
+   1,
+   2,
+   3,
+   1,
+   2
+  ],
+  "reg": [
+   0.03,
+   0.03,
+   0.01,
+   0.03,
+   0.01,
+   0.03,
+   0.03,
+   0.03
+  ]
+ },
+ "allege": {
+  "colonnes": [
+   "merite",
+   "buts_10",
+   "passes_10",
+   "titre_championnat",
+   "ligue_des_champions",
+   "matchs_elim_C1",
+   "matchs_elim_selection",
+   "coupe_du_monde",
+   "titre_continental",
+   "prix_meilleur_joueur",
+   "meilleur_passeur",
+   "renommee",
+   "elo_club",
+   "defenseur",
+   "milieu",
+   "saison_vide"
+  ],
+  "entropie": 3.1398,
+  "gain": 0.0643,
+  "mieux": 6,
+  "par_edition": {
+   "2018": 3.116,
+   "2019": 3.65,
+   "2021": 3.739,
+   "2022": 2.356,
+   "2023": 2.459,
+   "2024": 3.333,
+   "2025": 3.47,
+   "2026": 2.996
+  },
+  "top10": 6.88,
+  "rang_vainqueur": [
+   3,
+   1,
+   1,
+   1,
+   2,
+   3,
+   1,
+   1
+  ],
+  "reg": [
+   0.01,
+   0.01,
+   0.01,
+   0.01,
+   0.01,
+   0.01,
+   0.01,
+   0.01
+  ]
+ },
+ "retenu": [
+  "merite",
+  "buts_10",
+  "passes_10",
+  "titre_championnat",
+  "ligue_des_champions",
+  "matchs_elim_C1",
+  "matchs_elim_selection",
+  "coupe_du_monde",
+  "titre_continental",
+  "prix_meilleur_joueur",
+  "meilleur_passeur",
+  "renommee",
+  "elo_club",
+  "defenseur",
+  "milieu",
+  "saison_vide"
+ ],
+ "reg": 0.01,
+ "coefficients": [
+  0.12389763010990004,
+  0.6150336781108429,
+  0.3058451847386483,
+  -0.071533166578312,
+  1.1440459269049468,
+  0.44841849177414767,
+  1.099265605008411,
+  1.263344468519682,
+  0.1957490538225811,
+  1.020794129583205,
+  0.3422475318003574,
+  0.6418818668911043,
+  0.6928219433879313,
+  -0.20572737094286583,
+  0.3561905673207499,
+  -1.3294924997127295
+ ],
+ "extremes": {
+  "merite": [
+   1.1,
+   1.2
+  ],
+  "buts_10": [
+   1.65,
+   2.01
+  ],
+  "passes_10": [
+   1.19,
+   1.51
+  ],
+  "titre_championnat": [
+   0.8,
+   1.15
+  ],
+  "ligue_des_champions": [
+   2.63,
+   3.43
+  ],
+  "matchs_elim_C1": [
+   1.26,
+   1.84
+  ],
+  "matchs_elim_selection": [
+   2.32,
+   3.55
+  ],
+  "coupe_du_monde": [
+   2.95,
+   4.45
+  ],
+  "titre_continental": [
+   0.92,
+   1.48
+  ],
+  "prix_meilleur_joueur": [
+   2.23,
+   3.44
+  ],
+  "meilleur_passeur": [
+   1.15,
+   1.98
+  ],
+  "renommee": [
+   1.6,
+   2.6
+  ],
+  "elo_club": [
+   1.85,
+   2.2
+  ],
+  "defenseur": [
+   0.63,
+   0.88
+  ],
+  "milieu": [
+   1.25,
+   1.62
+  ],
+  "saison_vide": [
+   0.19,
+   0.33
+  ]
+ }
+}

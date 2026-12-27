@@ -267,8 +267,10 @@ function postes() {
 
 /* ---------- votants ---------- */
 function votants() {
+  $("appris").textContent = D.multiplicateurs.saison_vide ? "2026" : "2024";
   const M = Object.entries(D.multiplicateurs).filter(([k]) => CRITERES[k]).sort((a, b) => b[1] - a[1]).slice(0, 8), mx = M[0][1];
   $("criteres").innerHTML = `<h3>Effet sur les votes</h3>` + M.map(([k, v]) => `<div class="barreR"><span>${CRITERES[k]}</span><span class="b"><i style="width:${v / mx * 72}%"></i>× ${fr(v)}</span></div>`).join("") +
+    (D.multiplicateurs.saison_vide ? `<p><strong>Une saison sans titre, sans prix de meilleur buteur et sans record divise les votes par ${fr(1 / D.multiplicateurs.saison_vide, 0)} environ.</strong></p>` : "") +
     `<p>Le triplé n'ajoute rien de visible une fois la Ligue des champions comptée.</p>`;
   const P = D.joueurs.filter(j => j.part_votants != null).sort((a, b) => a.rang_votants - b.rang_votants).slice(0, 6);
   const st = { test: "Le modèle n'avait jamais vu cette édition : c'est un vrai test.", appris: "Le modèle a appris sur cette édition : ce n'est pas un vrai test.", annulee: "L'édition a été annulée : voici le vote que le modèle imagine." }[D.votants.statut];

@@ -16,6 +16,7 @@ contribution mesurée, puis comparer ce classement aux votes du Ballon d'Or.
 - `notebooks/06_postes.ipynb` : classement par poste et profil des joueurs (aucune entrée, Internet activé)
 - `notebooks/07_source_opta.ipynb` : la v1 recalculée avec la source Opta, qui suit la saison en cours (aucune entrée, Internet activé)
 - `calcul/saison.py` : évalue la saison en cours et met à jour l'application (`python calcul/saison.py 2026`)
+- `calcul/votants.py` : modèle des votants v2, prévision du vote en fin de saison
 - `donnees/votes_ballon_dor.csv` : points officiels, éditions 2018 à 2026 sauf 2020
 
 ## Où vont les fichiers

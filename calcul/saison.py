@@ -518,10 +518,10 @@ def exporte(o, s, jusqu_a, dossier):
                   "volets": {"finition": r(x.finition, 2), "creation": r(x.creation, 2), "construction": r(x.construction, 2), "penaltys": r(x.penaltys_v, 2), "impact": r(x.impact, 2)}, "rang_officiel": None, "points": 0, "rang_votants": None, "part_votants": None,
                   "parcours": [[str(a)[:10], r(b, 2), int(c), int(e), CODE.get(k, "CH" if k in LIGUES else "SE")] for a, b, c, e, k in zip(m.date, m.apport, m.buts, m.passes_d, m.competition)]})
     lg = o["matchs"][o["matchs"].competition.isin(LIGUES)]
-    ref = json.loads((dossier / "saison_2025.json").read_text(encoding="utf-8"))
+    mult = json.loads((MODELES / "m3_v2.json").read_text(encoding="utf-8"))["multiplicateurs"]
     sortie = {"saison": s, "libelle": f"{s}/{s + 1 - 2000}", "edition": s + 1, "niveau": "complet", "candidats": len(t), "moyenne": r(o["moyenne"], 3),
               "en_cours": None if o["fini"] else {"dernier_match": str(o["dernier"])[:10], "avancement": r(o["avancement"], 3), "matchs_joues": int(lg.home_score.notna().sum()), "matchs_total": len(lg), "minutes_min": round(MINUTES_PLEINES * o["avancement"])},
-              "joueurs": J, "officiel": [], "votants": {"statut": "a_venir", "mesures": None, "correlation_merite": None}, "multiplicateurs": ref["multiplicateurs"]}
+              "joueurs": J, "officiel": [], "votants": {"statut": "a_venir", "mesures": None, "correlation_merite": None}, "multiplicateurs": mult}
     ecrit = lambda f, x, **k: (dossier / f).write_text(json.dumps(x, ensure_ascii=False, allow_nan=False, **k), encoding="utf-8")
     ecrit(f"saison_{s}.json", sortie)
     P = json.loads((dossier / "postes.json").read_text(encoding="utf-8"))
