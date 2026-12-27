@@ -1,5 +1,5 @@
 {
- "version": "v2, 27 decembre 2026",
+ "version": "votants v2, meme merite pour toutes les saisons",
  "editions": [
   2018,
   2019,
@@ -29,106 +29,127 @@
   "saison_vide"
  ],
  "coefficients": [
-  0.1239,
-  0.61503,
-  0.30585,
-  -0.07153,
-  1.14405,
-  0.44842,
-  1.09927,
-  1.26334,
-  0.19575,
-  1.02079,
-  0.34225,
-  0.64188,
-  0.69282,
-  -0.20573,
-  0.35619,
-  -1.32949
+  0.15039,
+  0.56693,
+  0.2643,
+  -0.09715,
+  1.24559,
+  0.54805,
+  1.12133,
+  1.2435,
+  0.12946,
+  1.04406,
+  0.53421,
+  0.63592,
+  0.67628,
+  -0.15475,
+  0.36527,
+  -1.30424
  ],
  "regularisation": 0.01,
  "multiplicateurs": {
-  "merite": 1.13,
-  "buts_10": 1.85,
-  "passes_10": 1.36,
-  "titre_championnat": 0.93,
-  "ligue_des_champions": 3.14,
-  "matchs_elim_C1": 1.57,
-  "matchs_elim_selection": 3.0,
-  "coupe_du_monde": 3.54,
-  "titre_continental": 1.22,
-  "prix_meilleur_joueur": 2.78,
-  "meilleur_passeur": 1.41,
-  "renommee": 1.9,
-  "elo_club": 2.0,
-  "defenseur": 0.81,
-  "milieu": 1.43,
-  "saison_vide": 0.26
+  "merite": 1.16,
+  "buts_10": 1.76,
+  "passes_10": 1.3,
+  "titre_championnat": 0.91,
+  "ligue_des_champions": 3.47,
+  "matchs_elim_C1": 1.73,
+  "matchs_elim_selection": 3.07,
+  "coupe_du_monde": 3.47,
+  "titre_continental": 1.14,
+  "prix_meilleur_joueur": 2.84,
+  "meilleur_passeur": 1.71,
+  "renommee": 1.89,
+  "elo_club": 1.97,
+  "defenseur": 0.86,
+  "milieu": 1.44,
+  "saison_vide": 0.27
  },
  "extremes_sans_une_edition": {
   "merite": [
-   1.1,
-   1.2
+   1.11,
+   1.3
   ],
   "buts_10": [
-   1.65,
-   2.01
+   1.63,
+   1.92
   ],
   "passes_10": [
-   1.19,
-   1.51
+   1.15,
+   1.47
   ],
   "titre_championnat": [
-   0.8,
-   1.15
+   0.79,
+   1.16
   ],
   "ligue_des_champions": [
-   2.63,
-   3.43
+   2.97,
+   3.89
   ],
   "matchs_elim_C1": [
-   1.26,
-   1.84
-  ],
-  "matchs_elim_selection": [
-   2.32,
-   3.55
-  ],
-  "coupe_du_monde": [
-   2.95,
-   4.45
-  ],
-  "titre_continental": [
-   0.92,
-   1.48
-  ],
-  "prix_meilleur_joueur": [
-   2.23,
-   3.44
-  ],
-  "meilleur_passeur": [
-   1.15,
+   1.36,
    1.98
   ],
+  "matchs_elim_selection": [
+   2.38,
+   3.67
+  ],
+  "coupe_du_monde": [
+   2.96,
+   4.32
+  ],
+  "titre_continental": [
+   0.83,
+   1.38
+  ],
+  "prix_meilleur_joueur": [
+   2.31,
+   3.67
+  ],
+  "meilleur_passeur": [
+   1.36,
+   2.33
+  ],
   "renommee": [
-   1.6,
-   2.6
+   1.61,
+   2.55
   ],
   "elo_club": [
-   1.85,
+   1.84,
    2.2
   ],
   "defenseur": [
-   0.63,
-   0.88
+   0.65,
+   0.98
   ],
   "milieu": [
-   1.25,
-   1.62
+   1.29,
+   1.64
   ],
   "saison_vide": [
-   0.19,
-   0.33
+   0.2,
+   0.35
   ]
+ },
+ "erreur_hors_edition": 3.189,
+ "rang_du_vainqueur": {
+  "2018": 3,
+  "2019": 1,
+  "2021": 1,
+  "2022": 1,
+  "2023": 2,
+  "2024": 4,
+  "2025": 1,
+  "2026": 1
+ },
+ "top10_communs": {
+  "2018": 9,
+  "2019": 6,
+  "2021": 5,
+  "2022": 7,
+  "2023": 7,
+  "2024": 6,
+  "2025": 6,
+  "2026": 8
  }
 }

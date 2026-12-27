@@ -15,8 +15,10 @@ contribution mesurée, puis comparer ce classement aux votes du Ballon d'Or.
 - `notebooks/05_votants_et_verdict.ipynb` : M3 (votants) et ouverture des saisons de test (mêmes entrées que le 04)
 - `notebooks/06_postes.ipynb` : classement par poste et profil des joueurs (aucune entrée, Internet activé)
 - `notebooks/07_source_opta.ipynb` : la v1 recalculée avec la source Opta, qui suit la saison en cours (aucune entrée, Internet activé)
-- `calcul/saison.py` : évalue la saison en cours et met à jour l'application (`python calcul/saison.py 2026`)
-- `calcul/votants.py` : modèle des votants v2, prévision du vote en fin de saison
+- `calcul/saison.py` : le modèle de mérite, le même pour toutes les saisons ; met à jour la saison en cours (`python calcul/saison.py 2026`)
+- `calcul/toutes.py` : recalcule toutes les saisons, les votants et l'application (environ 30 minutes)
+- `calcul/votants.py`, `calcul/publie.py` : modèle des votants, palmarès et fichiers de l'application
+- `archives/v1/` : résultats et serveur de la première version
 - `donnees/votes_ballon_dor.csv` : points officiels, éditions 2018 à 2026 sauf 2020
 
 ## Où vont les fichiers
@@ -41,3 +43,4 @@ Aucun token ne doit être écrit dans un notebook ou dans ce dépôt.
 ## Sources
 
 Understat (via l'archive xGTables), Transfermarkt (dataset de dcaribou), résultats de sélections de martj42, StatsBomb (données ouvertes) pour les tournois passés, ESPN pour la phase finale du Mondial 2026.
+Depuis la v2 : Opta (via pannadata, usage personnel, fichiers bruts non republiés) et ClubElo.

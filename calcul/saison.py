@@ -30,8 +30,8 @@ SUPERCOUPES = {"Supercopa": "Supercoupe d'Espagne", "Trophee_Champions": "TrophÃ
 EUROPE = {"UEL": "Ligue Europa", "Conference_League": "Ligue ConfÃ©rence"}
 AJOUTS = {**COUPES, **SUPERCOUPES, **EUROPE}
 # Merite v2 : chaque ajout peut etre coupe. Tous a False : version B de l'etape 1, qui retrouve la v1.
-V1 = {"coupes": False, "europe": False, "xg_partout": False, "penalty_obtenu": False}
-OPTIONS = {k: True for k in V1}                           # les quatre essais gardes a l'etape 5
+V1 = {"coupes": False, "europe": False, "xg_partout": False, "penalty_obtenu": False, "sans_biais": False}
+OPTIONS = {k: True for k in V1}                           # choix gardes aux etapes 5 et 5 bis, les memes pour toutes les saisons
 MINUTES_PLEINES, MINUTES_M1 = 1800, 900
 R = json.loads((MODELES / "opta_reglages.json").read_text(encoding="utf-8"))
 B = {k: np.array(v) for k, v in R["poisson"].items()}
@@ -470,6 +470,13 @@ def prepare(jm, ctx, s, options):
     if options["xg_partout"]:
         d["a_xg"] = d.tirs_xg
     d["npg"], d["pen_net"] = (d.buts - d.penaltys).clip(lower=0), d.penaltys - (d.pen_tentes - d.penaltys).clip(lower=0)
+    if options["sans_biais"]:                                # l'attendu de chaque competition est ramene a ce qui s'y marque vraiment cette saison
+        champ = d[d.poste.ne("Goalkeeper")]
+        for k, reel in {"buts": "npg", "xg": "npxg", "passes": "passes_d", "xa": "xa", "constr": "constr"}.items():
+            z = champ if k in ("buts", "passes") else champ[champ.a_xg]
+            f = (z.groupby("competition")[reel].sum() + 50) / (np.exp(z[f"p_{k}_eq"]).groupby(z.competition).sum() + 50)
+            for r in ("eq", "ref"):
+                d[f"p_{k}_{r}"] += np.log(d.competition.map(f).fillna(1.0))
     if options["penalty_obtenu"]:                            # la moitie d'un penalty (0,76 but) au joueur fauche, moins la moyenne de son poste
         moyen = d.penaltyWon.groupby(d.sp).sum() / d.minutes.groupby(d.sp).sum()
         d["pen_net"] = d.pen_net + 0.76 * (d.penaltyWon - d.sp.map(moyen) * d.minutes)
@@ -532,8 +539,8 @@ def calcule(brut, s, jusqu_a, tirages=10000, options=None):
         mt[f"E{c[0]}_c"] = mt[f"E{c[0]}"] + [OFF[ligue[k]] if k in ligue else DIVISIONS if cp in COUPES.values() else 0.0 for cp, k in zip(mt.competition, zip(mt.saison, mt[f"{c}_team_id"]))]
     mt["Eh_brut"], mt["Ea_brut"] = mt.Eh, mt.Ea
     lg = mt[(mt.saison == s) & mt.competition.isin(LIGUES)]
-    avancement = float(lg.home_score.notna().mean())
-    fini = mt[mt.saison == s].home_score.notna().all() and avancement == 1
+    fini = not (mt[mt.saison == s].date > jusqu_a).any() and mt[(mt.saison == s) & mt.home_score.notna()].date.max() < jusqu_a
+    avancement = float(lg.home_score.notna().mean()) if (lg.date > jusqu_a).any() else 1.0      # 2019/20 : la Ligue 1 arretee compte comme finie
     dit(f"{s}/{s + 1 - 2000} : {lg.home_score.notna().sum()} matchs de championnat sur {len(lg)} ({avancement:.0%})")
     jm = joueurs(brut, mt, s)
     ctx = contexte(mt, jm, s, rng)
@@ -556,14 +563,21 @@ def nom_complet(court, prenom):
     n = f"{str(prenom).split()[0]} {x[1]}" if x and str(prenom) not in ("None", "nan", "") else str(court)
     return USAGE.get(n, n)
 
-def exporte(o, s, jusqu_a, dossier):
-    import postes
-    t, d, jm = o["t"], o["d"], o["jm"]
+def noms_usuels(jm):
     connus = json.loads((MODELES / "joueurs_opta.json").read_text(encoding="utf-8"))
     u = jm.drop_duplicates("player_id", keep="last").set_index("player_id")
-    noms = {i: connus[i]["nom"] if i in connus else nom_complet(a, b) for i, a, b in zip(u.index, u.player_name, u.first_name)}
-    choix = list(t.index[:60])
-    ident = {i: connus[i]["id"] if i in connus else f"o_{i}" for i in choix}
+    return {i: connus[i]["nom"] if i in connus else nom_complet(a, b) for i, a, b in zip(u.index, u.player_name, u.first_name)}, {i: connus[i]["id"] if i in connus else f"o_{i}" for i in u.index}
+
+def exporte(o, s, dossier, vote=None):
+    """vote : resultat officiel et vote prevu (calcul/publie.py) ; absent tant que la saison n'est pas finie."""
+    import postes
+    t, d, jm = o["t"], o["d"], o["jm"]
+    noms, tous = noms_usuels(jm)
+    points = vote["points"] if vote else {}
+    rv = vote["part"].rank(ascending=False).astype(int) if vote else {}
+    rang_off = {i: k for k, i in vote["rang_officiel"].items()} if vote else {}
+    choix = [i for i in t.index if t["rang"][i] <= 60 or i in points or (vote and rv[i] <= 15)]
+    ident = {i: tous[i] for i in choix}
     club = d[d.type == "club"].sort_values("date").groupby("player_id").team_name.last()
     r = lambda v, k=1: round(float(v), k)
     J = []
@@ -572,13 +586,13 @@ def exporte(o, s, jusqu_a, dossier):
         g = m[m.a_xg]
         J.append({"id": ident[i], "nom": noms[i], "club": club.get(i), "championnat": x.championnat, "poste": x.poste, "rang": int(x["rang"]), "rang_poste": int(x.rang_poste), "score": r(x.score), "p1": r(x.p1, 3), "p3": r(x.p3, 3), "p10": r(x.p10, 3),
                   "minutes": int(x.minutes), "matchs": len(m), "buts": int(x.buts), "passes": int(x.passes), "penaltys": int(m.penaltys.sum()), "buts_xg": int(g.npg.sum()), "xg": r(g.npxg.sum()), "passes_xg": int(g.passes_d.sum()), "xa": r(g.xa.sum()),
-                  "volets": {"finition": r(x.finition, 2), "creation": r(x.creation, 2), "construction": r(x.construction, 2), "penaltys": r(x.penaltys_v, 2), "impact": r(x.impact, 2)}, "rang_officiel": None, "points": 0, "rang_votants": None, "part_votants": None,
+                  "volets": {"finition": r(x.finition, 2), "creation": r(x.creation, 2), "construction": r(x.construction, 2), "penaltys": r(x.penaltys_v, 2), "impact": r(x.impact, 2)}, "rang_officiel": rang_off.get(i), "points": int(points.get(i, 0)), "rang_votants": int(rv[i]) if vote else None, "part_votants": r(vote["part"][i], 4) if vote else None,
                   "parcours": [[str(a)[:10], r(b, 2), int(c), int(e), CODE.get(k, "SE")] for a, b, c, e, k in zip(m.date, m.apport, m.buts, m.passes_d, m.competition)]})
     lg = o["matchs"][o["matchs"].competition.isin(LIGUES)]
     mult = json.loads((MODELES / "m3_v2.json").read_text(encoding="utf-8"))["multiplicateurs"]
-    sortie = {"saison": s, "libelle": f"{s}/{s + 1 - 2000}", "edition": s + 1, "niveau": "complet", "merite_v2": True, "candidats": len(t), "moyenne": r(o["moyenne"], 3),
-              "en_cours": None if o["fini"] else {"dernier_match": str(o["dernier"])[:10], "avancement": r(o["avancement"], 3), "matchs_joues": int(lg.home_score.notna().sum()), "matchs_total": len(lg), "minutes_min": round(MINUTES_PLEINES * o["avancement"])},
-              "joueurs": J, "officiel": [], "votants": {"statut": "a_venir", "mesures": None, "correlation_merite": None}, "multiplicateurs": mult}
+    sortie = {"saison": s, "libelle": f"{s}/{s + 1 - 2000}", "edition": s + 1, "niveau": "complet", "candidats": len(t), "moyenne": r(o["moyenne"], 3),
+              "en_cours": None if o["fini"] or vote else {"dernier_match": str(o["dernier"])[:10], "avancement": r(o["avancement"], 3), "matchs_joues": int(lg.home_score.notna().sum()), "matchs_total": len(lg), "minutes_min": round(MINUTES_PLEINES * o["avancement"])},
+              "joueurs": J, "officiel": [{**x, "id": ident.get(x["id"])} for x in vote["officiel"]] if vote else [], "votants": vote["votants"] if vote else {"statut": "a_venir", "mesures": None, "correlation_merite": None}, "multiplicateurs": mult}
     ecrit = lambda f, x, **k: (dossier / f).write_text(json.dumps(x, ensure_ascii=False, allow_nan=False, **k), encoding="utf-8")
     ecrit(f"saison_{s}.json", sortie)
     P = json.loads((dossier / "postes.json").read_text(encoding="utf-8"))
@@ -588,6 +602,7 @@ def exporte(o, s, jusqu_a, dossier):
     print("Ecrit :", f"saison_{s}.json,", len(J), "joueurs ; en tete :", ", ".join(f"{j['nom']} {j['score']}" for j in J[:10]))
     for g, v in P["saisons"][str(s)]["postes"].items():
         print(" ", g, v["effectif"], ":", ", ".join(j["nom"] for j in v["joueurs"][:6]))
+    return ident
 
 def main():
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -597,11 +612,11 @@ def main():
     a.add_argument("--sortie", type=Path, default=DONNEES)
     a.add_argument("--tirages", type=int, default=10000)
     x = a.parse_args()
-    if x.saison < 2026 and x.sortie == DONNEES:
-        sys.exit("Les saisons jusqu'a 2025/26 viennent de la v1, figee : choisis un autre dossier avec --sortie.")
+    if x.sortie == DONNEES and (DONNEES / f"saison_{x.saison}.json").exists() and json.loads((DONNEES / f"saison_{x.saison}.json").read_text(encoding="utf-8"))["officiel"]:
+        sys.exit("Saison deja votee : passe par calcul/toutes.py, qui recalcule aussi les votes.")
     x.brut.mkdir(parents=True, exist_ok=True)
     jour = pd.Timestamp(x.jusqu_a) if x.jusqu_a else pd.Timestamp.today().normalize()
-    exporte(calcule(x.brut, x.saison, jour, x.tirages), x.saison, jour, x.sortie)
+    exporte(calcule(x.brut, x.saison, jour, x.tirages), x.saison, x.sortie)
 
 if __name__ == "__main__":
     main()

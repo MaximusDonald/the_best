@@ -7,7 +7,7 @@ const signe = v => (v >= .05 ? "+" : "") + fr(v);
 const pct = v => v > 0 && v < 0.01 ? "< 1 %" : Math.round(v * 100) + " %";
 const e = n => n === 1 ? "1er" : n + "e";
 const POSTES = { Attack: "Attaquant", Midfield: "Milieu", Defender: "Défenseur" };
-const VOLETS = { finition: "Finition", creation: "Création", construction: "Construction", penaltys: "Penaltys", impact: "Impact d'équipe" };
+const VOLETS = { finition: "Finition", creation: "Création", construction: "Construction", penaltys: "Penaltys tirés et obtenus", impact: "Impact d'équipe" };
 const CRITERES = { matchs_elim_selection: "4 matchs à élimination directe en sélection", prix_meilleur_joueur: "Meilleur joueur d'un tournoi", ligue_des_champions: "Ligue des champions gagnée",
   elo_club: "Club plus fort de 100 points Elo", coupe_du_monde: "Coupe du monde gagnée", titre_continental: "Titre continental", buts_10: "10 buts de plus", renommee: "Renommée (votes précédents)",
   matchs_elim_C1: "7 matchs à élimination directe en C1", merite: "Meilleur score au mérite", meilleur_passeur: "Meilleur passeur du championnat", passes_10: "10 passes décisives de plus" };
@@ -137,7 +137,7 @@ function enCours() {
   $("enCours").innerHTML = `<h2>Saison en cours</h2>
     <div class="avance" role="img" aria-label="${pct(c.avancement)} des matchs de championnat joués"><i style="width:${c.avancement * 100}%"></i></div>
     <p class="note">${c.matchs_joues.toLocaleString("fr-FR")} matchs de championnat sur ${c.matchs_total.toLocaleString("fr-FR")}, jusqu'au ${jour}. Ce classement est provisoire : il dit qui mène, pas qui va gagner.</p>
-    <p class="note">Sur les trois dernières saisons, le futur premier était déjà 1er ou 2e fin décembre, mais seulement 4 joueurs du top 10 y restaient en moyenne.</p>
+    <p class="note">Sur les trois dernières saisons, le futur premier était déjà dans les trois premiers fin décembre, et 6 joueurs du top 10 y restaient en moyenne.</p>
     <a class="bouton" href="https://github.com/MaximusDonald/the_best/actions/workflows/saison.yml" target="_blank" rel="noopener">Mettre à jour les résultats</a>
     <p class="legende">Mise à jour automatique chaque lundi soir sur <a href="https://maximusdonald.github.io/the_best/">le site</a>. Le bouton ouvre GitHub : le propriétaire du projet y choisit « Run workflow ».</p>`;
 }
@@ -229,7 +229,8 @@ function filtres() {
   $("filtres").hidden = D.joueurs.length <= 10;
   if ($("filtres").hidden) { $("cherche").value = $("poste").value = $("championnat").value = ""; }
   $("classementNote").textContent = "Le score compte les buts créés au-dessus de l'attendu, à poste, équipe et adversaire comparables. Les grands matchs pèsent plus." +
-    (D.merite_v2 ? " Nouveau en 2026/27 : les coupes nationales, les supercoupes et toutes les coupes d'Europe comptent. On juge les matchs joués, pas les titres." : "") +
+    " Championnats, coupes et sélections comptent : on juge les matchs joués, pas les titres." +
+    (D.saison < 2022 ? " Pour cette saison, la source n'a pas tous les matchs de coupe en Italie et en France." : "") +
     (D.niveau === "complet" ? ` ${D.candidats} joueurs évalués.` : " Liste partielle : les statistiques complètes arrivent avec le calcul détaillé.");
 }
 function classement() {
@@ -268,13 +269,12 @@ function postes() {
 
 /* ---------- votants ---------- */
 function votants() {
-  $("appris").textContent = D.multiplicateurs.saison_vide ? "2026" : "2024";
   const M = Object.entries(D.multiplicateurs).filter(([k]) => CRITERES[k]).sort((a, b) => b[1] - a[1]).slice(0, 8), mx = M[0][1];
   $("criteres").innerHTML = `<h3>Effet sur les votes</h3>` + M.map(([k, v]) => `<div class="barreR"><span>${CRITERES[k]}</span><span class="b"><i style="width:${v / mx * 72}%"></i>× ${fr(v)}</span></div>`).join("") +
-    (D.multiplicateurs.saison_vide ? `<p><strong>Une saison sans titre, sans prix de meilleur buteur et sans record divise les votes par ${fr(1 / D.multiplicateurs.saison_vide, 0)} environ.</strong></p>` : "") +
+    `<p><strong>Une saison sans titre, sans prix de meilleur buteur et sans record divise les votes par ${fr(1 / D.multiplicateurs.saison_vide, 0)} environ.</strong></p>` +
     `<p>Le triplé n'ajoute rien de visible une fois la Ligue des champions comptée.</p>`;
   const P = D.joueurs.filter(j => j.part_votants != null).sort((a, b) => a.rang_votants - b.rang_votants).slice(0, 6);
-  const st = { test: "Le modèle n'avait jamais vu cette édition : c'est un vrai test.", appris: "Le modèle a appris sur cette édition : ce n'est pas un vrai test.", annulee: "L'édition a été annulée : voici le vote que le modèle imagine." }[D.votants.statut];
+  const st = { hors_edition: "Ce modèle a appris sur les autres éditions, sans voir celle-ci.", annulee: "L'édition a été annulée : voici le vote que le modèle imagine." }[D.votants.statut];
   $("previsions").innerHTML = `<h3>Le vote prévu pour ${D.edition}</h3>` + (P.length ? P.map(j => `<div class="barreR"><span>${ech(j.nom)}</span><span class="b"><i style="width:${j.part_votants / P[0].part_votants * 40}%"></i>${pct(j.part_votants)}${j.rang_officiel ? `, ${e(j.rang_officiel)} en réalité` : ""}</span></div>`).join("") +
     `<p>${st}${D.votants.mesures ? ` ${D.votants.mesures.top10_communs} joueurs trouvés dans le top 10.` : ""}</p>` : `<p>${D.en_cours ? "Les titres et les prix pèsent trop lourd dans les votes pour prévoir dès maintenant. La prévision viendra à la fin de la saison." : "La prévision de cette édition arrive avec le calcul détaillé."}</p>`);
 }
@@ -300,7 +300,7 @@ function fiche(id) {
   const pr = P6?.saisons[D.saison]?.profils[j.id];
   if (pr) h += `<div><h3>Son profil : ${pr.poste.toLowerCase()}</h3>${jauges(pr.qualites)}<p class="petit">${pr.rang ? `${e(pr.rang)} sur ${pr.effectif} à ce poste. ` : ""}Une note de 90 veut dire : mieux que 90 % des joueurs de ce poste.</p></div>`;
   if (j.volets) {
-    const V = Object.entries(VOLETS).map(([k, n]) => [k === "penaltys" && D.merite_v2 ? "Penaltys tirés et obtenus" : n, j.volets[k]]), bas = Math.min(0, ...V.map(v => v[1])), haut = Math.max(.5, ...V.map(v => v[1])), z = -bas / (haut - bas) * 100;
+    const V = Object.entries(VOLETS).map(([k, n]) => [n, j.volets[k]]), bas = Math.min(0, ...V.map(v => v[1])), haut = Math.max(.5, ...V.map(v => v[1])), z = -bas / (haut - bas) * 100;
     h += `<div><h3>D'où vient son apport</h3>${V.map(([n, v]) => { const w = Math.abs(v) / (haut - bas) * 100;
       return `<div class="volet"><span>${n}</span><span class="axe" style="--z:${z}%"><i style="width:${w}%;left:${v < 0 ? z - w : z}%;border-radius:${v < 0 ? "4px 0 0 4px" : "0 4px 4px 0"}"></i></span><span>${signe(v)}</span></div>`; }).join("")}
       <p class="petit">En buts au-dessus de l'attendu. Le score final retire la moyenne des candidats (${fr(D.moyenne)}).</p></div>`;

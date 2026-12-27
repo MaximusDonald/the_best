@@ -98,7 +98,7 @@ def jeu(o, s, V, precedent):
         else:
             y[i] = v
             nommes.append(i)
-    return {"X": X, "y": y, "noms": noms, "nommes": nommes, "absents": absents, **info}
+    return {"X": X, "y": y, "noms": noms, "trouve": trouve, "nommes": nommes, "absents": absents, **info}
 
 def part(X, b):
     z = X @ b
@@ -134,9 +134,7 @@ def hors_edition(D, cols, eds=EDITIONS):
     return out
 
 def prevoit(o, s, precedent):
-    """Part de votes prevue par la v2 (modeles/m3_v2.json) pour une saison terminee dont calcul/palmares.py est rempli.
-
-    o : resultat de saison.calcule(..., options=saison.V1). Les votes suivent mieux ce merite que la v2 (erreur 3,14 contre 3,18)."""
+    """Part de votes prevue par la v2 (modeles/m3_v2.json) pour une saison terminee dont calcul/palmares.py est rempli."""
     m = json.loads((MODELES / "m3_v2.json").read_text(encoding="utf-8"))
     X, noms, _, info = tableau(o, s, precedent)
     p = pd.Series(part(X[m["colonnes"]].to_numpy(float), np.array(m["coefficients"])), index=X.index)

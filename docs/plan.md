@@ -176,7 +176,7 @@ un joueur moyen marque 18 % de plus que prévu en Bundesliga, 0 % en Liga. L'att
 - Le Community Shield et les supercoupes d'Allemagne et d'Italie manquent dans la source : seules celles d'Espagne et de France comptent.
 - Avant 2022/23, des matchs de coupe manquent en Italie et en France.
 
-## [ ] Étape 5 bis : biais entre compétitions, puis même modèle partout
+## [x] Étape 5 bis : biais entre compétitions, puis même modèle partout
 
 **Règles fixées le 27 décembre 2026, avant le calcul.**
 
@@ -187,8 +187,31 @@ un joueur moyen marque 18 % de plus que prévu en Bundesliga, 0 % en Liga. L'att
 3. **Même modèle partout** : les dix saisons sont recalculées avec le mérite retenu, les mêmes postes et le même modèle des votants, réappris sur ce mérite avec les critères de l'étape 4.
    Pour une édition passée, le vote affiché est celui d'un modèle qui n'a pas vu cette édition. On accepte une petite perte sur les votes pour n'avoir qu'un seul mérite.
 
+**Résultat de la correction (27 décembre 2026)**
+
+| Contrôle | Résultat | Condition |
+|---|---|---|
+| Seconde moitié de saison, réel / attendu, avant puis après | Bundesliga 1,15 puis 1,00 ; Premier League 1,06 puis 1,00 ; Ligue des champions 1,18 puis 1,04 | remplie |
+| Corrélation, cible corrigée | 0,3274 puis 0,3303 | remplie |
+| Corrélation, ancienne cible | 0,3448 puis 0,3345 (-0,0103 ± 0,0019) | **non remplie** |
+| Juge neutre : joueurs d'un même championnat, matchs de championnat seuls | 0,3298 puis 0,3259 (-0,0039 ± 0,0012) | ajouté après coup |
+
+**Gardée malgré la condition manquée.** L'ancienne cible contient le biais : elle récompense le modèle qui a le même. Le juge neutre, ajouté après avoir vu ce résultat, ramène la perte à 0,004.
+Une petite perte de prévision reste donc réelle : c'est le prix de championnats comparables. La correction répare aussi la xA de la Ligue Conférence, deux fois trop haute dans la source.
+
+**Même modèle partout** : dix saisons recalculées par `calcul/toutes.py`.
+
+- Nouveau premier au mérite dans trois saisons : Messi en 2020/21 (avant : Haaland), Salah en 2021/22 (Benzema), Mbappé en 2023/24 (Kane). Six à neuf joueurs communs dans le top 10 selon la saison.
+- Votants, réappris sur ce mérite avec les critères de l'étape 4 : erreur 3,189 sur les éditions non vues (3,140 avec l'ancien mérite). Vainqueur trouvé 5 fois sur 8, toujours dans les quatre premiers.
+- Palmarès recalculé par la même règle : 473 fiches sur 477 identiques à la v1, 4 complétées à la main.
+- Fin décembre, refait avec ce modèle : le futur premier était 3e, 1er et 1er ; 7, 5 et 7 joueurs du top 10 y restaient.
+
+**Saisons dégradées, gardées avec le même calcul** : matchs de coupe incomplets en Italie et en France avant 2022/23 ; dix matchs de Premier League absents en 2017/18 et en 2022/23 ;
+Ligue 1 2019/20 arrêtée ; xA absente des coupes nationales, estimée partout de la même façon.
+
 ## [ ] Étape 6 : verdict
 
-- Remplir `calcul/palmares.py` pour 2026/27 (titres, buteurs, prix), puis lancer `votants.prevoit` sur un calcul fait avec les options de la v1.
+- Après le vote, ajouter 2026/27 aux tables de `palmares.py`, `prix.py` et aux votes, puis relancer `calcul/toutes.py`.
+- Remplir `calcul/palmares.py` pour 2026/27 (titres, buteurs, prix), puis lancer `votants.prevoit`.
 - À la fin de 2026/27, figer la v2 et déposer la prévision **avant** l'annonce du Ballon d'Or 2027.
 - Comparer ensuite au vote.

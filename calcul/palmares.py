@@ -13,7 +13,7 @@ COUPES = {   # coupe nationale principale de chaque pays, comme la v1
 SELECTIONS = {2017: {"FIFA World Cup": "france"}, 2018: {"Copa America": "brazil", "African Cup of Nations": "algeria"}, 2020: {"UEFA Euro": "italy", "Copa America": "argentina"}, 2021: {"African Cup of Nations": "senegal"},
               2022: {"FIFA World Cup": "argentina"}, 2023: {"UEFA Euro": "spain", "Copa America": "argentina", "African Cup of Nations": "cote d ivoire|ivory"}, 2025: {"FIFA World Cup": "spain", "African Cup of Nations": "senegal"}}
 # Meilleur joueur d'un grand tournoi ou de la Ligue des champions
-TOURNOI = {2017: ["Luka Modrić"], 2018: ["Dani Alves"], 2020: ["Lionel Messi"], 2021: ["Karim Benzema", "Sadio Mané"], 2022: ["Lionel Messi", "Rodri"], 2023: ["Vinicius Junior", "Rodri"], 2024: ["Ousmane Dembélé"], 2025: ["Khvicha Kvaratskhelia", "Rodri"]}
+TOURNOI = {2017: ["Luka Modrić"], 2018: ["Dani Alves"], 2019: [], 2020: ["Lionel Messi"], 2021: ["Karim Benzema", "Sadio Mané"], 2022: ["Lionel Messi", "Rodri"], 2023: ["Vinicius Junior", "Rodri"], 2024: ["Ousmane Dembélé"], 2025: ["Khvicha Kvaratskhelia", "Rodri"]}
 UEFA = {2017: ["Luka Modrić"], 2018: ["Virgil van Dijk"], 2020: ["Jorginho"], 2021: ["Karim Benzema"], 2022: ["Erling Haaland"]}
 # Meilleur joueur d'un des cinq championnats
 CHAMPIONNAT = {2017: ["Mohamed Salah", "Neymar"],
