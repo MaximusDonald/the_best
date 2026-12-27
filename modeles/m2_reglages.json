@@ -1,0 +1,49 @@
+{
+ "part_xg": 1.0,
+ "rho": 0.5,
+ "alpha": 1.5,
+ "coef_construction": 0.25,
+ "minutes_min": 1800,
+ "intervalles": {
+  "rho": [
+   0.2,
+   0.8
+  ],
+  "alpha": [
+   0.0,
+   3.0
+  ],
+  "coef_construction": [
+   0.0,
+   0.5
+  ],
+  "part_xg": [
+   0.75,
+   1
+  ],
+  "coef_penalty": [
+   0.25,
+   0.75
+  ]
+ },
+ "coef_penalty": 0.5,
+ "offsets_championnats": {
+  "Premier League": 116.34099544463182,
+  "La Liga": 78.4306801497868,
+  "Serie A": 77.63375635257921,
+  "Bundesliga": 78.8186529968001,
+  "Ligue 1": 65.54571758192988
+ },
+ "poisson": {
+  "club": [
+   0.2819,
+   0.6144,
+   0.105
+  ],
+  "selection": [
+   0.1613,
+   0.7524,
+   0.1898
+  ]
+ }
+}

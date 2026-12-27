@@ -150,3 +150,10 @@ dialog::backdrop{background:rgb(0 0 0/.5)}
   .deux{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.palmares{display:grid;grid-template-columns:112px minmax(0,1fr);gap:0 14px;margin:0}
+.palmares dt,.palmares dd{margin:0;padding:10px 0;border-top:1px solid var(--trait)}
+.palmares dt{color:var(--gris);font-size:15px}
+.palmares ul{list-style:none;padding:0;display:grid;gap:5px}
+.palmares li{padding-left:18px;position:relative;line-height:1.35;font-weight:600}
+.palmares li::before{content:"";position:absolute;left:0;top:.35em;width:9px;height:9px;border-radius:50%;background:var(--or)}

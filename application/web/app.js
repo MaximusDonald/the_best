@@ -14,7 +14,9 @@ const CRITERES = { matchs_elim_selection: "4 matchs à élimination directe en s
 const COMP = { C1: "Ligue des champions", CM: "Coupe du monde", CH: "Championnat", SE: "Sélection" };
 const PREMIERE = 2017, DERNIERE = 2025;
 
-let D = null, S = null, serveur = false, niveaux = {}, choisis = [], montres = 15, minuteur = 0, demande = 0, essaye = false;
+const CLUB = { "Società Sportiva Lazio S.p.A.": "Lazio", "Associazione Sportiva Roma": "AS Roma" };
+
+let T = {}, D = null, S = null, serveur = false, niveaux = {}, choisis = [], montres = 15, minuteur = 0, demande = 0, essaye = false;
 const par = id => D.joueurs.find(j => j.id === id);
 
 /* ---------- données ---------- */
@@ -24,6 +26,7 @@ async function json(url, options) {
   return r.json();
 }
 async function demarre() {
+  const trophees = json("donnees/trophees.json").then(t => { T = t; }).catch(() => { });
   try {
     const r = await json("api/saisons");
     serveur = true;
@@ -39,6 +42,7 @@ async function demarre() {
   }
   $("avant").onclick = () => ouvre(S - 1);
   $("apres").onclick = () => ouvre(S + 1);
+  await trophees;
   const h = Number(location.hash.replace("#saison-", ""));
   ouvre(h >= PREMIERE && h <= DERNIERE ? h : DERNIERE);
 }
@@ -234,14 +238,22 @@ function votants() {
 }
 
 /* ---------- fiche ---------- */
+function palmares(j) {
+  const t = T[D.saison]?.[j.id];
+  if (!Object.keys(T).length) return "";
+  const G = [["club", "En club"], ["selection", "En sélection"], ["prix", "Prix individuels"], ["records", "Records"]].filter(([k]) => t?.[k]);
+  return `<div><h3>Palmarès de la saison</h3>${G.length ? `<dl class="palmares">${G.map(([k, n]) => `<dt>${n}</dt><dd><ul>${t[k].map(x => `<li>${ech(x)}</li>`).join("")}</ul></dd>`).join("")}</dl>` : `<p>Aucun titre ni prix parmi ceux que nous suivons.</p>`}
+    <p class="petit">Pour information : le palmarès n'entre pas dans le score au mérite.</p></div>`;
+}
 function fiche(id) {
   const j = par(id);
   if (!j) return;
-  const c = [["Score au mérite", fr(j.score)], ["De chances d'être 1er", pct(j.p1)], j.p10 != null && ["De chances d'être dans les 10", pct(j.p10)],
+  const c = [["Score au mérite", fr(j.score)], ["Chances d'être 1er", pct(j.p1)], j.p10 != null && ["Chances d'être dans les 10", pct(j.p10)],
     j.minutes != null && ["Minutes", j.minutes.toLocaleString("fr-FR")], j.buts != null && ["Buts" + (j.penaltys ? `, dont ${j.penaltys} penaltys` : ""), j.buts], j.passes != null && ["Passes décisives", j.passes],
     D.officiel.length && ["Rang au Ballon d'Or", j.rang_officiel ? e(j.rang_officiel) : "Non nommé"], j.points > 0 && ["Points reçus", j.points.toLocaleString("fr-FR")], j.rang_votants && ["Rang prévu au vote", e(j.rang_votants)]].filter(Boolean);
-  let h = `<div class="fTete"><button class="fermer" aria-label="Fermer la fiche">×</button><h2 id="ficheNom">${ech(j.nom)}</h2><p>${ech([e(j.rang) + " au mérite en " + D.libelle, POSTES[j.poste], j.club || j.championnat].filter(Boolean).join(", "))}</p></div>
+  let h = `<div class="fTete"><button class="fermer" aria-label="Fermer la fiche">×</button><h2 id="ficheNom">${ech(j.nom)}</h2><p>${ech([e(j.rang) + " au mérite en " + D.libelle, POSTES[j.poste] && POSTES[j.poste].toLowerCase(), CLUB[j.club] || j.club || j.championnat].filter(Boolean).join(", "))}</p></div>
     <div class="fCorps"><div class="chiffres">${c.map(([a, b]) => `<div><b>${b}</b>${a}</div>`).join("")}</div>`;
+  h += palmares(j);
   if (j.volets) {
     const V = Object.entries(VOLETS).map(([k, n]) => [n, j.volets[k]]), bas = Math.min(0, ...V.map(v => v[1])), haut = Math.max(.5, ...V.map(v => v[1])), z = -bas / (haut - bas) * 100;
     h += `<div><h3>D'où vient son apport</h3>${V.map(([n, v]) => { const w = Math.abs(v) / (haut - bas) * 100;
