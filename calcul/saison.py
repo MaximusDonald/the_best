@@ -144,6 +144,7 @@ def calendrier(brut, s, jusqu_a, options=V1):
             mt.loc[reste[-k:], "tour"] = rang
             reste = reste[:-k]
     mt = mt.drop(index=hors)
+    mt["code"] = mt.competition
     mt["competition"] = mt.competition.map(noms)
     return fx, mt.reset_index(drop=True)
 

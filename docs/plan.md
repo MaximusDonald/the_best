@@ -296,6 +296,15 @@ il ne sait pas départager. Et prévoir n'est pas mesurer ce qui a été fait. N
 **Gardée si** : effet positif et net (plus de deux fois son incertitude) sur 2017/18-2022/23, erreur plus basse que la version actuelle sur 2023/24-2025/26, et régularité au moins égale à celle de la création et de la construction actuelles.
 Le rang des milieux et défenseurs nommés au Ballon d'Or est regardé pour information : il ne décide de rien.
 
+**Précisions écrites avant le calcul des juges :**
+
+- L'effet demandé est celui de la valeur des actions **en plus** de la finition et des penaltys, qui sont dans le même calcul. Incertitude calculée en regroupant les périodes d'un même match.
+- « Erreur » : les effets sont appris sur 2017/18-2022/23 puis appliqués tels quels à 2023/24-2025/26, pour la version avec la valeur des actions et pour la version avec création et construction.
+- Note d'un joueur : apport par 90 minutes de la saison, sans le match jugé, ramené vers zéro par 900 minutes ajoutées. Matchs des cinq championnats et de la Ligue des champions.
+- Régularité : joueurs d'au moins 900 minutes, rangés par poste détaillé.
+- L'attendu de chaque poste est appris sur 2014/15-2016/17.
+- Le premier contrôle des modèles, fait sur 12 % des actions, donne 0,896 pour les buts encaissés en Espagne, juste hors de la limite. Il est refait sur toutes les actions des cinq championnats ; c'est ce résultat complet qui compte.
+
 ## [ ] V3.2 : Portugal et Pays-Bas
 
 Des nommés comme Gyökeres, De Jong ou De Ligt n'étaient pas évalués.
