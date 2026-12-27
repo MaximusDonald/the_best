@@ -118,9 +118,33 @@ Trois saisons, c'est peu : ce repère donne un ordre de grandeur.
 
 ## [ ] Étape 5 : mérite v2
 
-- Compter les matchs de coupes nationales et de supercoupes.
-- Tester les xG de la Ligue des champions (version C du notebook 07).
-- Tester les autres idées de v2.md, une par une.
+**Règles fixées le 27 décembre 2026, avant le calcul.** La v1 reste figée pour les saisons jusqu'à 2025/26 ; la v2 du mérite servira à partir de 2026/27.
+
+- **Mesure** : la même que pour la v1. L'apport d'un joueur en première moitié de saison annonce-t-il ce qu'il fait au-dessus de l'attendu en seconde moitié ?
+  Cible identique pour toutes les versions : buts et passes au-dessus de l'attendu, en championnat et en Ligue des champions. Neuf saisons, mêmes joueurs, au moins 600 minutes dans chaque moitié.
+- Une récompense juge ce qui a été fait : compter plus de matchs est juste par principe. On demande donc de **ne pas dégrader** la mesure.
+
+| Essai, dans cet ordre | Gardé si |
+|---|---|
+| 1. Coupes nationales et supercoupes | corrélation en baisse de 0,005 au plus, et buts attendus justes à 10 % près dans ces matchs |
+| 2. Ligue Europa et Ligue Conférence | mêmes conditions |
+| 3. xG partout où ils existent, Ligue des champions comprise | corrélation au moins égale |
+| 4. Penalty : mérite partagé avec le joueur fauché | corrélation en baisse de 0,005 au plus |
+
+**Poids d'un match**, choisis avant de voir le classement (un match ordinaire de championnat vaut 1) :
+
+| Compétition | Premiers tours | 8e | Quart | Demi | Finale |
+|---|---|---|---|---|---|
+| Coupe nationale | 0,5 | 0,75 | 1 | 1,25 | 2 |
+| Coupe de la Ligue anglaise | 0,5 | 0,5 | 0,75 | 1 | 1,5 |
+| Supercoupes nationales | | | | 1 | 1,25 |
+| Supercoupe d'Europe, Coupe intercontinentale | | | | 1,25 | 1,5 |
+| Ligue Europa (poules 1, barrage 1,25) | | 1,5 | 1,75 | 2,25 | 3 |
+| Ligue Conférence (poules 0,75, barrage 1) | | 1,1 | 1,25 | 1,5 | 2 |
+
+- Un titre ne rapporte rien en soi : on compte ce que le joueur fait dans ces matchs, au-dessus de l'attendu.
+- Penalty obtenu : le joueur fauché reçoit la moitié de la valeur d'un penalty (0,38 but), moins ce qu'obtient en moyenne un joueur de son poste. Le tireur garde sa part actuelle.
+- Niveau des clubs de divisions inférieures : une seule correction, réglée sur 2017/18-2022/23 et contrôlée sur 2023/24-2025/26.
 
 ## [ ] Étape 6 : verdict
 
