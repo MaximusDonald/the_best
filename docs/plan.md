@@ -1,7 +1,8 @@
 # Plan de la suite
 
 But : évaluer une saison **avant** l'annonce du Ballon d'Or, depuis l'application. Une étape n'est cochée qu'après contrôle de ses résultats.
-Les réglages de la v1 restent figés. Les idées et leurs résultats sont dans [v2.md](v2.md).
+**Règle du projet (27 décembre 2026) : toutes les saisons ont le même modèle de calcul**, même celles où les données sont moins complètes. Quand le modèle change, on recalcule toutes les saisons.
+La v1 et ses résultats sont archivés dans `archives/v1`. Les idées et leurs résultats sont dans [v2.md](v2.md).
 
 ## [x] Étape 1 : retrouver la v1 avec la nouvelle source
 
@@ -174,6 +175,17 @@ un joueur moyen marque 18 % de plus que prévu en Bundesliga, 0 % en Liga. L'att
 - L'attendu reste trop bas là où l'on marque beaucoup : Bundesliga, Premier League et surtout Ligue des champions. Les joueurs de ces compétitions sont un peu avantagés, en v1 comme en v2.
 - Le Community Shield et les supercoupes d'Allemagne et d'Italie manquent dans la source : seules celles d'Espagne et de France comptent.
 - Avant 2022/23, des matchs de coupe manquent en Italie et en France.
+
+## [ ] Étape 5 bis : biais entre compétitions, puis même modèle partout
+
+**Règles fixées le 27 décembre 2026, avant le calcul.**
+
+1. **Correction** : pour chaque saison et chaque compétition, ce qu'on attend d'un joueur (buts, xG, passes, xA, construction) est multiplié par (total réel + 50) / (total attendu + 50),
+   tous joueurs de champ confondus, attendu calculé avec la force réelle de leur équipe. Une seule formule, sans réglage par saison ni par championnat.
+2. **Gardée si** la corrélation avec la seconde moitié de saison ne baisse pas de plus de 0,005, avec l'ancienne cible comme avec la cible corrigée,
+   **et si** un facteur calculé sur la première moitié d'une saison ramène la seconde moitié à 10 % près, dans chaque championnat et en Ligue des champions (neuf saisons réunies).
+3. **Même modèle partout** : les dix saisons sont recalculées avec le mérite retenu, les mêmes postes et le même modèle des votants, réappris sur ce mérite avec les critères de l'étape 4.
+   Pour une édition passée, le vote affiché est celui d'un modèle qui n'a pas vu cette édition. On accepte une petite perte sur les votes pour n'avoir qu'un seul mérite.
 
 ## [ ] Étape 6 : verdict
 
