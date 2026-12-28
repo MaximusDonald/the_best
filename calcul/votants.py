@@ -10,7 +10,7 @@ import pandas as pd
 from scipy.optimize import minimize
 
 import palmares as PAL
-from saison import DONNEES, LIGUES, MODELES, RACINE, nom_complet, norm
+from saison import AUTRES, CINQ, DONNEES, LIGUES, MODELES, RACINE, nom_complet, norm
 
 EDITIONS = [2017, 2018, 2020, 2021, 2022, 2023, 2024, 2025]     # annee de debut de saison ; pas de Ballon d'Or 2020
 V1 = ["merite", "buts_10", "passes_10", "titre_championnat", "coupe_nationale", "ligue_des_champions", "triple", "matchs_elim_C1", "matchs_elim_selection", "coupe_du_monde", "titre_continental",
@@ -40,7 +40,7 @@ def tableau(o, s, precedent):
             manquants.append(n)
         return max(k, key=lambda i: t.score[i]) if k else None
     ensemble = lambda L: {trouve(n, True) for n in L} - {None}
-    L_ = M[M.competition.isin(LIGUES)]
+    L_ = M[M.competition.isin(CINQ)]                         # pour les votants, un titre au Portugal ou aux Pays-Bas evite la saison vide, sans plus
     clubs = pd.concat([L_[["home_team_id", "home_team"]].set_axis(["i", "n"], axis=1), L_[["away_team_id", "away_team"]].set_axis(["i", "n"], axis=1)]).drop_duplicates("i").set_index("i").n
     par = d[d.type == "club"].groupby(["player_id", "team_id"]).minutes.sum()
     par = par[par >= 450].reset_index()
@@ -51,6 +51,7 @@ def tableau(o, s, precedent):
             assert len(q) == 1, (s, c, [clubs[i] for i in q])
             ids |= q
         return t.index.isin(par[par.team_id.isin(ids)].player_id).astype(float)
+    tous_clubs = {**dict(zip(M.home_team_id, M.home_team)), **dict(zip(M.away_team_id, M.away_team))}
     X = pd.DataFrame(index=t.index)
     X["merite"] = (t.score - t.score.mean()) / t.score.std()
     X["buts_10"], X["passes_10"] = t.buts / 10, t.passes / 10
@@ -60,7 +61,7 @@ def tableau(o, s, precedent):
         h = np.where(x.home_score > x.away_score, 3, np.where(x.home_score == x.away_score, 1, 0))
         c = pd.concat([pd.DataFrame({"i": x.home_team_id, "p": h, "d": x.home_score - x.away_score}), pd.DataFrame({"i": x.away_team_id, "p": np.where(h == 3, 0, np.where(h == 1, 1, 3)), "d": x.away_score - x.home_score})]).groupby("i").mean()
         champ[cp] = c.sort_values(["p", "d"]).index[-1]
-    X["titre_championnat"] = t.index.isin(par[par.team_id.isin(champ.values())].player_id).astype(float)
+    X["titre_championnat"] = t.index.isin(par[par.team_id.isin([champ[c] for c in CINQ])].player_id).astype(float)
     X["coupe_nationale"], X["ligue_des_champions"], X["petite_coupe_europe"] = joueurs_de(PAL.COUPES[s]), joueurs_de([PAL.C1[s]]), joueurs_de([c for c in PAL.EUROPE[s] if any(re.search(c, norm(n)) for n in clubs)])
     X["triple"] = X.titre_championnat * X.coupe_nationale * X.ligue_des_champions
     compte = lambda q, n: q.groupby("player_id").size().reindex(t.index).fillna(0) / n
@@ -70,7 +71,7 @@ def tableau(o, s, precedent):
     gagne = lambda cp: t.index.isin(sel[(sel.competition == cp) & sel.e.str.contains(PAL.SELECTIONS[s][cp])].player_id) if cp in PAL.SELECTIONS.get(s, {}) else np.zeros(len(t), bool)
     X["coupe_du_monde"] = gagne("FIFA World Cup").astype(float)
     X["titre_continental"] = np.any([gagne(c) for c in ("UEFA Euro", "Copa America", "African Cup of Nations")], axis=0).astype(float)
-    bl = d[d.competition.isin(LIGUES)].groupby("player_id")[["buts", "passes_d"]].sum().reindex(t.index).fillna(0)
+    bl = d[d.competition.isin(CINQ)].groupby("player_id")[["buts", "passes_d"]].sum().reindex(t.index).fillna(0)
     X["meilleur_buteur"], X["meilleur_passeur"] = (bl.buts == bl.buts.max()).astype(float), (bl.passes_d == bl.passes_d.max()).astype(float)
     X["renommee"] = 0.0
     for n, v in precedent.items():
@@ -85,8 +86,9 @@ def tableau(o, s, precedent):
     dans = lambda L: X.index.isin(ensemble(L)).astype(float)
     X["prix_meilleur_joueur"], X["prix_championnat"], X["joueur_uefa"], X["record"], buteur = dans(PAL.TOURNOI[s]), dans(PAL.CHAMPIONNAT[s]), dans(PAL.UEFA.get(s, [])), dans(PAL.RECORDS.get(s, [])), dans(PAL.BUTEURS[s])
     titre = X[["titre_championnat", "coupe_nationale", "ligue_des_champions", "petite_coupe_europe", "coupe_du_monde", "titre_continental"]].max(axis=1)
+    titre = np.maximum(titre, t.index.isin(par[par.team_id.isin([champ[c] for c in AUTRES.values()])].player_id))
     X["saison_vide"] = ((titre == 0) & (buteur == 0) & (X.record == 0)).astype(float)
-    return X, noms, trouve, {"champions": {k: clubs[v] for k, v in champ.items()}, "manquants": sorted(set(manquants))}
+    return X, noms, trouve, {"champions": {k: tous_clubs[v] for k, v in champ.items()}, "manquants": sorted(set(manquants))}
 
 def jeu(o, s, V, precedent):
     X, noms, trouve, info = tableau(o, s, precedent)

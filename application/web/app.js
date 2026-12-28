@@ -252,7 +252,7 @@ function niveauListe() {
   $("niveauBloc").hidden = !L;
   if (!L) return;
   const max = L[0].niveau;
-  $("niveauNote").textContent = `Le mérite juge la saison. Le niveau dit ce que vaut un joueur ${D.en_cours ? "aujourd'hui" : "à la fin de la saison"}, avec une mémoire d'environ deux ans : le passé récent compte plus que l'ancien. Il se lit en buts et passes de plus qu'un joueur moyen à son poste, pour 10 matchs.`;
+  $("niveauNote").textContent = `Le mérite juge la saison. Le niveau offensif dit ce que vaut un joueur ${D.en_cours ? "aujourd'hui" : "à la fin de la saison"} devant le but et à la passe, avec une mémoire d'environ un an et demi : le passé récent compte plus que l'ancien. La défense n'y est pas. Il se lit en buts et passes de plus qu'un joueur moyen à son poste, pour 10 matchs.`;
   $("niveaux").innerHTML = L.slice(0, montresN).map(x => {
     const j = x.id != null && par(x.id), d = x.debut == null ? null : x.niveau - x.debut;
     const t = `<span class="n">${x.rang}</span><span class="j">${ech(x.nom)}<small>${ech([POSTES[x.poste], CLUB[x.club] || x.club].filter(Boolean).join(", "))}</small></span>
@@ -266,7 +266,7 @@ function niveauFiche(j) {
   const n = j.niveau;
   if (!n) return "";
   const avis = { haut: "au-dessus de son niveau", egal: "à son niveau", bas: "en dessous de son niveau" };
-  return `<div><h3>Son niveau, match après match</h3><div class="graphe" id="ficheNiveau" style="height:200px"></div>
+  return `<div><h3>Son niveau offensif, match après match</h3><div class="graphe" id="ficheNiveau" style="height:200px"></div>
     <p class="petit">${n.rang ? `${e(n.rang)} sur ${n.sur} ${D.en_cours ? "aujourd'hui" : "en fin de saison"}. ` : ""}En buts et passes de plus qu'un joueur moyen à son poste, pour 10 matchs. Chaque point marque le début d'une compétition.</p>
     ${n.rendez_vous.map(r => `<div class="rdv"><strong>${ech(r.titre)}</strong><span>Niveau la veille : ${signe(r.niveau)}${r.rang ? ` (${e(r.rang)})` : ""}. Il y a joué à ${signe(r.fait)} en ${r.matchs} match${r.matchs > 1 ? "s" : ""}, <b class="${r.avis}">${avis[r.avis]}</b>.${r.avance ? ` Pour amener le ballon près du but adverse : ${e(r.avance[0])} milieu sur ${r.avance[1]}, par match joué.` : ""}</span></div>`).join("")}</div>`;
 }
@@ -345,6 +345,11 @@ function fiche(id) {
   h += palmares(j);
   const pr = P6?.saisons[D.saison]?.profils[j.id];
   if (pr) h += `<div><h3>Son profil : ${pr.poste.toLowerCase()}</h3>${jauges(pr.qualites)}<p class="petit">${pr.rang ? `${e(pr.rang)} sur ${pr.effectif} à ce poste. ` : ""}Une note de 90 veut dire : mieux que 90 % des joueurs de ce poste.</p></div>`;
+  if (j.progression) {
+    const g = j.progression;
+    h += `<div><h3>Faire avancer le ballon</h3><p><strong>${e(g.rang)} sur ${g.sur}</strong> joueurs, ${e(g.rang_poste)} sur ${g.sur_poste} parmi les ${POSTES[j.poste].toLowerCase()}s.</p>
+      <p class="petit">Ses passes et ses conduites de balle : combien elles rapprochent son équipe d'un but, comparé aux joueurs de son poste. Pour information : cela n'entre pas dans le score au mérite.</p></div>`;
+  }
   h += niveauFiche(j);
   if (j.volets) {
     const V = Object.entries(VOLETS).map(([k, n]) => [n, j.volets[k]]), bas = Math.min(0, ...V.map(v => v[1])), haut = Math.max(.5, ...V.map(v => v[1])), z = -bas / (haut - bas) * 100;

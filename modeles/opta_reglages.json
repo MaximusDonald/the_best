@@ -41,5 +41,6 @@
   "Right-Back": 0.8249,
   "inconnu": 1.1234
  },
- "divisions_inferieures": -17.1
+ "divisions_inferieures": -17.1,
+ "facteur_autres_championnats": 0.77
 }

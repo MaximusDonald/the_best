@@ -1,7 +1,7 @@
 """Niveau d'un joueur : son apport par match au-dessus de l'attendu, avec un oubli progressif du passe.
 
 Il se met a jour apres chaque match et se lit la veille d'une competition. Il ne compte pas dans le merite, qui juge seulement la saison.
-Reglages choisis sur 2017/18-2022/23, controles sur 2023/24-2025/26 (docs/plan.md, etape 5 ter)."""
+Reglages choisis sur 2017/18-2022/23, controles sur 2023/24-2025/26 (docs/plan.md, V3.3)."""
 import json
 
 import numpy as np
@@ -9,7 +9,7 @@ import pandas as pd
 
 from saison import LIGUES, MODELES, TOURNOIS
 
-OUBLI, PRUDENCE = 730.0, 1350.0          # jours ; minutes d'un joueur moyen ajoutees a chacun
+OUBLI, PRUDENCE = 540.0, 900.0          # jours ; minutes d'un joueur moyen ajoutees a chacun
 UNITE = 900.0                            # 10 matchs
 FICHIER, DEPART = MODELES / "niveau.json", MODELES / "niveau_depart.json"
 PHASES = [("Ligue des champions", False, "Ligue des champions, début"), ("Ligue des champions", True, "Ligue des champions, élimination directe")]

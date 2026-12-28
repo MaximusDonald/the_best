@@ -347,7 +347,7 @@ Par famille, sur 2017/18-2022/23 seulement : passes (+0,46) et conduites (+0,56)
 
 La mesure reste parlante (2017/18 : Messi, Neymar, Hazard en tête ; Modrić 25e sur 1 051). Elle est donc **affichée dans les fiches comme information, sans compter dans le score**. À rejuger quand de nouvelles saisons seront là.
 
-## [ ] V3.2 : Portugal et Pays-Bas
+## [x] V3.2 : Portugal et Pays-Bas
 
 Des nommés comme Gyökeres, De Jong ou De Ligt n'étaient pas évalués.
 
@@ -356,10 +356,25 @@ Des nommés comme Gyökeres, De Jong ou De Ligt n'étaient pas évalués.
   l'apport obtenu dans ces championnats est multiplié par un seul facteur, celui que donnent ces transferts, entre 0 et 1. Contrôlé sur les arrivées suivantes.
 - Leurs coupes nationales ne sont pas comptées : limite affichée.
 
-## [ ] V3.3 : Niveau
+**Résultat : ajoutés, avec un facteur de 0,77.** Toutes les données nécessaires existent depuis 2017/18.
+
+| Arrivées dans les cinq grands (au moins 900 minutes avant et après) | Joueurs | Écart avec ce que font les joueurs qui changent entre les cinq grands, pour 10 matchs |
+|---|---|---|
+| Jusqu'en 2022/23 | 168 | -0,26 but (2,9 fois l'incertitude) : net |
+| Ensuite | 72 | -0,10 but (0,7 fois) : même sens, pas net |
+
+- Le facteur de moindre erreur est 0,77. Il multiplie finition, création, construction et penaltys obtenus dans ces deux championnats, pas en Europe ni en sélection.
+- Contrôle sur les bons joueurs (plus de 1 but au-dessus de l'attendu) : l'écart passe de -0,51 à -0,29 (± 0,26) jusqu'en 2022/23, et de -0,56 à -0,30 (± 0,36) ensuite. Un léger avantage peut donc rester : ces joueurs ne sont pas sous-évalués.
+- L'équipe moyenne qui sert de repère reste celle des cinq grands championnats.
+- Les classements par poste restent sur les cinq grands : ils ne tiennent pas compte de la force de l'adversaire.
+- Votants, mêmes critères : un titre de champion au Portugal ou aux Pays-Bas évite la « saison vide », mais ne compte pas comme un titre d'un grand championnat.
+
+## [x] V3.3 : Niveau
 
 - Il s'appelle « Niveau offensif » tant qu'il ne contient pas la défense. Si la valeur des actions est gardée, il l'inclut et reprend le nom « Niveau ».
 - Mémoire et prudence sont réglées de nouveau par la méthode de l'étape 5 ter.
+
+**Résultat** : il s'appelle « Niveau offensif ». Mémoire 540 jours (730 avant), prudence 900 minutes (1 350 avant). Erreur sur 2023/24-2025/26 : 29,92 contre 31,25 sans mémoire ; meilleur que la saison seule chaque année, neuf fois sur neuf.
 
 ## [ ] V3.4 : recalcul, contrôle, mise en ligne
 

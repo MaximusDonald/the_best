@@ -38,6 +38,7 @@ MINUTES_PLEINES, MINUTES_M1 = 1800, 900
 R = json.loads((MODELES / "opta_reglages.json").read_text(encoding="utf-8"))
 B = {k: np.array(v) for k, v in R["poisson"].items()}
 OFF = {**{c: 0.0 for c in AUTRES.values()}, **R["niveau_championnats"]}
+FACTEUR = {c: R["facteur_autres_championnats"] for c in AUTRES.values()}      # mesure sur les transferts vers les cinq grands (plan, V3.2)
 DIVISIONS = R.get("divisions_inferieures", 0.0)            # clubs hors des cinq championnats, en coupe nationale
 XG_TOURNOIS = {("FIFA World Cup", 2017), ("FIFA World Cup", 2022), ("UEFA Euro", 2020), ("UEFA Euro", 2023), ("Copa America", 2023), ("African Cup of Nations", 2023)}
 INTERVALLES = {"part_xg": [0.25, 0.75], "rho": [0.2, 0.8], "alpha": [0.0, 3.0], "coef_construction": [0.0, 0.5], "coef_penalty": [0.25, 0.75], "gamma": [0.5, 1.5], "force_m1": [0.5, 1.5]}
@@ -488,7 +489,7 @@ def apport_match(d):
     att = lambda a: np.exp(0.5 * d[f"p_{a}_eq"] + 0.5 * d[f"p_{a}_ref"])
     F = np.where(d.a_xg, 0.5 * (d.npg - att("buts")) + 0.5 * (d.npxg - att("xg")), d.npg - att("buts"))
     A = np.where(d.a_xg, 0.5 * (d.passes_d - att("passes")) + 0.5 * (d.xa - att("xa")), d.passes_d - att("passes"))
-    return pd.DataFrame({"finition": F, "creation": A, "construction": np.where(d.a_xg, 0.25 * (d.constr - att("constr")), 0.0), "penaltys": 0.5 * d.pen_net}, index=d.index)
+    return pd.DataFrame({"finition": F, "creation": A, "construction": np.where(d.a_xg, 0.25 * (d.constr - att("constr")), 0.0), "penaltys": 0.5 * d.pen_net}, index=d.index).mul(d.competition.map(FACTEUR).fillna(1.0), axis=0)
 
 def prepare(jm, ctx, s, options):
     """Attendus de chaque joueur dans chaque match et colonnes du score."""
@@ -542,9 +543,10 @@ def merite(jm, ctx, seg, s, avancement, tirages, rng, options=V1):
     code, club, mins, enj, tr, axg = d.player_id.map(pos).to_numpy(), d.type.eq("club").to_numpy(), d.minutes.to_numpy(float), d.enjeu.to_numpy(), d.poids_tour.to_numpy() - 1, d.a_xg.to_numpy()
     npg, npxg, pd_, xa, con, pen = [d[c].to_numpy(float) for c in ("npg", "npxg", "passes_d", "xa", "constr", "pen_net")]
     P = {f"{a}_{b}": d[f"p_{a}_{b}"].to_numpy() for a in MOD for b in ("eq", "ref")}
+    fac = d.competition.map(FACTEUR).fillna(1.0).to_numpy()
     def par_match(q, w8):
         att = lambda a: np.exp(q["rho"] * P[f"{a}_eq"] + (1 - q["rho"]) * P[f"{a}_ref"])
-        w, h = q["part_xg"], w8 * (1 + q["alpha"] * enj + q["gamma"] * tr)
+        w, h = q["part_xg"], fac * w8 * (1 + q["alpha"] * enj + q["gamma"] * tr)
         F = np.where(axg, (1 - w) * (npg - att("buts")) + w * (npxg - att("xg")), npg - att("buts"))
         A = np.where(axg, (1 - w) * (pd_ - att("passes")) + w * (xa - att("xa")), pd_ - att("passes"))
         ec = np.clip(np.bincount(code, mins * w8, k) / np.maximum(np.bincount(code, mins * w8 * axg, k), 1), 1, 2)
@@ -610,7 +612,14 @@ def calcule(brut, s, jusqu_a, tirages=10000, options=None):
     dit(f"{len(seg)} periodes de jeu")
     t, d, moyenne, tous = merite(jm, ctx, seg, s, avancement, tirages, rng, options)
     dit(f"{len(t)} joueurs classes")
-    return {"t": t, "d": d, "jm": jm, "apports": tous, "moyenne": moyenne, "avancement": avancement, "fini": bool(fini), "dernier": lg.date[lg.home_score.notna()].max(), "matchs": mt[mt.saison == s]}
+    import actions
+    try:                                                     # information des fiches, hors du score : ne bloque jamais le calcul
+        prog = actions.progression(brut, mt[mt.saison == s], jm, ctx)
+        dit("progression du ballon")
+    except Exception as e:
+        prog = None
+        print(f"::warning::Progression du ballon indisponible : {type(e).__name__} {e}")
+    return {"t": t, "d": d, "jm": jm, "progression": prog, "apports": tous, "moyenne": moyenne, "avancement": avancement, "fini": bool(fini), "dernier": lg.date[lg.home_score.notna()].max(), "matchs": mt[mt.saison == s]}
 
 # ---------- fichiers de l'application ----------
 USAGE = {"Mohamed Zabiri": "Yassir Zabiri", "Alexander Freeman": "Alex Freeman", "Jacob Maguire": "Harry Maguire", "Matthew Targett": "Matt Targett", "Matthew Doherty": "Matt Doherty", "Marc Kempf": "Marc-Oliver Kempf", "Nicolás Paz": "Nico Paz", "Treymaurice Nyoni": "Trey Nyoni", "Dayotchanculle Upamecano": "Dayot Upamecano", "Jonathan Evans": "Jonny Evans", "Daniel Carvajal": "Dani Carvajal", "Badobre Agbadou": "Emmanuel Agbadou", "Addji Guéhi": "Marc Guéhi", "Alexander Iwobi": "Alex Iwobi",
@@ -644,6 +653,11 @@ def exporte(o, s, dossier, etat, vote=None):
     N = niveau.volet(etat, o["apports"], s, o["avancement"], json.loads(niveau.FICHIER.read_text(encoding="utf-8")))
     liste, fiches = niveau.export(N, choix, noms, ident, club)
     r = lambda v, k=1: round(float(v), k)
+    prog = o["progression"]
+    prog = prog.reindex(t.index).dropna() if prog is not None else pd.Series(dtype=float)
+    rang_prog = prog.rank(ascending=False, method="min").astype(int)
+    parmi = prog.groupby(t.poste.reindex(prog.index))
+    rang_prog_p, taille_p = parmi.rank(ascending=False, method="min").astype(int), parmi.transform("size")
     J = []
     for i in choix:
         x, m = t.loc[i], d[d.player_id == i]
@@ -651,6 +665,7 @@ def exporte(o, s, dossier, etat, vote=None):
         J.append({"id": ident[i], "nom": noms[i], "club": club.get(i), "championnat": x.championnat, "poste": x.poste, "rang": int(x["rang"]), "rang_poste": int(x.rang_poste), "score": r(x.score), "p1": r(x.p1, 3), "p3": r(x.p3, 3), "p10": r(x.p10, 3),
                   "minutes": int(x.minutes), "matchs": len(m), "buts": int(x.buts), "passes": int(x.passes), "penaltys": int(m.penaltys.sum()), "buts_xg": int(g.npg.sum()), "xg": r(g.npxg.sum()), "passes_xg": int(g.passes_d.sum()), "xa": r(g.xa.sum()),
                   "volets": {"finition": r(x.finition, 2), "creation": r(x.creation, 2), "construction": r(x.construction, 2), "penaltys": r(x.penaltys_v, 2), "impact": r(x.impact, 2)}, "rang_officiel": rang_off.get(i), "points": int(points.get(i, 0)), "rang_votants": int(rv[i]) if vote else None, "part_votants": r(vote["part"][i], 4) if vote else None,
+                  "progression": {"valeur": r(prog[i]), "rang": int(rang_prog[i]), "sur": len(prog), "rang_poste": int(rang_prog_p[i]), "sur_poste": int(taille_p[i])} if i in prog.index else None,
                   "niveau": fiches.get(i),
                   "parcours": [[str(a)[:10], r(b, 2), int(c), int(e), CODE.get(k, "SE")] for a, b, c, e, k in zip(m.date, m.apport, m.buts, m.passes_d, m.competition)]})
     lg = o["matchs"][o["matchs"].competition.isin(LIGUES)]
@@ -661,7 +676,7 @@ def exporte(o, s, dossier, etat, vote=None):
     ecrit = lambda f, x, **k: (dossier / f).write_text(json.dumps(x, ensure_ascii=False, allow_nan=False, **k), encoding="utf-8")
     ecrit(f"saison_{s}.json", sortie)
     P = json.loads((dossier / "postes.json").read_text(encoding="utf-8"))
-    rp = postes.classe(jm[~jm.competition.isin(AJOUTS.values())], ACTIONS, LIGUES, MINUTES_PLEINES * o["avancement"], np.random.default_rng(42))
+    rp = postes.classe(jm[~jm.competition.isin([*AJOUTS.values(), *AUTRES.values()])], ACTIONS, CINQ, MINUTES_PLEINES * o["avancement"], np.random.default_rng(42))
     P["saisons"][str(s)] = postes.volet_application(rp, noms, ident, o["avancement"])
     ecrit("postes.json", P, separators=(",", ":"))
     print("Ecrit :", f"saison_{s}.json,", len(J), "joueurs ; en tete :", ", ".join(f"{j['nom']} {j['score']}" for j in J[:10]))

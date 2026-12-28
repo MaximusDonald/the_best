@@ -13,7 +13,7 @@ joues = lambda d: (d["en_cours"] or {"matchs_joues": 10 ** 6})["matchs_joues"]
 defauts = []
 if joues(nouveau) < joues(ancien) - 3:
     defauts.append(f"moins de matchs qu'avant : {joues(nouveau)} contre {joues(ancien)}")
-if not 600 <= nouveau["candidats"] <= 1200:
+if not 800 <= nouveau["candidats"] <= 1600:
     defauts.append(f"nombre de joueurs inhabituel : {nouveau['candidats']}")
 if len(nouveau["joueurs"]) != 60 or [j["rang"] for j in nouveau["joueurs"]] != list(range(1, 61)):
     defauts.append("classement incomplet")

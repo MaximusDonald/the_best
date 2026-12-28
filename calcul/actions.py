@@ -188,6 +188,19 @@ def attendu(d, parts, coefs):
         e += parts[p].to_numpy() * (a + b * leq + c * ladv)
     return e * d.minutes.to_numpy() / 90
 
+def progression(brut, mt, jm, ctx):
+    """Passes et conduites de chaque joueur sur la saison, au-dessus de ce que font ses postes. Information seulement : hors du score."""
+    x = saison_complete(brut, mt, int(mt.saison.iloc[0]))
+    x["v"] = x.passe + x.conduite
+    d = jm.join(ctx[["lam_eq", "lam_adv", "lam_ref", "lam_adv_ref"]])
+    d["couvert"] = d.match_id.isin(x.match_id)
+    d["v"] = d.merge(x[["match_id", "player_id", "v"]], on=["match_id", "player_id"], how="left").v.fillna(0).to_numpy()
+    b = d.poste.ne("Goalkeeper") & d.couvert
+    e = d.v - attendu(d, S.melange(jm), json.loads(ATTENDU.read_text()))
+    f = e[b].groupby(d.competition[b]).sum() / (d.minutes[b].groupby(d.competition[b]).sum() + 20000)
+    v = (e - d.competition.map(f).fillna(0) * d.minutes) * d.competition.map(S.FACTEUR).fillna(1.0)
+    return v[b].groupby(d.player_id[b]).sum()
+
 def apprend(brut, saisons=("2013-2014", "2014-2015", "2015-2016", "2016-2017"), part=0.22):
     rng, XX, YY = np.random.default_rng(42), [], []
     for comp in list(S.L5)[:5]:
