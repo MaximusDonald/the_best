@@ -14,6 +14,7 @@ REGLAGES = S.MODELES / "complements.json"                    # cases -> postes (
 ETIQUETTES_2014 = 2014                                       # avant, Opta nommait « attaquant » l'ailier d'un 4-2-3-1
 CORRECTIONS = S.MODELES / "corrections_opta.json"            # identifiants et doubles changements fautifs de la source, 2011-2019
 PASSES = S.RACINE / "donnees" / "passes_completees.csv"       # passes decisives de Transfermarkt, la ou Opta n'en donne presque pas (2012/13 a 2018/19)
+FA_CUP = S.RACINE / "donnees" / "fa_cup_2012_2015.csv"         # joueurs de Premier League en FA Cup : Opta n'a aucune feuille avant 2016/17
 PASSES_MATCH, JOUEURS_MATCH = 200, 22
 TOTAUX = ["totalPass", "accuratePass", "accurateFwdZonePass", "accurateBackZonePass", "finalThirdEntries", "penAreaEntries", "totalAttAssist", "bigChanceCreated", "wonTackle", "totalTackle", "interception",
           "ballRecovery", "challengeLost", "aerialWon", "aerialLost", "longPassOwnToOppSuccess", "touches", "unsuccessfulTouch", "dispossessed", "penaltyWon"]
@@ -34,7 +35,9 @@ def calendrier(brut, fx):
     connus = pd.concat([fx[["home_team_id", "home_team"]].set_axis(["i", "n"], axis=1), fx[["away_team_id", "away_team"]].set_axis(["i", "n"], axis=1)]).value_counts().reset_index().drop_duplicates("i").set_index("i").n      # le nom le plus frequent
     for c in ("home", "away"):                               # « Barcelona » en 2012, « FC Barcelona » ensuite : un seul nom
         x[f"{c}_team"] = x[f"{c}_team_id"].map(connus).fillna(x[f"{c}_team"])
-    return pd.concat([fx, x.reset_index().assign(match_status="Played")[list(fx.columns)]], ignore_index=True)
+    c = pd.read_csv(FA_CUP).drop_duplicates("match_id").rename(columns={"date": "match_date"})      # la FA Cup de 2012/13
+    c = c[~c.match_id.isin(set(fx.match_id))].assign(competition="FA_Cup", match_status="Played", season=lambda d: d.saison.astype(str) + "-" + (d.saison + 1).astype(str))
+    return pd.concat([fx, *(y.assign(match_status="Played")[list(fx.columns)] for y in (x.reset_index(), c))], ignore_index=True)
 
 _corrige = {}
 def corrections():
@@ -164,6 +167,17 @@ def postes(brut, jm):
     fin = [f"{p}|{c}" if not v else (n or a or f"{p}|{c}") if t else "Substitute|" for v, n, a, p, c, t in zip(vieux, nouveau, ancien, jm.position, jm.position_side, tit)]
     jm["position"], jm["position_side"] = [f.split("|")[0] for f in fin], [f.split("|")[1] for f in fin]
     return jm
+
+def fa_cup(st, ids):
+    """Ajoute les joueurs de Premier League en FA Cup avant 2016/17 : minutes, buts et passes decisives seulement."""
+    c = pd.read_csv(FA_CUP)
+    c = c[c.match_id.isin(set(ids) - set(st.match_id))]
+    if c.empty:
+        return st
+    qui = st[st.competition == "EPL"].drop_duplicates(["player_id", "team_id"])[["player_id", "team_id", "team_name", "player_name", "first_name", "last_name"]]
+    c = c.merge(qui, on=["player_id", "team_id"])
+    c = c.assign(competition="FA_Cup", season=c.saison.astype(str) + "-" + (c.saison + 1).astype(str), position="Substitute", position_side="", team_formation="", gameStarted=0.0, minsPlayed=c.minutes.astype(float), goals=c.buts, goalAssist=c.passes)
+    return pd.concat([st, c.reindex(columns=st.columns)], ignore_index=True)
 
 def passes(jm):
     """Passes decisives des coupes et du Portugal, absentes d'Opta : jamais moins que ce qu'Opta donne."""

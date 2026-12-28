@@ -338,6 +338,7 @@ def joueurs(brut, mt, s):
     joue = mt[(mt.saison == s) & mt.home_score.notna()].set_index("match_id")
     ident = ["match_id", "player_id", "player_name", "first_name", "last_name", "team_id", "team_name", "position", "position_side", "team_formation", "shirt_number", "minsPlayed", "gameStarted", "goals", "goalAssist", "penaltyWon", "competition", "season"]
     jm = complements.feuilles(brut, joue.index, [*ident, *dict.fromkeys([*OUTILS, *ACTIONS.values()])])
+    jm = complements.fa_cup(jm, joue.index)
     jm = jm.rename(columns={"minsPlayed": "minutes", "goals": "buts", "goalAssist": "passes_d", "competition": "code"})
     for k in ("saison", "competition", "type", "date", "tour"):
         jm[k] = jm.match_id.map(joue[k])
