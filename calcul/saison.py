@@ -22,9 +22,11 @@ OPTA = "https://github.com/peteowen1/pannadata/releases/download/opta-latest/"
 CLUBELO = "https://raw.githubusercontent.com/xgabora/Club-Football-Match-Data-2000-2025/main/data/"
 SELECTIONS = "https://raw.githubusercontent.com/martj42/international_results/master/results.csv"
 L5 = {"EPL": "Premier League", "La_Liga": "La Liga", "Serie_A": "Serie A", "Bundesliga": "Bundesliga", "Ligue_1": "Ligue 1"}
-LIGUES = list(L5.values())
+CINQ = list(L5.values())
+AUTRES = {"Primeira_Liga": "Liga Portugal", "Eredivisie": "Eredivisie"}
+LIGUES = CINQ + list(AUTRES.values())
 TOURNOIS = {"World_Cup": "FIFA World Cup", "UEFA_Euros": "UEFA Euro", "Copa_America": "Copa America", "AFCON": "African Cup of Nations"}
-NOMS = {**L5, "UCL": "Ligue des champions", **TOURNOIS}
+NOMS = {**L5, **AUTRES, "UCL": "Ligue des champions", **TOURNOIS}
 COUPES = {"FA_Cup": "FA Cup", "Copa_del_Rey": "Coupe du Roi", "DFB_Pokal": "Coupe d'Allemagne", "Coppa_Italia": "Coupe d'Italie", "Coupe_de_France": "Coupe de France", "League_Cup": "Coupe de la Ligue anglaise"}
 SUPERCOUPES = {"Supercopa": "Supercoupe d'Espagne", "Trophee_Champions": "Trophée des champions", "UEFA_Super_Cup": "Supercoupe d'Europe", "FIFA_Intercontinental_Cup": "Coupe intercontinentale"}
 EUROPE = {"UEL": "Ligue Europa", "Conference_League": "Ligue Conférence"}
@@ -35,7 +37,7 @@ OPTIONS = {k: True for k in V1}                           # choix gardes aux eta
 MINUTES_PLEINES, MINUTES_M1 = 1800, 900
 R = json.loads((MODELES / "opta_reglages.json").read_text(encoding="utf-8"))
 B = {k: np.array(v) for k, v in R["poisson"].items()}
-OFF = R["niveau_championnats"]
+OFF = {**{c: 0.0 for c in AUTRES.values()}, **R["niveau_championnats"]}
 DIVISIONS = R.get("divisions_inferieures", 0.0)            # clubs hors des cinq championnats, en coupe nationale
 XG_TOURNOIS = {("FIFA World Cup", 2017), ("FIFA World Cup", 2022), ("UEFA Euro", 2020), ("UEFA Euro", 2023), ("Copa America", 2023), ("African Cup of Nations", 2023)}
 INTERVALLES = {"part_xg": [0.25, 0.75], "rho": [0.2, 0.8], "alpha": [0.0, 3.0], "coef_construction": [0.0, 0.5], "coef_penalty": [0.25, 0.75], "gamma": [0.5, 1.5], "force_m1": [0.5, 1.5]}
@@ -232,7 +234,7 @@ def issues(l1, l2):
 
 def enjeux_championnat(x, lam, rng, N=2000):
     """Ce que chaque match change aux chances de titre (et de top 4, pour un quart). Les matchs a venir sont simules aussi."""
-    x = x.assign(futur=x.home_score.isna()).sort_values(["futur", "date", "match_id"])
+    x = x.drop_duplicates(["home_team_id", "away_team_id"]).assign(futur=x.home_score.isna()).sort_values(["futur", "date", "match_id"])
     ids = sorted(set(x.home_team_id) | set(x.away_team_id))
     pos = {i: k for k, i in enumerate(ids)}
     H, A = x.home_team_id.map(pos).to_numpy(), x.away_team_id.map(pos).to_numpy()
@@ -364,7 +366,7 @@ def contexte(mt, jm, s, rng):
     dom = np.where(sel, 0.0, np.where(jm.domicile, 1.0, -1.0))
     for g, q in (("club", ~sel), ("selection", sel)):
         if q.any():
-            ref = d.Eq[q & (jm.competition.isin(LIGUES) | sel)].mean()
+            ref = d.Eq[q & (jm.competition.isin(CINQ) | sel)].mean()     # equipe moyenne des cinq grands championnats, pour tous
             d.loc[q, "lam_eq"], d.loc[q, "lam_adv"] = lam(g, d.Eq[q], d.Ea[q], dom[q]), lam(g, d.Ea[q], d.Eq[q], -dom[q])
             d.loc[q, "lam_ref"], d.loc[q, "lam_adv_ref"] = lam(g, ref, d.Ea[q], dom[q]), lam(g, d.Ea[q], ref, -dom[q])
     if rng is None:

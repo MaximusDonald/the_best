@@ -274,7 +274,7 @@ Modrić reste mal vu : son influence n'est pas dans ces chiffres, ou nos donnée
 **Règles fixées le 28 décembre 2026, avant le calcul.** Départ : une revue extérieure du projet, et la découverte que la source donne chaque action de chaque match avec ses coordonnées.
 La v2 est archivée dans `archives/v2` et sur la branche `v2`. Comme toujours, ce qui est gardé s'applique à toutes les saisons.
 
-## [ ] V3.1 : valeur des actions
+## [x] V3.1 : valeur des actions
 
 **Idée (méthode VAEP)** : une action vaut ce qu'elle change aux chances de marquer, moins ce qu'elle change aux chances d'encaisser, dans les dix actions suivantes.
 Passes, conduites de balle, dribbles, centres, récupérations, interceptions, tacles, dégagements, ballons perdus : tout est jugé avec la même règle, sans poids choisi par nous.
@@ -323,7 +323,7 @@ Acquis important : avec un juge qui marche, la finition (5,6 fois l'incertitude)
 
 Par famille, sur 2017/18-2022/23 seulement : passes (+0,46) et conduites (+0,56) utiles ; pertes (-0,59) et dribbles (-1,16) à l'envers : la règle punit ceux qui touchent beaucoup le ballon ; défense sans effet visible.
 
-## [ ] V3.1 bis : progression du ballon
+## [x] V3.1 bis : progression du ballon
 
 **Règle, écrite avant le calcul.** Progression = valeur des passes et des conduites seulement. L'action juste avant un tir de son équipe est retirée : la création (passe) ou la finition (conduite) la comptent déjà.
 
@@ -331,6 +331,21 @@ Par famille, sur 2017/18-2022/23 seulement : passes (+0,46) et conduites (+0,56)
 - **Choix** : erreur la plus basse sur 2017/18-2022/23, la somme finition + penaltys + version entrant avec un seul coefficient, comme dans le mérite.
 - **Gardée si** : effet de la progression positif et net (plus de deux fois l'incertitude) en plus du reste sur 2017/18-2022/23 ; erreur plus basse que l'actuelle sur 2023/24-2025/26 ; régularité du total au moins égale à celle du total actuel.
 - C'est le dernier essai sur les actions pour la v3 : s'il échoue, le mérite garde sa création et sa construction.
+
+**Résultat : pas gardée dans le mérite, une condition sur trois manque.**
+
+| Version | Erreur 2017/18-2022/23 | Erreur de contrôle | Régularité |
+|---|---|---|---|
+| Création seule | 6,65198 | 7,34447 | 0,410 |
+| **Création + construction (actuelle)** | 6,65139 | 7,34413 | 0,421 |
+| Création + progression | 6,65069 | 7,34267 | 0,443 |
+| Création + construction + progression (choisie par la règle) | **6,65023** | **7,34248** | **0,460** |
+
+- Erreur de contrôle plus basse : oui. Régularité au moins égale : oui.
+- Effet propre de la progression, une fois le reste connu : +0,33 sur 2017/18-2022/23, soit **1,5 fois l'incertitude : il en fallait 2**. (Sur 2023/24-2025/26 : 2,3 fois, mais ce n'est pas la période fixée.)
+- Le contrôle des modèles sur toutes les actions laisse aussi un cas hors limite : buts encaissés en Espagne, 0,894 (limite 0,90). Total : 0,995 et 0,934.
+
+La mesure reste parlante (2017/18 : Messi, Neymar, Hazard en tête ; Modrić 25e sur 1 051). Elle est donc **affichée dans les fiches comme information, sans compter dans le score**. À rejuger quand de nouvelles saisons seront là.
 
 ## [ ] V3.2 : Portugal et Pays-Bas
 
