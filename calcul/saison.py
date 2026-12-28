@@ -343,6 +343,7 @@ def joueurs(brut, mt, s):
         jm[k] = jm.match_id.map(joue[k])
     chiffres = ["buts", "passes_d", "penaltyWon", *dict.fromkeys([*OUTILS, *ACTIONS.values()])]
     jm[chiffres] = jm[chiffres].astype(float).fillna(0)
+    jm = complements.passes(jm)
     jm = complements.postes(brut, jm)
     jm["domicile"] = jm.team_id == jm.match_id.map(joue.home_team_id)
     v = tirs(brut, list(joue.index))

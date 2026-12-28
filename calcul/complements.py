@@ -13,6 +13,7 @@ import saison as S
 REGLAGES = S.MODELES / "complements.json"                    # cases -> postes (2014-2018), echelle de la xA (2015/16)
 ETIQUETTES_2014 = 2014                                       # avant, Opta nommait « attaquant » l'ailier d'un 4-2-3-1
 CORRECTIONS = S.MODELES / "corrections_opta.json"            # identifiants et doubles changements fautifs de la source, 2011-2019
+PASSES = S.RACINE / "donnees" / "passes_completees.csv"       # passes decisives de Transfermarkt, la ou Opta n'en donne presque pas (2012/13 a 2018/19)
 PASSES_MATCH, JOUEURS_MATCH = 200, 22
 TOTAUX = ["totalPass", "accuratePass", "accurateFwdZonePass", "accurateBackZonePass", "finalThirdEntries", "penAreaEntries", "totalAttAssist", "bigChanceCreated", "wonTackle", "totalTackle", "interception",
           "ballRecovery", "challengeLost", "aerialWon", "aerialLost", "longPassOwnToOppSuccess", "touches", "unsuccessfulTouch", "dispossessed", "penaltyWon"]
@@ -162,6 +163,12 @@ def postes(brut, jm):
     tit = jm.gameStarted.eq(1).to_numpy()
     fin = [f"{p}|{c}" if not v else (n or a or f"{p}|{c}") if t else "Substitute|" for v, n, a, p, c, t in zip(vieux, nouveau, ancien, jm.position, jm.position_side, tit)]
     jm["position"], jm["position_side"] = [f.split("|")[0] for f in fin], [f.split("|")[1] for f in fin]
+    return jm
+
+def passes(jm):
+    """Passes decisives des coupes et du Portugal, absentes d'Opta : jamais moins que ce qu'Opta donne."""
+    p = pd.read_csv(PASSES, dtype={"match_id": str, "player_id": str}).set_index(["match_id", "player_id"]).passes
+    jm["passes_d"] = np.maximum(jm.passes_d, p.reindex(pd.MultiIndex.from_frame(jm[["match_id", "player_id"]])).fillna(0).to_numpy())
     return jm
 
 def voisins(brut, ids, s):
