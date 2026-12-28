@@ -513,3 +513,17 @@ Le complément s'applique à **toutes** les saisons, y compris récentes : des m
 **Ajout aux règles, après le premier essai.** La source ne donne presque aucune passe décisive en Coupe de France (toutes saisons), dans les autres coupes avant 2014 à 2016 et au Portugal avant 2015. Sous 0,3 passe par but dans une compétition, les passes ne comptent ni pour ni contre le joueur. Même règle partout. `notebooks/08_passes_coupes.ipynb` vérifie si la base Transfermarkt de Kaggle peut combler ce trou.
 
 **Limites.** Au Portugal, 34 joueurs environ n'ont pas de poste connu en 2011/12 et ne sont pas évalués. L'impact de 2011/12 n'a pas de passé.
+
+## V3.3-P — Passes décisives des coupes et du Portugal (règles écrites le 29/12/2026, avant calcul)
+
+Le notebook 08 a tourné sur Kaggle (base Transfermarkt « player-scores », à partir de 2012/13).
+
+**Contrôle de la base, avant usage.** Matchs reliés aux nôtres : presque tous (seule la FA Cup d'avant 2016 est absente chez nous). Joueurs reliés : 98,6 %. Buts identiques : 99,9 %. Là où Opta donne les passes, la corrélation par joueur et saison est de 0,96 et 97,6 % des passes d'Opta s'y retrouvent.
+
+**Règle.** Dans une compétition et une saison où Opta donne moins de 0,55 passe par but (la normale est 0,65 à 0,77), on prend les passes de Transfermarkt, sans jamais en retirer une d'Opta. Ailleurs, rien ne change.
+
+**Différence de définition.** Transfermarkt compte environ 15 % de passes en plus (penalty obtenu, ballon repoussé). L'attendu est déjà recalé sur le total de chaque compétition : cela ne favorise donc pas une compétition.
+
+**Reste sans passes** : la Coupe de France (absente de cette base) et la saison 2011/12.
+
+**Contrôle exigé** : les saisons non touchées gardent exactement leurs scores.
