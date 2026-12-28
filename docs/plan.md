@@ -276,7 +276,7 @@ La v2 est archivée dans `archives/v2` et sur la branche `v2`. Comme toujours, c
 
 ## [x] V3.1 : valeur des actions
 
-**Idée (méthode VAEP)** : une action vaut ce qu'elle change aux chances de marquer, moins ce qu'elle change aux chances d'encaisser, dans les dix actions suivantes.
+**Idée (méthode VAEP)** : une action vaut ce qu'elle change aux chances de marquer, moins ce qu'elle change aux chances d'encaisser, dans les dix actions qui commencent avec elle.
 Passes, conduites de balle, dribbles, centres, récupérations, interceptions, tacles, dégagements, ballons perdus : tout est jugé avec la même règle, sans poids choisi par nous.
 
 - **Modèles** appris une fois pour toutes sur les cinq championnats de 2013/14 à 2016/17, donc sur aucune saison évaluée.
@@ -388,6 +388,42 @@ Des nommés comme Gyökeres, De Jong ou De Ligt n'étaient pas évalués.
 - Même premier que la v2 chaque saison. Entre joueurs déjà évalués, l'ordre ne bouge presque pas (corrélation de 0,9999 vérifiée sur 2017/18 et 2018/19).
 - Nouveaux venus : Tadić 6e et Ziyech 20e en 2018/19, Haller 17e et Darwin Núñez 18e en 2021/22, Gyökeres 13e en 2024/25.
 - Votants : vainqueur donné premier 5 fois sur 8 et toujours dans les quatre premiers, comme avant. Erreur 3,213 au lieu de 3,187 : les deux chiffres ne se comparent pas directement, huit nommés de plus reçoivent maintenant des votes à prévoir.
+
+# Version 3.1 : fiabilité
+
+**Règles fixées le 28 décembre 2026, avant le calcul.** Départ : une deuxième revue extérieure. Aucune nouvelle statistique n'entre dans le score.
+
+## [ ] V3.1-A : même modèle partout, garanti par le code
+
+- Une **empreinte du modèle** (code du calcul, modèles et réglages) est écrite dans chaque saison publiée.
+- L'action GitHub ne refait que la saison en cours si l'empreinte n'a pas changé. Sinon elle refait les dix saisons. Elle surveille aussi `modeles/`.
+- La publication est bloquée si deux saisons ont une empreinte différente.
+- Le cache est lié au code, aux réglages et au contenu des fichiers sources : si l'un change, la saison est refaite.
+- Contrôle : un changement de réglage simulé doit déclencher le recalcul complet, refuser l'ancien cache et bloquer une publication mélangée.
+
+## [ ] V3.1-B : données identifiées
+
+- `application/web/donnees/manifeste.json` : pour chaque saison, date du calcul, empreinte du modèle, fichiers sources (taille, SHA-256, date de collecte) et part des matchs joués qui ont des statistiques.
+
+## [ ] V3.1-C : correction entre compétitions sans le joueur évalué
+
+- Le facteur appliqué à un joueur est calculé sans ses propres chiffres. Le +50 ne change pas.
+- Adopté par principe : un joueur ne doit pas relever son propre attendu. Condition de sécurité : dans chacun des cinq grands championnats et en Ligue des champions, réel / attendu reste entre 0,95 et 1,05 sur les neuf saisons réunies.
+- S'applique aux dix saisons.
+
+## [ ] V3.1-D : 1 000 simulations du juge
+
+- **But** : remplacer le facteur 1,36, tiré de 12 séries seulement. Conditions de la vraie décision : six saisons (2017/18-2022/23), même calcul, finition, création et construction dans le même modèle.
+- **Série A, lien mécanique** (1 000 fois) : jeu tiré au hasard, note du joueur faite de la part de ce hasard tombée pendant ses minutes. Effet réel : zéro.
+- **Série B, vraies notes** (1 000 fois) : vrais écarts du juge, dont le signe est tiré au hasard match par match. Effet réel de la progression : zéro.
+- **Seuil** : la valeur que seulement 2,3 % des séries sans effet dépassent (l'équivalent de deux fois une incertitude juste). On garde le plus sévère des deux seuils, A ou B.
+- **Conséquence pour la progression du ballon** : au-dessus du seuil, la question est rouverte et présentée au propriétaire du projet, car le contrôle de ses modèles a aussi un cas hors limite (Espagne, 0,894). Au-dessous, le verdict tient.
+  Dans les deux cas, elle n'entre pas dans le score de cette version.
+- Aussi mesurés : faux positifs du seuil actuel, et puissance pour des effets de 0,15 à 0,60.
+
+## [ ] V3.1-E : fourchette de rang
+
+- Chaque fiche affiche le rang entre lequel se place le joueur dans 90 % des 10 000 tirages déjà calculés (matchs retirés au sort, poids variés, incertitude de l'impact collectif).
 
 ## [ ] Étape 6 : verdict
 
