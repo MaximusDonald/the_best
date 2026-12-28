@@ -393,7 +393,7 @@ Des nommés comme Gyökeres, De Jong ou De Ligt n'étaient pas évalués.
 
 **Règles fixées le 28 décembre 2026, avant le calcul.** Départ : une deuxième revue extérieure. Aucune nouvelle statistique n'entre dans le score.
 
-## [ ] V3.1-A : même modèle partout, garanti par le code
+## [x] V3.1-A : même modèle partout, garanti par le code
 
 - Une **empreinte du modèle** (code du calcul, modèles et réglages) est écrite dans chaque saison publiée.
 - L'action GitHub ne refait que la saison en cours si l'empreinte n'a pas changé. Sinon elle refait les dix saisons. Elle surveille aussi `modeles/`.
@@ -401,7 +401,9 @@ Des nommés comme Gyökeres, De Jong ou De Ligt n'étaient pas évalués.
 - Le cache est lié au code, aux réglages et au contenu des fichiers sources : si l'un change, la saison est refaite.
 - Contrôle : un changement de réglage simulé doit déclencher le recalcul complet, refuser l'ancien cache et bloquer une publication mélangée.
 
-## [ ] V3.1-B : données identifiées
+**Résultat (28 décembre 2026)** : 12 essais de panne simulée réussis. Vérifié aussi en vrai : le nouveau code a été envoyé sans ses résultats, l'action a vu le changement et a refait les dix saisons seule, en 47 minutes, contrôle réussi.
+
+## [x] V3.1-B : données identifiées
 
 - `application/web/donnees/manifeste.json` : pour chaque saison, date du calcul, empreinte du modèle, fichiers sources (taille, SHA-256, date de collecte) et part des matchs joués qui ont des statistiques.
 

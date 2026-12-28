@@ -46,7 +46,7 @@ jobs:
           if git diff --cached --quiet; then echo "Aucun nouveau resultat."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "Saison $SAISON : mise a jour des resultats"
+          git commit -m "Mise a jour des resultats (modele $(python calcul/empreinte.py | cut -d" " -f4 | tr -d .))"
           git pull --rebase origin main
           git push origin HEAD:main
   site:
