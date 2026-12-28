@@ -376,10 +376,10 @@ Des nommés comme Gyökeres, De Jong ou De Ligt n'étaient pas évalués.
 
 **Résultat** : il s'appelle « Niveau offensif ». Mémoire 540 jours (730 avant), prudence 900 minutes (1 350 avant). Erreur sur 2023/24-2025/26 : 29,92 contre 31,25 sans mémoire ; meilleur que la saison seule chaque année, neuf fois sur neuf.
 
-## [ ] V3.4 : recalcul, contrôle, mise en ligne
+## [x] V3.4 : recalcul, contrôle, mise en ligne
 
 - Toutes les saisons, les votants (mêmes critères), les postes et le palmarès.
-- La mise à jour du lundi doit marcher sur GitHub avec les nouvelles données.
+- La mise à jour du lundi doit marcher sur GitHub avec les nouvelles données : vérifié le 28 décembre 2026, 2 minutes de calcul, contrôle réussi.
 - Écartés de cette v3 : gardiens (choix du projet), effet de chaque action sur la victoire (double compte), rôles très fins et placement (données absentes).
 
 **Résultats** (dix saisons, même calcul) :
