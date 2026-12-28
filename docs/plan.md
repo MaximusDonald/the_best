@@ -514,7 +514,7 @@ Le complément s'applique à **toutes** les saisons, y compris récentes : des m
 
 **Limites.** Au Portugal, 34 joueurs environ n'ont pas de poste connu en 2011/12 et ne sont pas évalués. L'impact de 2011/12 n'a pas de passé.
 
-## V3.3-P — Passes décisives des coupes et du Portugal (règles écrites le 29/12/2026, avant calcul)
+## [x] V3.3-P — Passes décisives des coupes et du Portugal (règles écrites le 29/12/2026, avant calcul)
 
 Le notebook 08 a tourné sur Kaggle (base Transfermarkt « player-scores », à partir de 2012/13).
 
@@ -527,3 +527,11 @@ Le notebook 08 a tourné sur Kaggle (base Transfermarkt « player-scores », à 
 **Reste sans passes** : la Coupe de France (absente de cette base) et la saison 2011/12.
 
 **Contrôle exigé** : les saisons non touchées gardent exactement leurs scores.
+
+### Résultats (29 décembre 2026)
+
+- 2 065 lignes complétées, dans 17 couples compétition-saison, de 2012/13 à 2018/19.
+- Les saisons 2011/12 et 2019 à 2025 gardent leurs scores (écart d'arrondi de 0,2 au plus, dû aux tirages).
+- Podium changé en 2013/14 : Bale passe 3e. Plus fortes hausses : Lahm 2012/13 (10,5 à 14,7, deux passes en finale de coupe), Suárez 2014/15 (32,4 à 36,6), Robben 2013/14 (20,2 à 24,1), Messi 2014/15 (78,2 à 81,3).
+- Votants : inchangés (3,206 ; vainqueur prévu premier dans les six éditions 2012 à 2017).
+- Le recalcul complet sur GitHub de la version précédente (1 h 35) redonne les mêmes résultats que la machine locale : écart maximal de 0,2 point sur les saisons finies.

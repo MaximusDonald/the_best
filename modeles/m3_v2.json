@@ -29,22 +29,22 @@
   "saison_vide"
  ],
  "coefficients": [
-  0.18013,
-  0.53854,
-  0.05973,
-  -0.08194,
-  1.22207,
-  0.61282,
-  1.18241,
-  1.22931,
-  0.14572,
-  1.0672,
-  0.61143,
-  0.61415,
-  0.70706,
+  0.18034,
+  0.53842,
+  0.05869,
+  -0.08179,
+  1.22198,
+  0.61271,
+  1.1827,
+  1.22925,
+  0.14554,
+  1.06705,
+  0.61203,
+  0.61429,
+  0.70696,
   -0.13111,
-  0.41879,
-  -1.26446
+  0.41889,
+  -1.26503
  ],
  "regularisation": 0.01,
  "multiplicateurs": {
@@ -154,31 +154,31 @@
  },
  "editions_2012_2017": {
   "2012": {
-   "erreur": 2.381,
+   "erreur": 2.382,
    "rang_du_vainqueur": 1,
    "top10_communs": 5,
    "prevu": "Lionel Messi"
   },
   "2013": {
-   "erreur": 2.878,
+   "erreur": 2.868,
    "rang_du_vainqueur": 1,
    "top10_communs": 5,
    "prevu": "Cristiano Ronaldo"
   },
   "2014": {
-   "erreur": 2.421,
+   "erreur": 2.412,
    "rang_du_vainqueur": 1,
    "top10_communs": 6,
    "prevu": "Cristiano Ronaldo"
   },
   "2015": {
-   "erreur": 2.676,
+   "erreur": 2.714,
    "rang_du_vainqueur": 1,
    "top10_communs": 5,
    "prevu": "Lionel Messi"
   },
   "2016": {
-   "erreur": 1.916,
+   "erreur": 1.917,
    "rang_du_vainqueur": 1,
    "top10_communs": 6,
    "prevu": "Cristiano Ronaldo"
