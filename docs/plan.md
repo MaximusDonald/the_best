@@ -382,6 +382,13 @@ Des nommés comme Gyökeres, De Jong ou De Ligt n'étaient pas évalués.
 - La mise à jour du lundi doit marcher sur GitHub avec les nouvelles données.
 - Écartés de cette v3 : gardiens (choix du projet), effet de chaque action sur la victoire (double compte), rôles très fins et placement (données absentes).
 
+**Résultats** (dix saisons, même calcul) :
+
+- Joueurs évalués : 1 149 à 1 389 par saison, contre 917 à 1 082. Nommés non évalués : 19 au lieu de 27, dont 15 gardiens.
+- Même premier que la v2 chaque saison. Entre joueurs déjà évalués, l'ordre ne bouge presque pas (corrélation de 0,9999 vérifiée sur 2017/18 et 2018/19).
+- Nouveaux venus : Tadić 6e et Ziyech 20e en 2018/19, Haller 17e et Darwin Núñez 18e en 2021/22, Gyökeres 13e en 2024/25.
+- Votants : vainqueur donné premier 5 fois sur 8 et toujours dans les quatre premiers, comme avant. Erreur 3,213 au lieu de 3,187 : les deux chiffres ne se comparent pas directement, huit nommés de plus reçoivent maintenant des votes à prévoir.
+
 ## [ ] Étape 6 : verdict
 
 - Après le vote, ajouter 2026/27 aux tables de `palmares.py`, `prix.py` et aux votes, puis relancer `calcul/toutes.py`.
