@@ -30,6 +30,9 @@ def calendrier(brut, fx):
     q = {c: t[t.team_position == c].drop_duplicates("match_id").set_index("match_id") for c in ("home", "away")}
     x = q["home"][["match_date", "home_score", "away_score", "competition", "season"]].join(q["home"][["team_id", "team_name"]].set_axis(["home_team_id", "home_team"], axis=1)).join(
         q["away"][["team_id", "team_name"]].set_axis(["away_team_id", "away_team"], axis=1), how="inner")
+    connus = pd.concat([fx[["home_team_id", "home_team"]].set_axis(["i", "n"], axis=1), fx[["away_team_id", "away_team"]].set_axis(["i", "n"], axis=1)]).value_counts().reset_index().drop_duplicates("i").set_index("i").n      # le nom le plus frequent
+    for c in ("home", "away"):                               # « Barcelona » en 2012, « FC Barcelona » ensuite : un seul nom
+        x[f"{c}_team"] = x[f"{c}_team_id"].map(connus).fillna(x[f"{c}_team"])
     return pd.concat([fx, x.reset_index().assign(match_status="Played")[list(fx.columns)]], ignore_index=True)
 
 _corrige = {}

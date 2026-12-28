@@ -459,7 +459,7 @@ Effet : 0,3 but au plus sur un score ; deux échanges de places voisines dans le
 - À la fin de 2026/27, figer la v2 et déposer la prévision **avant** l'annonce du Ballon d'Or 2027.
 - Comparer ensuite au vote.
 
-## V3.3-H — Saisons 2011/12 à 2016/17 (règles écrites le 28/12/2026, avant tout calcul)
+## [x] V3.3-H — Saisons 2011/12 à 2016/17 (règles écrites le 28/12/2026, avant tout calcul)
 
 But : seize saisons avec **le même calcul**. Aucun modèle n'est réappris. Les six saisons ajoutées sont hors apprentissage pour M2 et pour les votants.
 
@@ -490,3 +490,26 @@ Le complément s'applique à **toutes** les saisons, y compris récentes : des m
 3. Au moins 95 % des matchs de championnat avec statistiques, 800 à 1 600 candidats par saison.
 4. L'effet sur les classements 2017-2026 est mesuré et écrit ici, quel qu'il soit.
 5. Le site dit clairement que ces six saisons sont moins détaillées.
+
+### Résultats (28 décembre 2026)
+
+| Contrôle | Résultat |
+|---|---|
+| 1. Reconstruction à l'aveugle de 2016/17 | corrélation des scores 0,998 ; 9 des 10 premiers communs ; 28 des 30 premiers |
+| 2. Meilleurs buteurs des cinq championnats et de la C1, finales | les six saisons tombent juste |
+| 3. Couverture en championnat | au moins 2 373 matchs sur 2 374 à 2 444 ; 1 171 à 1 338 joueurs classés |
+| 4. Effet sur 2017-2026 | corrélation 0,995 à 0,9995 ; 9 ou 10 des 10 premiers communs |
+| 5. Limite dite sur le site | encart « Saison moins détaillée » sur les six saisons |
+
+**Ce qui a bougé depuis 2017.** De 30 à 55 matchs de coupe par saison étaient ignorés de 2017 à 2021 : ils comptent maintenant. Les Parisiens montent le plus (Mbappé 2020/21 : 26,8 à 32,2). En 2021/22, Benzema (35,7) passe devant Salah (34,8) ; l'écart reste dans la marge d'erreur.
+
+**Votants.** Appris sur 2018-2026, ils placent le vrai vainqueur premier dans les six éditions 2012 à 2017 (4 à 6 joueurs communs dans le top 10). À relativiser : Messi et Ronaldo ont gagné toutes ces éditions, ce qui rend l'exercice plus facile. Erreur hors édition sur 2018-2026 : 3,206 (3,213 avant).
+
+**Trouvé en route, grâce à une feuille de match externe de la finale de Ligue Europa 2012**
+
+- 674 cas où un joueur avait un autre identifiant, ou aucun, dans les événements (Lampard, Arteta, Iraola…) ;
+- 805 matchs où un double changement répétait le même sortant, surtout de 2011 à 2018. Les deux listes sont dans `modeles/corrections_opta.json`.
+
+**Ajout aux règles, après le premier essai.** La source ne donne presque aucune passe décisive en Coupe de France (toutes saisons), dans les autres coupes avant 2014 à 2016 et au Portugal avant 2015. Sous 0,3 passe par but dans une compétition, les passes ne comptent ni pour ni contre le joueur. Même règle partout. `notebooks/08_passes_coupes.ipynb` vérifie si la base Transfermarkt de Kaggle peut combler ce trou.
+
+**Limites.** Au Portugal, 34 joueurs environ n'ont pas de poste connu en 2011/12 et ne sont pas évalués. L'impact de 2011/12 n'a pas de passé.

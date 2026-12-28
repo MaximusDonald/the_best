@@ -16,7 +16,8 @@ contribution mesurée, puis comparer ce classement aux votes du Ballon d'Or.
 - `notebooks/06_postes.ipynb` : classement par poste et profil des joueurs (aucune entrée, Internet activé)
 - `notebooks/07_source_opta.ipynb` : la v1 recalculée avec la source Opta, qui suit la saison en cours (aucune entrée, Internet activé)
 - `calcul/saison.py` : le modèle de mérite, le même pour toutes les saisons ; met à jour la saison en cours (`python calcul/saison.py 2026`)
-- `calcul/toutes.py` : recalcule toutes les saisons, les votants et l'application (environ 50 minutes et 3 Go de fichiers sources)
+- `calcul/complements.py` : complète les feuilles de match incomplètes (minutes, postes, passes, xA) de la même façon pour toutes les saisons
+- `calcul/toutes.py` : recalcule toutes les saisons, les votants et l'application (environ 1 h 30 et 3 Go de fichiers sources)
 - `calcul/votants.py`, `calcul/publie.py` : modèle des votants, palmarès et fichiers de l'application
 - `calcul/niveau.py` : niveau de chaque joueur, match après match, séparé du mérite
 - `calcul/analyse.py` et `application/web/analyse.js` : analyse d'un joueur (saison, année civile ou carrière) et comparaison. Les chiffres de chaque match sont préparés d'avance dans `donnees/joueurs/` ; le navigateur additionne la période choisie, sans serveur
@@ -25,6 +26,8 @@ contribution mesurée, puis comparer ce classement aux votes du Ballon d'Or.
 - `calcul/actions.py` : valeur des passes et des conduites de balle, affichée dans les fiches, hors du score
 - `archives/v1/`, `archives/v2/` : versions précédentes (branche `v2` pour la deuxième)
 - `donnees/votes_ballon_dor.csv` : points officiels, éditions 2012 à 2026 sauf 2020 (2012 à 2015 : FIFA, en % des votes)
+
+- `notebooks/08_passes_coupes.ipynb` : cherche les passes décisives des coupes et du Portugal dans la base Transfermarkt (entrée : dataset « player-scores »)
 
 ## Où vont les fichiers
 
