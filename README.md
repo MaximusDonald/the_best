@@ -19,6 +19,8 @@ contribution mesurée, puis comparer ce classement aux votes du Ballon d'Or.
 - `calcul/toutes.py` : recalcule toutes les saisons, les votants et l'application (environ 50 minutes et 3 Go de fichiers sources)
 - `calcul/votants.py`, `calcul/publie.py` : modèle des votants, palmarès et fichiers de l'application
 - `calcul/niveau.py` : niveau de chaque joueur, match après match, séparé du mérite
+- `calcul/empreinte.py` : empreinte du modèle et des données ; si le modèle change, l'action GitHub refait les dix saisons
+- `application/web/donnees/manifeste.json` : fichiers sources de chaque saison (taille, SHA-256, date de collecte)
 - `calcul/actions.py` : valeur des passes et des conduites de balle, affichée dans les fiches, hors du score
 - `archives/v1/`, `archives/v2/` : versions précédentes (branche `v2` pour la deuxième)
 - `donnees/votes_ballon_dor.csv` : points officiels, éditions 2018 à 2026 sauf 2020

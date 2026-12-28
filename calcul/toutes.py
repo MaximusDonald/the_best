@@ -1,28 +1,36 @@
 """Recalcule toutes les saisons avec le meme modele, puis reapprend les votants et reecrit l'application.
 
     python calcul/toutes.py --brut brut --cache cache            environ 30 minutes
-Regle du projet : toutes les saisons ont le meme calcul. A relancer des que calcul/saison.py ou un reglage change."""
+Regle du projet : toutes les saisons ont le meme calcul. L'action GitHub le lance d'elle-meme quand l'empreinte du modele change (calcul/empreinte.py)."""
 import argparse, json, pickle
 from pathlib import Path
 
 import pandas as pd
 
+import empreinte
 import saison as S
 
 PREMIERE, PASSE = 2017, (2014, 2015, 2016)                 # le Niveau de 2017/18 a besoin des saisons d'avant
 
+def garde(nom, brut, cache, calcul):
+    """Resultat garde en cache, sauf si le code, un reglage ou un fichier source a change."""
+    f = cache / f"{nom}_{empreinte.saison()}.pkl"
+    if f.exists():
+        x = pickle.loads(f.read_bytes())
+        if empreinte.memes_sources(brut, x["sources"]):
+            return x["resultat"]
+        print(f"{nom} : les fichiers sources ont change, calcul refait.")
+    S.UTILISES.clear()
+    r = calcul()
+    f.write_bytes(pickle.dumps({"sources": empreinte.sources(S.UTILISES), "resultat": r}))
+    return r
+
 def resultats(s, brut, cache, jusqu_a=None, tirages=10000):
-    f = cache / f"{s}{'_' + jusqu_a if jusqu_a else ''}.pkl"
-    if not f.exists():
-        o = S.calcule(brut, s, pd.Timestamp(jusqu_a) if jusqu_a else pd.Timestamp(s + 1, 8, 31), tirages)
-        f.write_bytes(pickle.dumps({k: v for k, v in o.items()}))
-    return pickle.loads(f.read_bytes())
+    jour = pd.Timestamp(jusqu_a) if jusqu_a else pd.Timestamp(s + 1, 8, 31)
+    return garde(f"{s}_{jour:%Y%m%d}_{tirages}", brut, cache, lambda: S.calcule(brut, s, jour, tirages))
 
 def ancienne(s, brut, cache):
-    f = cache / f"passe_{s}.pkl"
-    if not f.exists():
-        S.apports_seuls(brut, s).to_pickle(f)
-    return pd.read_pickle(f)
+    return garde(f"passe_{s}", brut, cache, lambda: S.apports_seuls(brut, s))
 
 if __name__ == "__main__":
     a = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)

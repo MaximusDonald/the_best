@@ -1,4 +1,4 @@
-# Recalcule la saison en cours et remet le site a jour : bouton "Run workflow", chaque lundi soir, ou quand le calcul change.
+# Bouton "Run workflow", chaque lundi soir, ou quand le modele change. Refait la saison en cours ; refait les dix saisons si le modele a change.
 name: Mise a jour de la saison
 on:
   workflow_dispatch:
@@ -6,7 +6,7 @@ on:
     - cron: "17 17 * * 1"        # lundi, 17 h 17 UTC : la source a eu le temps d'integrer le week-end
   push:
     branches: [main]
-    paths: ["calcul/**", ".github/workflows/saison.yml"]
+    paths: ["calcul/**", "modeles/**", "donnees/**", ".github/workflows/saison.yml"]
 env:
   SAISON: "2026"                 # annee de debut ; a changer en aout 2027
 concurrency:
@@ -16,7 +16,7 @@ permissions:
 jobs:
   calcul:
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 180
     permissions:
       contents: write
     steps:
@@ -31,13 +31,18 @@ jobs:
       - run: pip install -r calcul/requirements.txt
       - name: Calcul
         run: |
-          cp application/web/donnees/saison_$SAISON.json "$RUNNER_TEMP/avant.json"
-          python calcul/saison.py $SAISON --brut "$RUNNER_TEMP/brut"
+          cp -r application/web/donnees "$RUNNER_TEMP/avant"
+          mkdir -p "$RUNNER_TEMP/brut"
+          if python calcul/empreinte.py; then
+            python calcul/saison.py $SAISON --brut "$RUNNER_TEMP/brut"
+          else
+            python calcul/toutes.py --brut "$RUNNER_TEMP/brut" --cache "$RUNNER_TEMP/cache"
+          fi
       - name: Controle
-        run: python calcul/controle.py "$RUNNER_TEMP/avant.json" application/web/donnees/saison_$SAISON.json
+        run: python calcul/controle.py "$RUNNER_TEMP/avant" application/web/donnees
       - name: Enregistrement
         run: |
-          git add application/web/donnees
+          git add application/web/donnees modeles
           if git diff --cached --quiet; then echo "Aucun nouveau resultat."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

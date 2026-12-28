@@ -58,8 +58,10 @@ def norm(t):
     t = str(t).translate(str.maketrans({"ø": "o", "Ø": "O", "ł": "l", "Ł": "L", "đ": "d", "Đ": "D", "ð": "d", "ı": "i", "ß": "ss", "æ": "ae"}))
     return re.sub(r"[^a-z0-9]+", " ", unicodedata.normalize("NFKD", t).encode("ascii", "ignore").decode().lower()).strip()
 
+UTILISES = set()                                             # fichiers sources lus depuis le debut du calcul (manifeste, cache)
 def telecharge(brut, nom, base):
     f = brut / nom
+    UTILISES.add(f)
     if f.exists():
         return f
     url, tmp = base if base.endswith("results.csv") else base + nom, f.with_suffix(".part")
@@ -521,9 +523,13 @@ def prepare(jm, ctx, s, options):
         champ = d[d.poste.ne("Goalkeeper")]
         for k, reel in {"buts": "npg", "xg": "npxg", "passes": "passes_d", "xa": "xa", "constr": "constr"}.items():
             z = champ if k in ("buts", "passes") else champ[champ.a_xg]
-            f = (z.groupby("competition")[reel].sum() + 50) / (np.exp(z[f"p_{k}_eq"]).groupby(z.competition).sum() + 50)
+            q = pd.DataFrame({"r": z[reel].fillna(0), "e": np.exp(z[f"p_{k}_eq"])}).groupby([z.competition, z.player_id]).sum()
+            tous_ = q.groupby(level=0).sum()
+            lui = q.reindex(pd.MultiIndex.from_frame(d[["competition", "player_id"]])).fillna(0.0).to_numpy()      # sans le joueur evalue (plan, V3.1-C)
+            tot = tous_.reindex(d.competition).fillna(0.0).to_numpy()
+            f = np.log((tot[:, 0] - lui[:, 0] + 50) / (tot[:, 1] - lui[:, 1] + 50))
             for r in ("eq", "ref"):
-                d[f"p_{k}_{r}"] += np.log(d.competition.map(f).fillna(1.0))
+                d[f"p_{k}_{r}"] += f
     if options["penalty_obtenu"]:                            # la moitie d'un penalty (0,76 but) au joueur fauche, moins la moyenne de son poste
         moyen = d.penaltyWon.groupby(d.sp).sum() / d.minutes.groupby(d.sp).sum()
         d["pen_net"] = d.pen_net + 0.76 * (d.penaltyWon - d.sp.map(moyen) * d.minutes)
@@ -568,7 +574,8 @@ def merite(jm, ctx, seg, s, avancement, tirages, rng, options=V1):
     g = d.groupby("player_id")
     t = pd.DataFrame({"poste": g.poste.first().reindex(ids), "championnat": d[d.competition.isin(LIGUES)].groupby("player_id").competition.last().reindex(ids), "minutes": g.minutes.sum().reindex(ids),
                       "buts": g.buts.sum().reindex(ids), "passes": g.passes_d.sum().reindex(ids), "finition": T[0], "creation": T[1], "construction": T[2], "penaltys_v": T[3], "impact": ECHELLE * (b - b.mean()),
-                      "score": score, "p1": (rangs == 1).mean(0), "p3": (rangs <= 3).mean(0), "p10": (rangs <= 10).mean(0)}, index=ids).sort_values("score", ascending=False)
+                      "score": score, "p1": (rangs == 1).mean(0), "p3": (rangs <= 3).mean(0), "p10": (rangs <= 10).mean(0),
+                      "r_bas": np.percentile(rangs, 5, axis=0, method="nearest"), "r_haut": np.percentile(rangs, 95, axis=0, method="nearest")}, index=ids).sort_values("score", ascending=False)
     t["rang"] = np.arange(1, k + 1)
     t["rang_poste"] = t.groupby("poste").score.rank(ascending=False).astype(int)
     return t, d, float(total.mean()), tous
@@ -596,6 +603,7 @@ def apports_seuls(brut, s):
 
 def calcule(brut, s, jusqu_a, tirages=10000, options=None):
     options = options or OPTIONS
+    UTILISES.clear()
     rng, t0 = np.random.default_rng(42), time.time()
     dit = lambda m: print(f"[{time.time() - t0:4.0f} s] {m}", flush=True)
     fx, mt = calendrier(brut, s, jusqu_a, options)
@@ -619,7 +627,12 @@ def calcule(brut, s, jusqu_a, tirages=10000, options=None):
     except Exception as e:
         prog = None
         print(f"::warning::Progression du ballon indisponible : {type(e).__name__} {e}")
-    return {"t": t, "d": d, "jm": jm, "progression": prog, "apports": tous, "moyenne": moyenne, "avancement": avancement, "fini": bool(fini), "dernier": lg.date[lg.home_score.notna()].max(), "matchs": mt[mt.saison == s]}
+    import empreinte
+    joues, vus = mt[(mt.saison == s) & mt.home_score.notna()], set(jm.match_id)
+    gr = joues.competition.isin(LIGUES)
+    part = lambda x: {"joues": len(x), "avec_statistiques": int(x.match_id.isin(vus).sum())}
+    couverture = {"championnats": part(joues[gr]), "autres": part(joues[~gr])}
+    return {"sources": empreinte.sources(UTILISES), "couverture": couverture, "t": t, "d": d, "jm": jm, "progression": prog, "apports": tous, "moyenne": moyenne, "avancement": avancement, "fini": bool(fini), "dernier": lg.date[lg.home_score.notna()].max(), "matchs": mt[mt.saison == s]}
 
 # ---------- fichiers de l'application ----------
 USAGE = {"Muhammed Aktürkoğlu": "Kerem Aktürkoğlu", "Mohamed Zabiri": "Yassir Zabiri", "Alexander Freeman": "Alex Freeman", "Jacob Maguire": "Harry Maguire", "Matthew Targett": "Matt Targett", "Matthew Doherty": "Matt Doherty", "Marc Kempf": "Marc-Oliver Kempf", "Nicolás Paz": "Nico Paz", "Treymaurice Nyoni": "Trey Nyoni", "Dayotchanculle Upamecano": "Dayot Upamecano", "Jonathan Evans": "Jonny Evans", "Daniel Carvajal": "Dani Carvajal", "Badobre Agbadou": "Emmanuel Agbadou", "Addji Guéhi": "Marc Guéhi", "Alexander Iwobi": "Alex Iwobi",
@@ -640,6 +653,7 @@ def noms_usuels(jm):
 
 def exporte(o, s, dossier, etat, vote=None):
     """vote : resultat officiel et vote prevu (calcul/publie.py) ; absent tant que la saison n'est pas finie."""
+    import empreinte
     import niveau
     import postes
     t, d, jm = o["t"], o["d"], o["jm"]
@@ -662,7 +676,7 @@ def exporte(o, s, dossier, etat, vote=None):
     for i in choix:
         x, m = t.loc[i], d[d.player_id == i]
         g = m[m.a_xg]
-        J.append({"id": ident[i], "nom": noms[i], "club": club.get(i), "championnat": x.championnat, "poste": x.poste, "rang": int(x["rang"]), "rang_poste": int(x.rang_poste), "score": r(x.score), "p1": r(x.p1, 3), "p3": r(x.p3, 3), "p10": r(x.p10, 3),
+        J.append({"id": ident[i], "nom": noms[i], "club": club.get(i), "championnat": x.championnat, "poste": x.poste, "rang": int(x["rang"]), "rang_poste": int(x.rang_poste), "score": r(x.score), "p1": r(x.p1, 3), "p3": r(x.p3, 3), "p10": r(x.p10, 3), "fourchette": [int(x.r_bas), int(x.r_haut)],
                   "minutes": int(x.minutes), "matchs": len(m), "buts": int(x.buts), "passes": int(x.passes), "penaltys": int(m.penaltys.sum()), "buts_xg": int(g.npg.sum()), "xg": r(g.npxg.sum()), "passes_xg": int(g.passes_d.sum()), "xa": r(g.xa.sum()),
                   "volets": {"finition": r(x.finition, 2), "creation": r(x.creation, 2), "construction": r(x.construction, 2), "penaltys": r(x.penaltys_v, 2), "impact": r(x.impact, 2)}, "rang_officiel": rang_off.get(i), "points": int(points.get(i, 0)), "rang_votants": int(rv[i]) if vote else None, "part_votants": r(vote["part"][i], 4) if vote else None,
                   "progression": {"valeur": r(prog[i]), "rang": int(rang_prog[i]), "sur": len(prog), "rang_poste": int(rang_prog_p[i]), "sur_poste": int(taille_p[i])} if i in prog.index else None,
@@ -670,11 +684,12 @@ def exporte(o, s, dossier, etat, vote=None):
                   "parcours": [[str(a)[:10], r(b, 2), int(c), int(e), CODE.get(k, "SE")] for a, b, c, e, k in zip(m.date, m.apport, m.buts, m.passes_d, m.competition)]})
     lg = o["matchs"][o["matchs"].competition.isin(LIGUES)]
     mult = json.loads((MODELES / "m3_v2.json").read_text(encoding="utf-8"))["multiplicateurs"]
-    sortie = {"saison": s, "libelle": f"{s}/{s + 1 - 2000}", "edition": s + 1, "niveau": "complet", "candidats": len(t), "moyenne": r(o["moyenne"], 3),
+    sortie = {"modele": empreinte.modele(), "couverture": o["couverture"], "saison": s, "libelle": f"{s}/{s + 1 - 2000}", "edition": s + 1, "niveau": "complet", "candidats": len(t), "moyenne": r(o["moyenne"], 3),
               "en_cours": None if o["fini"] or vote else {"dernier_match": str(o["dernier"])[:10], "avancement": r(o["avancement"], 3), "matchs_joues": int(lg.home_score.notna().sum()), "matchs_total": len(lg), "minutes_min": round(MINUTES_PLEINES * o["avancement"])},
               "niveaux": liste, "joueurs": J, "officiel": [{**x, "id": ident.get(x["id"])} for x in vote["officiel"]] if vote else [], "votants": vote["votants"] if vote else {"statut": "a_venir", "mesures": None, "correlation_merite": None}, "multiplicateurs": mult}
     ecrit = lambda f, x, **k: (dossier / f).write_text(json.dumps(x, ensure_ascii=False, allow_nan=False, **k), encoding="utf-8")
     ecrit(f"saison_{s}.json", sortie)
+    empreinte.inscrit(dossier, s, sortie["modele"], o["sources"], o["couverture"])
     P = json.loads((dossier / "postes.json").read_text(encoding="utf-8"))
     rp = postes.classe(jm[~jm.competition.isin([*AJOUTS.values(), *AUTRES.values()])], ACTIONS, CINQ, MINUTES_PLEINES * o["avancement"], np.random.default_rng(42))
     P["saisons"][str(s)] = postes.volet_application(rp, noms, ident, o["avancement"])

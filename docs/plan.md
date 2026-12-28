@@ -405,13 +405,16 @@ Des nommés comme Gyökeres, De Jong ou De Ligt n'étaient pas évalués.
 
 - `application/web/donnees/manifeste.json` : pour chaque saison, date du calcul, empreinte du modèle, fichiers sources (taille, SHA-256, date de collecte) et part des matchs joués qui ont des statistiques.
 
-## [ ] V3.1-C : correction entre compétitions sans le joueur évalué
+## [x] V3.1-C : correction entre compétitions sans le joueur évalué
 
 - Le facteur appliqué à un joueur est calculé sans ses propres chiffres. Le +50 ne change pas.
 - Adopté par principe : un joueur ne doit pas relever son propre attendu. Condition de sécurité : dans chacun des cinq grands championnats et en Ligue des champions, réel / attendu reste entre 0,95 et 1,05 sur les neuf saisons réunies.
 - S'applique aux dix saisons.
 
-## [ ] V3.1-D : 1 000 simulations du juge
+**Résultat : adoptée.** Réel / attendu entre 0,994 et 1,022 dans les cinq grands championnats et en Ligue des champions (`tests/calibration_competitions.py`). Un premier contrôle donnait jusqu'à 1,09 : il ne regardait que les joueurs classés, qui font mieux que la moyenne.
+Effet : 0,3 but au plus sur un score ; deux échanges de places voisines dans les dix premiers en dix saisons (9e et 10e, en 2018/19 et en 2026/27).
+
+## [x] V3.1-D : 1 000 simulations du juge
 
 - **But** : remplacer le facteur 1,36, tiré de 12 séries seulement. Conditions de la vraie décision : six saisons (2017/18-2022/23), même calcul, finition, création et construction dans le même modèle.
 - **Série A, lien mécanique** (1 000 fois) : jeu tiré au hasard, note du joueur faite de la part de ce hasard tombée pendant ses minutes. Effet réel : zéro.
@@ -421,7 +424,19 @@ Des nommés comme Gyökeres, De Jong ou De Ligt n'étaient pas évalués.
   Dans les deux cas, elle n'entre pas dans le score de cette version.
 - Aussi mesurés : faux positifs du seuil actuel, et puissance pour des effets de 0,15 à 0,60.
 
-## [ ] V3.1-E : fourchette de rang
+**Résultat : le verdict tient.** La progression obtient 2,09 fois son incertitude, sous le seuil retenu.
+
+| 1 000 séries sans effet | Écart-type | Seuil à 2,3 % |
+|---|---|---|
+| A, lien mécanique | 1,46 | **2,78** (2,56 à 3,06) |
+| B, vraies notes | 0,98 | 1,86 (1,73 à 2,09) |
+
+- Le facteur 1,36 (seuil 2,72) était donc proche. Sans lui, un seuil à 2 se tromperait 7,9 fois sur 100 dans la série A.
+- Avec le seul contrôle B, la progression passerait. La règle garde le plus sévère.
+- **Le juge est peu sensible** : un effet réel de 0,30 n'est vu que 19 fois sur 100, 0,45 : 56 fois, 0,60 : 87 fois. Ne pas passer ne prouve pas l'absence d'effet.
+- Dans ce même calcul, finition (4,93) et construction (4,56) passent le seuil ; la création seule est juste au-dessous (2,76). Création et construction jugées ensemble : 5,5.
+
+## [x] V3.1-E : fourchette de rang
 
 - Chaque fiche affiche le rang entre lequel se place le joueur dans 90 % des 10 000 tirages déjà calculés (matchs retirés au sort, poids variés, incertitude de l'impact collectif).
 

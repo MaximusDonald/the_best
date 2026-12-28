@@ -114,6 +114,7 @@ function dessine() {
   $("minimum").textContent = `Il faut au moins ${(D.en_cours?.minutes_min ?? 1800).toLocaleString("fr-FR")} minutes dans la saison pour être classé${D.en_cours ? " à ce stade, et 1 800 à la fin" : ""}.`;
   document.querySelectorAll(".bloc").forEach(b => b.hidden = false);
   $("parcoursBloc").hidden = !complet;
+  couverture();
   duel(); enCours(); face(); if (complet) parcours(); filtres(); classement(); niveauListe(); postes(); votants();
 }
 function duel() {
@@ -128,6 +129,11 @@ function duel() {
       <button class="qui" data-j="${ech(a.id)}">${ech(a.nom)}</button>
       <p class="pied"><b>${pct(a.p1)} de chances d'être 1er${D.en_cours ? " aujourd'hui" : ""}</b>${D.officiel.length ? (a.rang_officiel ? e(a.rang_officiel) + " du vote" : "Absent des 30 nommés") : "Score de " + fr(a.score)}</p></div>
     <div class="camp vote">${cote}</div>`;
+}
+function couverture() {
+  const c = D.couverture, n = x => x.toLocaleString("fr-FR");
+  $("couverture").hidden = !c;
+  if (c) $("couverture").textContent = `En ${D.libelle}, nous avons les statistiques de ${n(c.championnats.avec_statistiques)} matchs de championnat sur ${n(c.championnats.joues)} joués, et de ${n(c.autres.avec_statistiques)} matchs de coupe, d'Europe et de sélection sur ${n(c.autres.joues)}.`;
 }
 function enCours() {
   const c = D.en_cours;
@@ -337,11 +343,11 @@ function palmares(j) {
 function fiche(id) {
   const j = par(id);
   if (!j) return;
-  const c = [["Score au mérite", fr(j.score)], ["Chances d'être 1er", pct(j.p1)], j.p10 != null && ["Chances d'être dans les 10", pct(j.p10)],
+  const c = [["Score au mérite", fr(j.score)], ["Chances d'être 1er", pct(j.p1)], j.p10 != null && ["Chances d'être dans les 10", pct(j.p10)], j.fourchette && ["Rang probable", j.fourchette[0] === j.fourchette[1] ? e(j.fourchette[0]) : `${j.fourchette[0]} à ${j.fourchette[1]}`],
     j.minutes != null && ["Minutes", j.minutes.toLocaleString("fr-FR")], j.buts != null && ["Buts" + (j.penaltys ? `, dont ${j.penaltys} penaltys` : ""), j.buts], j.passes != null && ["Passes décisives", j.passes],
     D.officiel.length && ["Rang au Ballon d'Or", j.rang_officiel ? e(j.rang_officiel) : "Non nommé"], j.points > 0 && ["Points reçus", j.points.toLocaleString("fr-FR")], j.rang_votants && ["Rang prévu au vote", e(j.rang_votants)]].filter(Boolean);
   let h = `<div class="fTete"><button class="fermer" aria-label="Fermer la fiche">×</button><h2 id="ficheNom">${ech(j.nom)}</h2><p>${ech([e(j.rang) + " au mérite en " + D.libelle + (D.en_cours ? ", à ce jour" : ""), POSTES[j.poste] && POSTES[j.poste].toLowerCase(), CLUB[j.club] || j.club || j.championnat].filter(Boolean).join(", "))}</p></div>
-    <div class="fCorps"><div class="chiffres">${c.map(([a, b]) => `<div><b>${b}</b>${a}</div>`).join("")}</div>`;
+    <div class="fCorps"><div class="chiffres">${c.map(([a, b]) => `<div><b>${b}</b>${a}</div>`).join("")}</div>${j.fourchette ? `<p class="petit">Rang probable : dans 9 calculs sur 10, quand on retire des matchs au sort et qu'on change les poids, il finit entre ces deux places.</p>` : ""}`;
   h += palmares(j);
   const pr = P6?.saisons[D.saison]?.profils[j.id];
   if (pr) h += `<div><h3>Son profil : ${pr.poste.toLowerCase()}</h3>${jauges(pr.qualites)}<p class="petit">${pr.rang ? `${e(pr.rang)} sur ${pr.effectif} à ce poste. ` : ""}Une note de 90 veut dire : mieux que 90 % des joueurs de ce poste.</p></div>`;
