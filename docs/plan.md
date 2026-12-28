@@ -535,3 +535,15 @@ Le notebook 08 a tourné sur Kaggle (base Transfermarkt « player-scores », à 
 - Podium changé en 2013/14 : Bale passe 3e. Plus fortes hausses : Lahm 2012/13 (10,5 à 14,7, deux passes en finale de coupe), Suárez 2014/15 (32,4 à 36,6), Robben 2013/14 (20,2 à 24,1), Messi 2014/15 (78,2 à 81,3).
 - Votants : inchangés (3,206 ; vainqueur prévu premier dans les six éditions 2012 à 2017).
 - Le recalcul complet sur GitHub de la version précédente (1 h 35) redonne les mêmes résultats que la machine locale : écart maximal de 0,2 point sur les saisons finies.
+
+## V3.3-F — FA Cup de 2012/13 à 2015/16 (règles écrites le 29/12/2026, avant calcul)
+
+Opta n'a aucune feuille de match de FA Cup avant 2016/17. On prend minutes, buts et passes décisives dans la base Transfermarkt du notebook 08.
+
+- Seuls comptent les joueurs présents en Premier League avec l'un des deux clubs du match, la même saison.
+- 2012/13 : les matchs, absents du calendrier, viennent aussi de cette base. Pour 2013/14 à 2015/16, on relie au calendrier existant (date, score, clubs).
+- Même calcul qu'une autre coupe sans tirs connus : buts et passes décisives, sans xG ni construction. Le poste vient du championnat.
+- Un penalty n'est pas distingué d'un autre but, comme dans les autres coupes sans tirs connus.
+- 2011/12 reste sans FA Cup : la base commence en 2012/13.
+
+**Contrôles exigés** : au moins 95 % des matchs avec un club de Premier League reliés ; au moins 95 % des joueurs de Premier League reliés ; finales et vainqueurs justes ; seules les saisons 2012/13 à 2015/16 changent (0,3 point au plus ailleurs).
