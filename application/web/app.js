@@ -12,7 +12,7 @@ const CRITERES = { matchs_elim_selection: "4 matchs à élimination directe en s
   elo_club: "Club plus fort de 100 points Elo", coupe_du_monde: "Coupe du monde gagnée", titre_continental: "Titre continental", buts_10: "10 buts de plus", renommee: "Renommée (votes précédents)",
   matchs_elim_C1: "7 matchs à élimination directe en C1", merite: "Meilleur score au mérite", meilleur_passeur: "Meilleur passeur du championnat", passes_10: "10 passes décisives de plus" };
 const COMP = { C1: "Ligue des champions", CM: "Coupe du monde", CH: "Championnat", SE: "Sélection", CN: "Coupe nationale", SU: "Supercoupe", EU: "Autre coupe d'Europe" };
-const PREMIERE = 2017, DERNIERE = 2026;
+const PREMIERE = 2011, DERNIERE = 2026;
 
 const CLUB = { "Società Sportiva Lazio S.p.A.": "Lazio", "Associazione Sportiva Roma": "AS Roma" };
 
@@ -124,25 +124,30 @@ function dessine() {
   document.querySelectorAll(".bloc").forEach(b => b.hidden = false);
   $("parcoursBloc").hidden = !complet;
   couverture();
-  duel(); enCours(); face(); if (complet) parcours(); filtres(); classement(); niveauListe(); postes(); votants();
+  duel(); partiel(); enCours(); face(); if (complet) parcours(); filtres(); classement(); niveauListe(); postes(); votants();
 }
+const voix = (v, seul) => D.vote === "fifa" ? fr(v, v < 1 ? 2 : 1) + " %" + (seul ? "" : " des votes") : v.toLocaleString("fr-FR") + (seul ? "" : " points");
 function duel() {
   const a = D.joueurs[0], o = D.officiel[0], v = o && o.id != null ? par(o.id) : null;
   const m = D.joueurs.filter(j => j.rang_votants).sort((x, y) => x.rang_votants - y.rang_votants)[0];
   const cote = o ? `<p class="quoi">Au vote, Ballon d'Or ${D.edition}</p>
       ${v ? `<button class="qui" data-j="${ech(v.id)}">${ech(o.nom)}</button>` : `<p class="qui">${ech(o.nom)}</p>`}
-      <p class="pied"><b>${o.points.toLocaleString("fr-FR")} points</b>${v ? e(v.rang) + " au mérite" : D.niveau === "complet" || o.evalue === false ? "Non évalué par le modèle" : "Hors de notre top 10 au mérite"}</p>`
+      <p class="pied"><b>${voix(o.points)}</b>${v ? e(v.rang) + " au mérite" : D.niveau === "complet" || o.evalue === false ? "Non évalué par le modèle" : "Hors de notre top 10 au mérite"}</p>`
     : D.en_cours ? `<p class="quoi">Au vote, Ballon d'Or ${D.edition}</p><p class="qui">À venir</p><p class="pied">Le vote aura lieu après la saison</p>`
     : `<p class="quoi">Au vote</p><p class="qui">Édition annulée</p><p class="pied">${m ? `<b>${ech(m.nom)}</b>favori de nos votants simulés, avec ${pct(m.part_votants)} des votes` : "Aucun Ballon d'Or n'a été remis pour cette saison"}</p>`;
   $("duel").innerHTML = `<div class="camp merite"><p class="quoi">Au mérite${D.en_cours ? ", à ce jour" : ""}</p>
       <button class="qui" data-j="${ech(a.id)}">${ech(a.nom)}</button>
-      <p class="pied"><b>${pct(a.p1)} de chances d'être 1er${D.en_cours ? " aujourd'hui" : ""}</b>${D.officiel.length ? (a.rang_officiel ? e(a.rang_officiel) + " du vote" : "Absent des 30 nommés") : "Score de " + fr(a.score)}</p></div>
+      <p class="pied"><b>${pct(a.p1)} de chances d'être 1er${D.en_cours ? " aujourd'hui" : ""}</b>${D.officiel.length ? (a.rang_officiel ? e(a.rang_officiel) + " du vote" : `Absent des ${D.officiel.length} nommés`) : "Score de " + fr(a.score)}</p></div>
     <div class="camp vote">${cote}</div>`;
 }
 function couverture() {
   const c = D.couverture, n = x => x.toLocaleString("fr-FR");
   $("couverture").hidden = !c;
   if (c) $("couverture").textContent = `En ${D.libelle}, nous avons les statistiques de ${n(c.championnats.avec_statistiques)} matchs de championnat sur ${n(c.championnats.joues)} joués, et de ${n(c.autres.avec_statistiques)} matchs de coupe, d'Europe et de sélection sur ${n(c.autres.joues)}.`;
+}
+function partiel() {
+  $("partiel").hidden = D.detail !== "partiel";
+  $("partiel").innerHTML = `<h2>Saison moins détaillée</h2><p class="note">Le calcul est le même que pour les autres saisons, avec moins d'informations. En championnat, tout y est${D.saison < 2015 ? ", sauf au Portugal" : ""}. ${D.saison < 2015 ? "En Ligue des champions, seuls les buts, les passes décisives et une partie des tirs sont connus. " : ""}En coupe nationale, les passes décisives manquent souvent : elles ne comptent alors ni pour ni contre un joueur.${D.saison === 2011 ? " L'impact sur l'équipe part de zéro, faute de saisons précédentes." : ""}</p>`;
 }
 function enCours() {
   const c = D.en_cours;
@@ -337,7 +342,7 @@ function votants() {
     `<p><strong>Une saison sans titre, sans prix de meilleur buteur et sans record divise les votes par ${fr(1 / D.multiplicateurs.saison_vide, 0)} environ.</strong></p>` +
     `<p>Le triplé n'ajoute rien de visible une fois la Ligue des champions comptée.</p>`;
   const P = D.joueurs.filter(j => j.part_votants != null).sort((a, b) => a.rang_votants - b.rang_votants).slice(0, 6);
-  const st = { hors_edition: "Ce modèle a appris sur les autres éditions, sans voir celle-ci.", annulee: "L'édition a été annulée : voici le vote que le modèle imagine." }[D.votants.statut];
+  const st = { hors_edition: "Ce modèle a appris sur les autres éditions, sans voir celle-ci.", ancienne: `Ce modèle a appris sur les éditions 2018 à 2026, sans voir celle-ci.${D.vote === "fifa" ? " Le vote était alors celui de la FIFA : capitaines, sélectionneurs et journalistes jugeaient l'année civile." : ""}`, annulee: "L'édition a été annulée : voici le vote que le modèle imagine." }[D.votants.statut];
   $("previsions").innerHTML = `<h3>Le vote prévu pour ${D.edition}</h3>` + (P.length ? P.map(j => `<div class="barreR"><span>${ech(j.nom)}</span><span class="b"><i style="width:${j.part_votants / P[0].part_votants * 40}%"></i>${pct(j.part_votants)}${j.rang_officiel ? `, ${e(j.rang_officiel)} en réalité` : ""}</span></div>`).join("") +
     `<p>${st}${D.votants.mesures ? ` ${D.votants.mesures.top10_communs} joueurs trouvés dans le top 10.` : ""}</p>` : `<p>${D.en_cours ? "Les titres et les prix pèsent trop lourd dans les votes pour prévoir dès maintenant. La prévision viendra à la fin de la saison." : "La prévision de cette édition arrive avec le calcul détaillé."}</p>`);
 }
@@ -356,7 +361,7 @@ function fiche(id) {
   if (!j) return;
   const c = [["Score au mérite", fr(j.score)], ["Chances d'être 1er", pct(j.p1)], j.p10 != null && ["Chances d'être dans les 10", pct(j.p10)], j.fourchette && ["Rang probable", j.fourchette[0] === j.fourchette[1] ? e(j.fourchette[0]) : `${j.fourchette[0]} à ${j.fourchette[1]}`],
     j.minutes != null && ["Minutes", j.minutes.toLocaleString("fr-FR")], j.buts != null && ["Buts" + (j.penaltys ? `, dont ${j.penaltys} penaltys` : ""), j.buts], j.passes != null && ["Passes décisives", j.passes],
-    D.officiel.length && ["Rang au Ballon d'Or", j.rang_officiel ? e(j.rang_officiel) : "Non nommé"], j.points > 0 && ["Points reçus", j.points.toLocaleString("fr-FR")], j.rang_votants && ["Rang prévu au vote", e(j.rang_votants)]].filter(Boolean);
+    D.officiel.length && ["Rang au Ballon d'Or", j.rang_officiel ? e(j.rang_officiel) : "Non nommé"], j.points > 0 && [D.vote === "fifa" ? "Part des votes" : "Points reçus", voix(j.points, true)], j.rang_votants && ["Rang prévu au vote", e(j.rang_votants)]].filter(Boolean);
   let h = `<div class="fTete"><button class="fermer" aria-label="Fermer la fiche">×</button><h2 id="ficheNom">${ech(j.nom)}</h2><p>${ech([e(j.rang) + " au mérite en " + D.libelle + (D.en_cours ? ", à ce jour" : ""), POSTES[j.poste] && POSTES[j.poste].toLowerCase(), CLUB[j.club] || j.club || j.championnat].filter(Boolean).join(", "))}</p></div>
     <div class="fCorps"><div class="chiffres">${c.map(([a, b]) => `<div><b>${b}</b>${a}</div>`).join("")}</div>${j.fourchette ? `<p class="petit">Rang probable : dans 9 calculs sur 10, quand on retire des matchs au sort et qu'on change les poids, il finit entre ces deux places.</p>` : ""}`;
   h += `<a class="bouton" href="#analyse/${encodeURIComponent(j.id)}//${D.saison}">Voir son analyse complète</a>`;

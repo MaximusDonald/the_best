@@ -94,7 +94,7 @@ def saison(o, s, V, vote=None, titres=None):
     club = j[j.type == "club"].groupby("player_id").team_name.last()
     for i, g in j.groupby("player_id", sort=False):
         L = [[int(f"{x.date:%y%m%d}"), cp[x.competition], rang_n(x.adversaire), int(x.domicile), nb(x.bp, 0) if pd.isna(x.bp) else int(x.bp), nb(x.bc, 0) if pd.isna(x.bc) else int(x.bc), int(x.minutes), int(x.buts), int(x.penaltys), int(x.passes_d),
-              round(100 * x.npxg) if x.tirs_xg and pd.notna(x.npxg) else None, round(100 * x.xa) if x.tirs_xg and pd.notna(x.xa) else None, None if pd.isna(x.apport) else round(100 * x.apport), rang_n(x.team_name), int(x.tour)] for x in g.itertuples(index=False)]
+              round(100 * x.npxg) if x.tirs_xg and pd.notna(x.npxg) else None, round(100 * x.xa) if x.tirs_xg and x.actions and pd.notna(x.xa) else None, None if pd.isna(x.apport) else round(100 * x.apport), rang_n(x.team_name), int(x.tour)] for x in g.itertuples(index=False)]
         q = g[g.vu]
         A = q.assign(moitie=np.where(q.date.dt.year > s, 1, 0)).groupby(["competition", "moitie"])[["minutes", *MESURES.values()]].sum()
         f = {"m": L, "a": [[cp[c], int(h), *(int(v) for v in x)] for (c, h), x in zip(A.index, A.to_numpy())], "g": g.groupby("groupe").minutes.sum().idxmax() if g.groupe.notna().any() else None}
@@ -105,7 +105,7 @@ def saison(o, s, V, vote=None, titres=None):
             if i in rp.index:
                 f["r"]["avance"] = [int(rp[i]), len(prog), int(rpp[i]), int(tpp[i])]
             if vote:
-                f["r"]["vote"] = [officiel.get(i), int(vote["points"].get(i, 0)), int(rv[i])] if vote["officiel"] else [None, 0, int(rv[i])]
+                f["r"]["vote"] = [officiel.get(i), vote["points"].get(i, 0), int(rv[i])] if vote["officiel"] else [None, 0, int(rv[i])]
         if i in C.index:
             y = C.loc[i]
             k = V["classement"].rang.get(i)

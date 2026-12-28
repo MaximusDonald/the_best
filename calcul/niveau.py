@@ -16,7 +16,7 @@ PHASES = [("Ligue des champions", False, "Ligue des champions, début"), ("Ligue
 NOM_TOURNOI = {"FIFA World Cup": "Coupe du monde", "UEFA Euro": "Euro", "Copa America": "Copa América", "African Cup of Nations": "Coupe d'Afrique des nations"}
 
 def vide():
-    return pd.DataFrame({"A": [], "M": []}, dtype=float), pd.Timestamp("2014-07-01")
+    return pd.DataFrame({"A": [], "M": []}, dtype=float), pd.Timestamp("2011-07-01")
 
 def lit(etat, d, jour):
     """Sommes avec oubli la veille de `jour` : etat de depart, puis matchs deja joues."""

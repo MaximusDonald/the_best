@@ -3,6 +3,22 @@
 Sources : listes de vainqueurs de Wikipedia, premierleague.com et bundesliga.com pour les passeurs."""
 B, G = "Meilleur buteur de ", "Meilleur joueur de "
 PRIX = {
+    2011: {"FIFA Ballon d'Or 2012": "Lionel Messi", "Joueur UEFA de l'année": "Andrés Iniesta", "Meilleur joueur de l'Euro": "Andrés Iniesta", "Meilleur buteur de l'Euro": "Fernando Torres", "Soulier d'or européen": "Lionel Messi",
+           B + "Ligue des champions": "Lionel Messi", B + "Premier League": "Robin van Persie", B + "La Liga": "Lionel Messi", B + "Serie A": "Zlatan Ibrahimović", B + "Bundesliga": "Klaas-Jan Huntelaar", B + "Ligue 1": "Olivier Giroud;Nenê",
+           "Meilleur passeur de Premier League": "David Silva", G + "Premier League": "Vincent Kompany", G + "Ligue 1": "Eden Hazard"},
+    2012: {"FIFA Ballon d'Or 2013": "Cristiano Ronaldo", "Joueur UEFA de l'année": "Franck Ribéry", "Soulier d'or européen": "Lionel Messi", B + "Ligue des champions": "Cristiano Ronaldo", B + "Premier League": "Robin van Persie",
+           B + "La Liga": "Lionel Messi", B + "Serie A": "Edinson Cavani", B + "Bundesliga": "Stefan Kießling", B + "Ligue 1": "Zlatan Ibrahimović", "Meilleur passeur de Premier League": "Juan Mata", G + "Premier League": "Gareth Bale", G + "Ligue 1": "Zlatan Ibrahimović"},
+    2013: {"FIFA Ballon d'Or 2014": "Cristiano Ronaldo", "Joueur UEFA de l'année": "Cristiano Ronaldo", "Meilleur joueur de la Coupe du monde": "Lionel Messi", "Meilleur buteur de la Coupe du monde": "James Rodríguez",
+           "Meilleur jeune de la Coupe du monde": "Paul Pogba", "Soulier d'or européen": "Cristiano Ronaldo;Luis Suárez", B + "Ligue des champions": "Cristiano Ronaldo", B + "Premier League": "Luis Suárez", B + "La Liga": "Cristiano Ronaldo",
+           B + "Serie A": "Ciro Immobile", B + "Bundesliga": "Robert Lewandowski", B + "Ligue 1": "Zlatan Ibrahimović", "Meilleur passeur de Premier League": "Steven Gerrard", G + "Premier League": "Luis Suárez", G + "Ligue 1": "Zlatan Ibrahimović"},
+    2014: {"FIFA Ballon d'Or 2015": "Lionel Messi", "Joueur UEFA de l'année": "Lionel Messi", "Soulier d'or européen": "Cristiano Ronaldo", B + "Ligue des champions": "Lionel Messi;Cristiano Ronaldo;Neymar", B + "Premier League": "Sergio Agüero",
+           B + "La Liga": "Cristiano Ronaldo", B + "Serie A": "Mauro Icardi;Luca Toni", B + "Bundesliga": "Alexander Meier", B + "Ligue 1": "Alexandre Lacazette", "Meilleur passeur de Premier League": "Cesc Fàbregas",
+           G + "Premier League": "Eden Hazard", G + "Ligue 1": "Alexandre Lacazette"},
+    2015: {"Ballon d'Or 2016": "Cristiano Ronaldo", "The Best FIFA 2016": "Cristiano Ronaldo", "Joueur UEFA de l'année": "Cristiano Ronaldo", "Meilleur joueur de l'Euro": "Antoine Griezmann", "Meilleur buteur de l'Euro": "Antoine Griezmann",
+           "Meilleur joueur de la Copa América": "Alexis Sánchez", "Soulier d'or européen": "Luis Suárez", B + "Ligue des champions": "Cristiano Ronaldo", B + "Premier League": "Harry Kane", B + "La Liga": "Luis Suárez", B + "Serie A": "Gonzalo Higuaín",
+           B + "Bundesliga": "Robert Lewandowski", B + "Ligue 1": "Zlatan Ibrahimović", "Meilleur passeur de Premier League": "Mesut Özil", G + "Premier League": "Jamie Vardy", G + "Ligue 1": "Zlatan Ibrahimović"},
+    2016: {"Ballon d'Or 2017": "Cristiano Ronaldo", "The Best FIFA 2017": "Cristiano Ronaldo", "Joueur UEFA de l'année": "Cristiano Ronaldo", "Soulier d'or européen": "Lionel Messi", B + "Ligue des champions": "Cristiano Ronaldo", B + "Premier League": "Harry Kane",
+           B + "La Liga": "Lionel Messi", B + "Serie A": "Edin Dzeko", B + "Bundesliga": "Pierre-Emerick Aubameyang", B + "Ligue 1": "Edinson Cavani", "Meilleur passeur de Premier League": "Kevin De Bruyne", G + "Premier League": "N'Golo Kanté", G + "Ligue 1": "Edinson Cavani"},
     2017: {"Ballon d'Or 2018": "Luka Modrić", "The Best FIFA 2018": "Luka Modrić", "Joueur UEFA de l'année": "Luka Modrić", "Meilleur joueur de la Coupe du monde": "Luka Modrić",
            "Meilleur buteur de la Coupe du monde": "Harry Kane", "Meilleur jeune de la Coupe du monde": "Kylian Mbappé", "Trophée Kopa 2018": "Kylian Mbappé", "Soulier d'or européen": "Lionel Messi",
            B + "Ligue des champions": "Cristiano Ronaldo", B + "Premier League": "Mohamed Salah", B + "La Liga": "Lionel Messi", B + "Serie A": "Mauro Icardi;Ciro Immobile",
@@ -40,6 +56,9 @@ PRIX = {
            G + "Bundesliga": "Michael Olise", G + "Ligue 1": "Ousmane Dembélé"},
 }
 RECORDS = {
+    2011: {"Lionel Messi": "Record de buts en Liga sur une saison (50) et de buts en club sur une saison (73)"},
+    2013: {"Cristiano Ronaldo": "Record de buts en Ligue des champions sur une saison (17)"},
+    2015: {"Gonzalo Higuaín": "Record de buts en Serie A sur une saison (36), égalé depuis", "Jamie Vardy": "Record de matchs de suite avec un but en Premier League (11)"},
     2017: {"Mohamed Salah": "Record de buts en Premier League sur une saison de 38 matchs (32), battu depuis"},
     2019: {"Ciro Immobile": "Record de buts en Serie A sur une saison égalé (36)", "Thomas Müller": "Record de passes décisives en Bundesliga sur une saison (21)",
            "Kevin De Bruyne": "Record de passes décisives en Premier League sur une saison égalé (20), battu depuis", "Lionel Messi": "Record de passes décisives en Liga sur une saison (21)"},

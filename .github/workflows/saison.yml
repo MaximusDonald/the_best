@@ -1,4 +1,4 @@
-# Bouton "Run workflow", chaque lundi soir, ou quand le modele change. Refait la saison en cours ; refait les dix saisons si le modele a change.
+# Bouton "Run workflow", chaque lundi soir, ou quand le modele change. Refait la saison en cours ; refait les seize saisons si le modele a change.
 name: Mise a jour de la saison
 on:
   workflow_dispatch:

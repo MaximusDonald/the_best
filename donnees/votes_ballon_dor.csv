@@ -1,4 +1,156 @@
 edition,saison,rang,joueur,points
+2012,2011/12,1,Lionel Messi,41.60
+2012,2011/12,2,Cristiano Ronaldo,23.68
+2012,2011/12,3,Andrés Iniesta,10.91
+2012,2011/12,4,Xavi,4.08
+2012,2011/12,5,Radamel Falcao,3.67
+2012,2011/12,6,Iker Casillas,3.18
+2012,2011/12,7,Andrea Pirlo,2.66
+2012,2011/12,8,Didier Drogba,2.60
+2012,2011/12,9,Robin van Persie,1.45
+2012,2011/12,10,Zlatan Ibrahimović,1.24
+2012,2011/12,11,Xabi Alonso,1.09
+2012,2011/12,12,Yaya Touré,0.76
+2012,2011/12,13,Neymar,0.61
+2012,2011/12,14,Mesut Özil,0.41
+2012,2011/12,15,Wayne Rooney,0.39
+2012,2011/12,16,Gianluigi Buffon,0.35
+2012,2011/12,17,Sergio Agüero,0.30
+2012,2011/12,18,Sergio Ramos,0.22
+2012,2011/12,19,Manuel Neuer,0.21
+2012,2011/12,20,Sergio Busquets,0.20
+2012,2011/12,21,Gerard Piqué,0.11
+2012,2011/12,21,Karim Benzema,0.11
+2012,2011/12,23,Mario Balotelli,0.07
+2013,2012/13,1,Cristiano Ronaldo,27.99
+2013,2012/13,2,Lionel Messi,24.72
+2013,2012/13,3,Franck Ribéry,23.36
+2013,2012/13,4,Zlatan Ibrahimović,5.29
+2013,2012/13,5,Neymar,3.17
+2013,2012/13,6,Andrés Iniesta,2.08
+2013,2012/13,7,Robin van Persie,1.79
+2013,2012/13,8,Arjen Robben,1.77
+2013,2012/13,9,Gareth Bale,1.32
+2013,2012/13,10,Andrea Pirlo,1.11
+2013,2012/13,11,Radamel Falcao,1.08
+2013,2012/13,12,Yaya Touré,0.99
+2013,2012/13,13,Robert Lewandowski,0.92
+2013,2012/13,14,Philipp Lahm,0.82
+2013,2012/13,14,Xavi,0.82
+2013,2012/13,16,Mesut Özil,0.71
+2013,2012/13,17,Bastian Schweinsteiger,0.43
+2013,2012/13,17,Thomas Müller,0.43
+2013,2012/13,19,Luis Suárez,0.39
+2013,2012/13,20,Edinson Cavani,0.36
+2013,2012/13,21,Thiago Silva,0.24
+2013,2012/13,22,Eden Hazard,0.16
+2013,2012/13,23,Manuel Neuer,0.08
+2014,2013/14,1,Cristiano Ronaldo,37.66
+2014,2013/14,2,Lionel Messi,15.76
+2014,2013/14,3,Manuel Neuer,15.72
+2014,2013/14,4,Arjen Robben,7.17
+2014,2013/14,5,Thomas Müller,5.42
+2014,2013/14,6,Philipp Lahm,2.90
+2014,2013/14,7,Neymar,2.21
+2014,2013/14,8,James Rodríguez,1.47
+2014,2013/14,9,Toni Kroos,1.43
+2014,2013/14,10,Ángel Di María,1.29
+2014,2013/14,11,Diego Costa,1.02
+2014,2013/14,12,Gareth Bale,1.00
+2014,2013/14,12,Zlatan Ibrahimović,1.00
+2014,2013/14,14,Yaya Touré,0.86
+2014,2013/14,15,Mario Götze,0.84
+2014,2013/14,16,Karim Benzema,0.75
+2014,2013/14,17,Andrés Iniesta,0.67
+2014,2013/14,18,Bastian Schweinsteiger,0.57
+2014,2013/14,19,Javier Mascherano,0.55
+2014,2013/14,20,Thibaut Courtois,0.51
+2014,2013/14,21,David Luiz,0.47
+2014,2013/14,22,Paul Pogba,0.40
+2014,2013/14,23,Sergio Ramos,0.33
+2015,2014/15,1,Lionel Messi,41.33
+2015,2014/15,2,Cristiano Ronaldo,27.76
+2015,2014/15,3,Neymar,7.86
+2015,2014/15,4,Robert Lewandowski,4.17
+2015,2014/15,5,Luis Suárez,3.38
+2015,2014/15,6,Thomas Müller,2.21
+2015,2014/15,7,Manuel Neuer,1.97
+2015,2014/15,8,Eden Hazard,1.33
+2015,2014/15,9,Andrés Iniesta,1.24
+2015,2014/15,10,Alexis Sánchez,1.18
+2015,2014/15,11,Zlatan Ibrahimović,1.13
+2015,2014/15,12,Yaya Touré,0.89
+2015,2014/15,13,Sergio Agüero,0.86
+2015,2014/15,14,Javier Mascherano,0.79
+2015,2014/15,15,Paul Pogba,0.72
+2015,2014/15,16,Gareth Bale,0.65
+2015,2014/15,17,Arturo Vidal,0.58
+2015,2014/15,18,Kevin De Bruyne,0.47
+2015,2014/15,19,James Rodríguez,0.45
+2015,2014/15,20,Karim Benzema,0.40
+2015,2014/15,21,Toni Kroos,0.2931
+2015,2014/15,22,Arjen Robben,0.2930
+2015,2014/15,23,Ivan Rakitić,0.05
+2016,2015/16,1,Cristiano Ronaldo,745
+2016,2015/16,2,Lionel Messi,316
+2016,2015/16,3,Antoine Griezmann,198
+2016,2015/16,4,Luis Suárez,91
+2016,2015/16,5,Neymar,68
+2016,2015/16,6,Gareth Bale,60
+2016,2015/16,7,Riyad Mahrez,20
+2016,2015/16,8,Jamie Vardy,11
+2016,2015/16,9,Gianluigi Buffon,8
+2016,2015/16,9,Pepe,8
+2016,2015/16,11,Pierre-Emerick Aubameyang,7
+2016,2015/16,12,Rui Patrício,6
+2016,2015/16,13,Zlatan Ibrahimović,5
+2016,2015/16,14,Paul Pogba,4
+2016,2015/16,14,Arturo Vidal,4
+2016,2015/16,16,Robert Lewandowski,3
+2016,2015/16,17,Toni Kroos,1
+2016,2015/16,17,Luka Modrić,1
+2016,2015/16,17,Dimitri Payet,1
+2016,2015/16,20,Sergio Agüero,0
+2016,2015/16,20,Kevin De Bruyne,0
+2016,2015/16,20,Paulo Dybala,0
+2016,2015/16,20,Diego Godín,0
+2016,2015/16,20,Gonzalo Higuaín,0
+2016,2015/16,20,Andrés Iniesta,0
+2016,2015/16,20,Koke,0
+2016,2015/16,20,Hugo Lloris,0
+2016,2015/16,20,Thomas Müller,0
+2016,2015/16,20,Manuel Neuer,0
+2016,2015/16,20,Sergio Ramos,0
+2017,2016/17,1,Cristiano Ronaldo,946
+2017,2016/17,2,Lionel Messi,670
+2017,2016/17,3,Neymar,361
+2017,2016/17,4,Gianluigi Buffon,221
+2017,2016/17,5,Luka Modrić,84
+2017,2016/17,6,Sergio Ramos,71
+2017,2016/17,7,Kylian Mbappé,48
+2017,2016/17,8,N'Golo Kanté,47
+2017,2016/17,9,Robert Lewandowski,45
+2017,2016/17,10,Harry Kane,36
+2017,2016/17,11,Edinson Cavani,32
+2017,2016/17,12,Isco,28
+2017,2016/17,13,Luis Suárez,27
+2017,2016/17,14,Kevin De Bruyne,25
+2017,2016/17,15,Paulo Dybala,23
+2017,2016/17,16,Marcelo,21
+2017,2016/17,17,Toni Kroos,20
+2017,2016/17,18,Antoine Griezmann,17
+2017,2016/17,19,Eden Hazard,16
+2017,2016/17,20,David de Gea,15
+2017,2016/17,21,Pierre-Emerick Aubameyang,14
+2017,2016/17,21,Leonardo Bonucci,14
+2017,2016/17,23,Sadio Mané,10
+2017,2016/17,24,Radamel Falcao,9
+2017,2016/17,25,Karim Benzema,7
+2017,2016/17,26,Jan Oblak,4
+2017,2016/17,27,Mats Hummels,3
+2017,2016/17,28,Edin Dzeko,2
+2017,2016/17,29,Philippe Coutinho,0
+2017,2016/17,29,Dries Mertens,0
 2018,2017/18,1,Luka Modrić,753
 2018,2017/18,2,Cristiano Ronaldo,478
 2018,2017/18,3,Antoine Griezmann,414

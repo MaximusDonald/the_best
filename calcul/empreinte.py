@@ -25,7 +25,7 @@ def modele():
 
 def saison():
     """Ce qui peut changer le calcul d'une saison avant les votes et l'export : sert au cache."""
-    return _hache([RACINE / "calcul" / n for n in ("saison.py", "actions.py", "requirements.txt")] + reglages())
+    return _hache([RACINE / "calcul" / n for n in ("saison.py", "complements.py", "actions.py", "requirements.txt")] + reglages())
 
 _connus = {}
 def fichier(f):
