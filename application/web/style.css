@@ -185,3 +185,61 @@ button.ligneN:hover{background:var(--voile)}
 #niveaux{margin-top:18px}
 .rdv{border-top:1px solid var(--trait);padding:10px 0;margin-top:10px;font-size:15px;line-height:1.45}.rdv+.rdv{margin-top:0}.rdv strong{display:block}.rdv span{color:var(--gris)}.rdv b{color:var(--encre);font-weight:650}
 @media(max-width:700px){.ligneN{grid-template-columns:30px minmax(0,1fr)}.ligneN .n{grid-row:1/4;align-self:start}.ligneN .v,.ligneN .ev{grid-column:2}}
+
+/* ---------- analyse d'un joueur ---------- */
+.vues{display:flex;gap:22px;padding-top:12px}
+.vues a{min-height:44px;display:inline-flex;align-items:center;text-decoration:none;font-weight:650;color:var(--gris);border-bottom:3px solid transparent}
+.vues a[aria-current]{color:var(--encre);border-color:var(--encre)}
+.choix{padding-top:34px}
+.recherche{display:grid;grid-template-columns:1.2fr 1.2fr .8fr;gap:14px;margin-top:20px}
+.champ{position:relative;display:grid;gap:4px;align-content:start}
+.champ label{font-size:14px;color:var(--gris)}
+.champ input,.champ select{width:100%;height:48px;border:1.5px solid var(--gris);border-radius:6px;background:var(--fond);color:var(--encre);padding:0 12px;font-size:16px}
+.liste{position:absolute;z-index:5;top:100%;left:0;right:0;margin:4px 0 0;padding:4px;list-style:none;background:var(--fond);border:1.5px solid var(--encre);border-radius:6px;max-height:min(420px,60vh);overflow:auto}
+.liste li{padding:9px 10px;border-radius:4px;font-weight:600;line-height:1.25;cursor:pointer}
+.liste li[aria-selected=true],.liste li[data-i]:hover{background:var(--voile)}
+.liste small,.tab small,.matchs small,.titres small{display:block;font-weight:400;font-size:13px;color:var(--gris);line-height:1.3}
+.liste .rien{font-weight:400;color:var(--gris);cursor:default}
+.idees{display:flex;flex-wrap:wrap;gap:0 10px}
+.aTete{display:grid;margin-top:34px}
+.aTete.duo{grid-template-columns:repeat(2,minmax(0,1fr))}
+.aTete>div{background:var(--bleu);color:#fff;padding:26px max(20px,calc((100vw - 1160px)/2 + 20px)) 28px}
+.aTete>.c1{background:light-dark(#b32c60,#a92c5d)}
+.duo>.c0{padding-right:20px}.duo>.c1{padding-left:20px}
+.aTete .nom{font-size:clamp(34px,7vw,76px);font-weight:850;font-stretch:78%;line-height:.94;letter-spacing:-.01em;overflow-wrap:break-word}
+.aTete.duo .nom{font-size:clamp(28px,6vw,66px)}
+.aTete p+p{margin-top:10px;line-height:1.35}
+.synthese{max-width:62ch;margin:14px 0 26px;font-size:19px;line-height:1.5;display:grid;gap:6px}
+.aChiffres{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:22px 16px}
+.faceA{margin-top:16px;max-width:760px}
+.faceA>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) minmax(0,1fr);gap:8px;align-items:center;min-height:44px;border-top:1px solid var(--trait)}
+.faceA span{text-align:center;font-size:15px;color:var(--gris);line-height:1.25}
+.faceA b{font-weight:500;font-size:19px;font-variant-numeric:tabular-nums}.faceA b:last-child{text-align:right}
+.faceA .mieux{font-weight:850}
+.past{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px}
+.cle{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:14px;font-weight:600}
+.profil{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px 56px;margin-top:22px}
+.famille h3,.aDeux h3{font-size:18px;font-weight:750;margin-bottom:8px}
+.qualite{padding:8px 0;border-top:1px solid var(--trait)}
+.nomQ{display:block;line-height:1.3;margin-bottom:3px}
+.barreQ{display:grid;grid-template-columns:minmax(0,1fr) 28px 124px;gap:10px;align-items:center;min-height:22px}
+.barreQ b{text-align:right;font-variant-numeric:tabular-nums}
+.barreQ small{font-size:13px;color:var(--gris)}
+.fondQ{height:9px;border-radius:5px;background:color-mix(in srgb,var(--c) 16%,transparent);overflow:hidden}
+.fondQ i{display:block;height:100%;border-radius:5px;background:var(--c)}
+.aDeux{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:34px 56px;margin-top:18px;align-items:start}
+.tab{width:100%;border-collapse:collapse;margin-top:14px;font-variant-numeric:tabular-nums}
+.tab th,.tab td{padding:10px 0 10px 8px;border-top:1px solid var(--trait);text-align:right;vertical-align:top;line-height:1.3}
+.tab th:first-child{text-align:left;padding-left:0;font-weight:600}
+.tab thead th{border:0;padding-block:4px;font-size:13px;font-weight:400;color:var(--gris)}
+.tab td,.tab td small{white-space:nowrap}
+.tab .ici{background:var(--voile)}
+.tab button{border:0;background:none;padding:0;font-weight:650;text-decoration:underline;text-underline-offset:3px}
+#analyse h4{font-size:16px;margin:22px 0 8px}
+.titres{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px 20px}
+.titres li{padding-left:18px;position:relative;font-weight:600;line-height:1.3}
+.titres li::before{content:"";position:absolute;left:0;top:.35em;width:9px;height:9px;border-radius:50%;background:var(--or)}
+.matchs{list-style:none;padding:0;margin-top:14px}
+.matchs li{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr) 48px;gap:12px;padding:10px 0;border-top:1px solid var(--trait);line-height:1.3}
+.matchs .a{font-weight:600}.matchs b{text-align:right;font-variant-numeric:tabular-nums}
+@media(max-width:820px){.recherche,.profil,.aDeux{grid-template-columns:minmax(0,1fr)}.aTete.duo>div{padding-inline:14px}.synthese{font-size:17px}.aChiffres{grid-template-columns:repeat(2,minmax(0,1fr))}.barreQ{grid-template-columns:minmax(0,1fr) 26px 112px}}

@@ -15,7 +15,11 @@
     <h1>Mérite ou vote</h1>
     <p>Le meilleur joueur de la saison, selon notre modèle et selon le Ballon d'Or</p>
   </div>
-  <nav class="cadre saisons" aria-label="Choisir une saison">
+  <nav class="cadre vues" aria-label="Choisir une vue">
+    <a href="#saison-2026" id="versSaison" aria-current="page">Classements</a>
+    <a href="#analyse" id="versAnalyse">Analyse d'un joueur</a>
+  </nav>
+  <nav class="cadre saisons" id="navSaisons" aria-label="Choisir une saison">
     <button class="pas" id="avant" aria-label="Saison précédente">‹</button>
     <div class="piste" id="piste" role="group"></div>
     <button class="pas" id="apres" aria-label="Saison suivante">›</button>
@@ -94,8 +98,21 @@
     <p><a href="https://github.com/MaximusDonald/the_best">Méthode, code et résultats sur GitHub</a></p>
   </section>
 </main>
+<main id="analyse" hidden>
+  <section class="cadre bloc choix">
+    <h2>Analyse d'un joueur</h2>
+    <p class="note">Tape un nom, choisis une période, et compare avec un autre si tu veux. Les saisons vont d'août à juillet ; une année civile va de janvier à décembre.</p>
+    <form class="recherche" id="aForme" autocomplete="off">
+      <div class="champ"><label for="aNom0">Joueur</label><input id="aNom0" type="search" role="combobox" aria-expanded="false" aria-controls="aListe0" aria-autocomplete="list" placeholder="Ex. Modric"><ul class="liste" id="aListe0" role="listbox" hidden></ul></div>
+      <div class="champ"><label for="aNom1">Comparer avec (facultatif)</label><input id="aNom1" type="search" role="combobox" aria-expanded="false" aria-controls="aListe1" aria-autocomplete="list" placeholder="Un autre joueur"><ul class="liste" id="aListe1" role="listbox" hidden></ul></div>
+      <div class="champ"><label for="aPeriode">Période</label><select id="aPeriode" disabled><option>Choisis un joueur</option></select></div>
+    </form>
+  </section>
+  <div id="aResultat" aria-live="polite"></div>
+</main>
 <dialog id="fiche" aria-labelledby="ficheNom"></dialog>
 <div id="bulle" class="bulle" hidden></div>
 <script src="app.js"></script>
+<script src="analyse.js"></script>
 </body>
 </html>

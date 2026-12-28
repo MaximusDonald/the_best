@@ -4,6 +4,7 @@ import json, re
 import numpy as np
 import pandas as pd
 
+import analyse
 import niveau
 import palmares as PAL
 import saison as S
@@ -111,13 +112,19 @@ def tout(O, courante, oc, brut, passe):
     votes, m, D = votes_prevus(O)
     print("Votants : erreur hors edition", m["erreur_hors_edition"], "| rang donne au vainqueur", list(m["rang_du_vainqueur"].values()), "|", m["multiplicateurs"])
     niveau.regle({s: o["apports"] for s, o in O.items()})
-    etat, T = niveau.vide(), {}
+    etat, T, N, A = niveau.vide(), {}, {}, {}
+    volet = lambda o, s: niveau.volet(etat, o["apports"], s, o["avancement"], json.loads(niveau.FICHIER.read_text(encoding="utf-8")))
     for s, d in passe.items():
         etat = niveau.avance(etat, d, s)
     for s, o in O.items():
         ident = S.exporte(o, s, S.DONNEES, etat, votes[s])
+        N[s] = volet(o, s)
         etat = niveau.avance(etat, o["apports"], s)
-        T[s] = palmares(o, s, D[s], ident, brut)
+        tous = S.noms_usuels(o["jm"])[1]
+        A[s] = palmares(o, s, D[s], {**{i: tous[i] for i in o["t"].index}, **ident}, brut)
+        T[s] = {i: x for i, x in A[s].items() if i in set(ident.values())}
     (S.DONNEES / "trophees.json").write_text(json.dumps(T, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     niveau.ecrit_depart(etat, courante)
     S.exporte(oc, courante, S.DONNEES, etat)
+    analyse.passe(O, N, votes, A, S.DONNEES)
+    analyse.cours(oc, courante, volet(oc, courante), S.DONNEES)

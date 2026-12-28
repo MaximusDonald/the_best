@@ -711,8 +711,11 @@ def main():
         sys.exit("Saison deja votee : passe par calcul/toutes.py, qui recalcule aussi les votes.")
     x.brut.mkdir(parents=True, exist_ok=True)
     jour = pd.Timestamp(x.jusqu_a) if x.jusqu_a else pd.Timestamp.today().normalize()
+    import analyse
     import niveau
-    exporte(calcule(x.brut, x.saison, jour, x.tirages), x.saison, x.sortie, niveau.lit_depart(x.saison))
+    o, etat = calcule(x.brut, x.saison, jour, x.tirages), niveau.lit_depart(x.saison)
+    exporte(o, x.saison, x.sortie, etat)
+    analyse.cours(o, x.saison, niveau.volet(etat, o["apports"], x.saison, o["avancement"], json.loads(niveau.FICHIER.read_text(encoding="utf-8"))), x.sortie)
 
 if __name__ == "__main__":
     try:

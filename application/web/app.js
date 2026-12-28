@@ -47,8 +47,17 @@ async function demarre() {
   $("avant").onclick = () => ouvre(S - 1);
   $("apres").onclick = () => ouvre(S + 1);
   await trophees; await postes;
-  const h = Number(location.hash.replace("#saison-", ""));
-  ouvre(h >= PREMIERE && h <= DERNIERE ? h : DERNIERE);
+  const lue = () => { const h = Number(location.hash.replace("#saison-", "")); return h >= PREMIERE && h <= DERNIERE ? h : S || DERNIERE; };
+  const vue = () => {                                        // deux vues : classements d'une saison, analyse d'un joueur
+    const a = location.hash.startsWith("#analyse");
+    $("page").hidden = $("navSaisons").hidden = a; $("analyse").hidden = !a;
+    (a ? $("versAnalyse") : $("versSaison")).setAttribute("aria-current", "page"); (a ? $("versSaison") : $("versAnalyse")).removeAttribute("aria-current");
+    $("versSaison").href = "#saison-" + (S || DERNIERE);
+    if ($("fiche").open) $("fiche").close();
+    if (a) window.Analyse?.ouvre(); else if (lue() !== S || !D) ouvre(lue()); else dessine();
+  };
+  addEventListener("hashchange", vue);
+  vue();
 }
 async function ouvre(s) {
   if (s < PREMIERE || s > DERNIERE) return;
@@ -175,6 +184,7 @@ function face() {
 }
 
 /* ---------- film de la saison ---------- */
+window.Outils = { $, ech, fr, signe, pct, e, POSTES, VOLETS, CLUB, COMP, courbe, bulle, json };
 function parcours() {
   const reste = D.joueurs.filter(j => j.parcours && !choisis.includes(j.id));
   $("puces").innerHTML = choisis.map((id, k) => `<button class="puce" style="--c:var(--j${k})" data-x="${ech(id)}" aria-label="Retirer ${ech(par(id).nom)}"><i></i>${ech(par(id).nom)} <b>×</b></button>`).join("") +
@@ -196,7 +206,8 @@ function courbe(boite, series, titre) {
   let s = "";
   for (let v = y0; v <= y1 + 1e-9; v += pas) s += `<line class="${Math.abs(v) < 1e-9 ? "zero" : "grille"}" x1="${g}" x2="${L - dr}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${g - 8}" y="${Y(v) + 4}" text-anchor="end">${fr(v, pas < 1 ? 1 : 0)}</text>`;
   const d = new Date(x0); d.setDate(1); d.setMonth(d.getMonth() + 1);
-  for (; d < x1; d.setMonth(d.getMonth() + (L < 520 ? 3 : 2))) s += `<text x="${X(+d)}" y="${H - 6}" text-anchor="middle">${d.toLocaleDateString("fr-FR", { month: "short" })}</text>`;
+  const mois = Math.max(L < 520 ? 3 : 2, Math.ceil((x1 - x0) / 2.63e9 / (L < 520 ? 4 : 7)));
+  for (; d < x1; d.setMonth(d.getMonth() + mois)) s += `<text x="${X(+d)}" y="${H - 6}" text-anchor="middle">${d.toLocaleDateString("fr-FR", mois > 3 ? { month: "short", year: "2-digit" } : { month: "short" })}</text>`;
   const fins = [];
   S_.forEach(k => {
     const f = k.p.at(-1);
@@ -348,6 +359,7 @@ function fiche(id) {
     D.officiel.length && ["Rang au Ballon d'Or", j.rang_officiel ? e(j.rang_officiel) : "Non nommé"], j.points > 0 && ["Points reçus", j.points.toLocaleString("fr-FR")], j.rang_votants && ["Rang prévu au vote", e(j.rang_votants)]].filter(Boolean);
   let h = `<div class="fTete"><button class="fermer" aria-label="Fermer la fiche">×</button><h2 id="ficheNom">${ech(j.nom)}</h2><p>${ech([e(j.rang) + " au mérite en " + D.libelle + (D.en_cours ? ", à ce jour" : ""), POSTES[j.poste] && POSTES[j.poste].toLowerCase(), CLUB[j.club] || j.club || j.championnat].filter(Boolean).join(", "))}</p></div>
     <div class="fCorps"><div class="chiffres">${c.map(([a, b]) => `<div><b>${b}</b>${a}</div>`).join("")}</div>${j.fourchette ? `<p class="petit">Rang probable : dans 9 calculs sur 10, quand on retire des matchs au sort et qu'on change les poids, il finit entre ces deux places.</p>` : ""}`;
+  h += `<a class="bouton" href="#analyse/${encodeURIComponent(j.id)}//${D.saison}">Voir son analyse complète</a>`;
   h += palmares(j);
   const pr = P6?.saisons[D.saison]?.profils[j.id];
   if (pr) h += `<div><h3>Son profil : ${pr.poste.toLowerCase()}</h3>${jauges(pr.qualites)}<p class="petit">${pr.rang ? `${e(pr.rang)} sur ${pr.effectif} à ce poste. ` : ""}Une note de 90 veut dire : mieux que 90 % des joueurs de ce poste.</p></div>`;
@@ -384,7 +396,6 @@ $("plusNiveaux").onclick = () => { montresN = 30; niveauListe(); };
 $("plusPostes").onclick = () => { montresP += 15; postes(); };
 $("plus").onclick = () => { montres += 20; classement(); };
 let largeur = innerWidth, attente = 0;
-addEventListener("resize", () => { if (innerWidth === largeur) return; largeur = innerWidth; clearTimeout(attente); attente = setTimeout(() => D && dessine(), 120); });
-addEventListener("hashchange", () => { const h = Number(location.hash.replace("#saison-", "")); if (h !== S) ouvre(h); });
+addEventListener("resize", () => { if (innerWidth === largeur) return; largeur = innerWidth; clearTimeout(attente); attente = setTimeout(() => $("page").hidden ? window.Analyse?.redessine() : D && dessine(), 120); });
 demarre();
 }

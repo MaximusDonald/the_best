@@ -46,6 +46,12 @@ def main(avant, apres):
         c, avant_ = n["en_cours"], {j["id"]: j["rang"] for j in a["joueurs"]}
         lignes += [f"## Saison {n['libelle']}", "", f"{c['matchs_joues']} matchs de championnat sur {c['matchs_total']}, jusqu'au {c['dernier_match']}." if c else "Saison terminée.", "", "| Rang | Joueur | Score | Avant |", "|---|---|---|---|"]
         lignes += [f"| {j['rang']} | {j['nom']} | {j['score']} | {avant_.get(j['id'], '-')} |" for j in n["joueurs"][:10]] + [""]
+    ia, ib = Path(avant) / "joueurs" / "index.json", Path(apres) / "joueurs" / "index.json"
+    if ia.exists():                                          # donnees de la page Analyse
+        if not ib.exists() or len(lit(ib)["joueurs"]) < 0.95 * len(lit(ia)["joueurs"]):
+            defauts.append("analyse : des joueurs ont disparu de la recherche")
+        elif any(len(list((ib.parent / g).glob("*.json"))) != n for g, n in (("p", 256), ("c", 32))):
+            defauts.append("analyse : paquets de joueurs manquants")
     lignes.append("**Rien n'est publié :** " + " ; ".join(defauts) if defauts else f"Contrôles réussis. Modèle {modeles.pop()}, {len(N)} saisons.")
     print("\n".join(lignes))
     if os.environ.get("GITHUB_STEP_SUMMARY"):

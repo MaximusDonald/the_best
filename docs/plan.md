@@ -442,6 +442,16 @@ Effet : 0,3 but au plus sur un score ; deux échanges de places voisines dans le
 
 - Chaque fiche affiche le rang entre lequel se place le joueur dans 90 % des 10 000 tirages déjà calculés (matchs retirés au sort, poids variés, incertitude de l'impact collectif).
 
+# Version 3.2 : analyse d'un joueur
+
+## [x] Page « Analyse d'un joueur »
+
+- Recherche par nom, période au choix (saison, année civile, tout depuis 2017), comparaison avec un autre joueur.
+- **Aucun serveur** : rien ne tourne au repos. Les chiffres de chaque match sont préparés pendant le calcul habituel, et la page ne charge que le paquet du joueur cherché (environ 54 Ko compressés).
+- Qualités : place parmi les joueurs du même poste, saisons d'au moins 900 minutes dans les cinq grands championnats, 2017/18-2025/26. Information seulement : rien ne change dans le score.
+- Contrôle : 683 fiches comparées aux classements en ligne (buts, passes, minutes, rang, fourchette), aucun écart ; 100 fiches tirées au hasard affichées sans erreur.
+- Limites : début en août 2017, pas de rang au mérite par année civile, titres suivis seulement pour les joueurs classés, score à la 90e minute en cas de prolongation.
+
 ## [ ] Étape 6 : verdict
 
 - Après le vote, ajouter 2026/27 aux tables de `palmares.py`, `prix.py` et aux votes, puis relancer `calcul/toutes.py`.
