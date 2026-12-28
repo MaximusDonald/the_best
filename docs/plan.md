@@ -345,7 +345,7 @@ Par famille, sur 2017/18-2022/23 seulement : passes (+0,46) et conduites (+0,56)
 - Effet propre de la progression, une fois le reste connu : +0,33 sur 2017/18-2022/23, soit **1,5 fois l'incertitude : il en fallait 2**. (Sur 2023/24-2025/26 : 2,3 fois, mais ce n'est pas la période fixée.)
 - Le contrôle des modèles sur toutes les actions laisse aussi un cas hors limite : buts encaissés en Espagne, 0,894 (limite 0,90). Total : 0,995 et 0,934.
 
-La mesure reste parlante (2017/18 : Messi, Neymar, Hazard en tête ; Modrić 25e sur 1 051). Elle est donc **affichée dans les fiches comme information, sans compter dans le score**. À rejuger quand de nouvelles saisons seront là.
+La mesure reste parlante (2017/18 : Messi, Neymar, Hazard en tête ; Modrić 25e sur 1 051). Elle est donc **affichée dans les fiches comme information, sans compter dans le score**. **Décision du 28 décembre 2026 : elle reste hors du score, à rejuger en juin 2027 avec la saison 2026/27 complète.**
 
 ## [x] V3.2 : Portugal et Pays-Bas
 
