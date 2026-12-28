@@ -458,3 +458,35 @@ Effet : 0,3 but au plus sur un score ; deux échanges de places voisines dans le
 - Remplir `calcul/palmares.py` pour 2026/27 (titres, buteurs, prix), puis lancer `votants.prevoit`.
 - À la fin de 2026/27, figer la v2 et déposer la prévision **avant** l'annonce du Ballon d'Or 2027.
 - Comparer ensuite au vote.
+
+## V3.3-H — Saisons 2011/12 à 2016/17 (règles écrites le 28/12/2026, avant tout calcul)
+
+But : seize saisons avec **le même calcul**. Aucun modèle n'est réappris. Les six saisons ajoutées sont hors apprentissage pour M2 et pour les votants.
+
+**Ce qui manque avant 2017 et comment on le retrouve** (`calcul/complements.py`)
+
+| Trou | Méthode |
+|---|---|
+| Calendrier 2011/12 et 2012/13 (hors Angleterre) | reconstruit depuis les feuilles de match |
+| Minutes et titulaires (moins de 22 joueurs avec des minutes dans le match) | titulaire = joueur qui n'est pas « Substitute » ; minutes = remplacements et cartons rouges |
+| Passes, zones, tacles, récupérations… (moins de 200 passes dans le match) | recomptés dans les événements, si le match y est |
+| Postes jusqu'en 2013/14 | case de la feuille de composition, traduite avec les étiquettes de 2014-2018 : Opta appelait « attaquant » l'ailier d'un 4-2-3-1, puis « milieu offensif » |
+| xA absente pour une compétition et une saison | xG du tir qui suit la passe, ramené à l'échelle de la xA connue en 2015/16 |
+
+Le complément s'applique à **toutes** les saisons, y compris récentes : des matchs de coupe sans minutes étaient ignorés depuis 2017.
+
+**Quand la donnée n'existe pas** (Ligue des champions 2011-2015, coupes) : pas de mesure inventée. Un match sans passes connues compte pour les buts, l'xG et les passes décisives, sans xA ni construction. Même règle pour toutes les saisons.
+
+**Passé** : 2010/11 est trop incomplet et reste dehors. L'impact (M1) de 2011/12 part donc du niveau de l'équipe seul, et le Niveau offensif démarre en 2011.
+
+**Votants** : ils restent appris sur 2018-2026. Les éditions 2012 à 2017 sont prévues sans avoir servi : c'est un vrai test. De 2012 à 2015 le vote était celui de la FIFA (capitaines, sélectionneurs, journalistes) et jugeait l'année civile : l'écart est à lire avec prudence.
+
+**Progression du ballon** : non affichée avant 2017, car son modèle a appris sur 2013-2017.
+
+**Contrôles exigés avant la mise en ligne**
+
+1. On efface minutes, titulaires, totaux et xA de 2016/17, on les reconstruit, et on compare les mérites : corrélation ≥ 0,98 et au moins 9 des 10 premiers communs. Sinon, on corrige la reconstruction.
+2. Buteurs et passeurs des cinq championnats : écart nul ou expliqué avec les chiffres connus.
+3. Au moins 95 % des matchs de championnat avec statistiques, 800 à 1 600 candidats par saison.
+4. L'effet sur les classements 2017-2026 est mesuré et écrit ici, quel qu'il soit.
+5. Le site dit clairement que ces six saisons sont moins détaillées.
