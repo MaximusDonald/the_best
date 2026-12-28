@@ -29,22 +29,22 @@
   "saison_vide"
  ],
  "coefficients": [
-  0.18033,
-  0.53826,
-  0.05931,
-  -0.08189,
-  1.222,
-  0.61265,
-  1.18244,
-  1.22933,
-  0.14563,
-  1.06708,
-  0.61137,
-  0.61417,
-  0.70705,
-  -0.1312,
-  0.41874,
-  -1.26442
+  0.18013,
+  0.53854,
+  0.05973,
+  -0.08194,
+  1.22207,
+  0.61282,
+  1.18241,
+  1.22931,
+  0.14572,
+  1.0672,
+  0.61143,
+  0.61415,
+  0.70706,
+  -0.13111,
+  0.41879,
+  -1.26446
  ],
  "regularisation": 0.01,
  "multiplicateurs": {
@@ -96,7 +96,7 @@
   ],
   "coupe_du_monde": [
    2.95,
-   4.16
+   4.15
   ],
   "titre_continental": [
    0.84,
@@ -154,13 +154,13 @@
  },
  "editions_2012_2017": {
   "2012": {
-   "erreur": 2.382,
+   "erreur": 2.381,
    "rang_du_vainqueur": 1,
    "top10_communs": 5,
    "prevu": "Lionel Messi"
   },
   "2013": {
-   "erreur": 2.879,
+   "erreur": 2.878,
    "rang_du_vainqueur": 1,
    "top10_communs": 5,
    "prevu": "Cristiano Ronaldo"
@@ -172,13 +172,13 @@
    "prevu": "Cristiano Ronaldo"
   },
   "2015": {
-   "erreur": 2.677,
+   "erreur": 2.676,
    "rang_du_vainqueur": 1,
    "top10_communs": 5,
    "prevu": "Lionel Messi"
   },
   "2016": {
-   "erreur": 1.915,
+   "erreur": 1.916,
    "rang_du_vainqueur": 1,
    "top10_communs": 6,
    "prevu": "Cristiano Ronaldo"
