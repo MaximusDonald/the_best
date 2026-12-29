@@ -10,6 +10,31 @@ import numpy as np
 import pandas as pd
 
 P_PENALTY = 0.76
+PRIOR_PEN = 10.0
+
+
+def _penaltys_gardien(tirs_df, jm_gk):
+    """Valeur attendue de chaque penalty subi ajustee au taux de reussite historique (leave-one-match-out) du tireur."""
+    if tirs_df is None or tirs_df.empty or jm_gk.empty:
+        return pd.DataFrame(columns=["match_id", "player_id", "gk_pen_tirs"])
+    p = tirs_df[tirs_df.pen].copy()
+    if p.empty:
+        return pd.DataFrame(columns=["match_id", "player_id", "gk_pen_tirs"])
+    buts = p.is_goal.fillna(False).astype(float)
+    tot_b = buts.groupby(p.player_id).transform("sum")
+    tot_n = buts.groupby(p.player_id).transform("count")
+    m_b = buts.groupby([p.match_id, p.player_id]).transform("sum")
+    m_n = buts.groupby([p.match_id, p.player_id]).transform("count")
+    p["p_tireur"] = (PRIOR_PEN * P_PENALTY + (tot_b - m_b)) / (PRIOR_PEN + (tot_n - m_n))
+    p["net"] = p["p_tireur"] - buts
+    agg = p.groupby(["match_id", "team_id"], as_index=False).net.sum().rename(columns={"team_id": "tireur", "net": "gk_pen_tirs"})
+    g = jm_gk[["match_id", "team_id", "player_id", "minutes"]].merge(agg, on="match_id", how="inner")
+    g = g[g.tireur.ne(g.team_id)].copy()
+    if g.empty:
+        return pd.DataFrame(columns=["match_id", "player_id", "gk_pen_tirs"])
+    tot_min = jm_gk.groupby(["match_id", "team_id"]).minutes.transform("sum").reindex(g.index).clip(lower=1)
+    g["gk_pen_tirs"] *= (g.minutes / tot_min).clip(0.0, 1.0)
+    return g.groupby(["match_id", "player_id"], as_index=False).gk_pen_tirs.sum()
 
 
 def _tirs_gardien(tirs_df, jm_gk):
@@ -74,9 +99,11 @@ def prepare_gardiens(jm, ctx, tirs_df, s, fac_map, poids_tour_fn, xg_tournois, l
     moy_comp = (tot_a.reindex(gk.competition).fillna(0.0).to_numpy() - lui_a) / np.maximum(tot_m.reindex(gk.competition).fillna(0.0).to_numpy() - lui_m, 900.0)
     gk["gk_arrets"] = gk["gk_arrets"] - moy_comp * gk.minutes
 
-    # 2. Penaltys subis
+    # 2. Penaltys subis (ajustes a l'efficacite du tireur si present dans tirs_df, sinon 0.76)
     pen_faced = gk.get("penaltyFaced", pd.Series(0.0, index=gk.index)).fillna(0.0)
-    gk["gk_penaltys"] = P_PENALTY * pen_faced - pen_conc
+    pg = _penaltys_gardien(tirs_df, gk)
+    gk = gk.merge(pg, on=["match_id", "player_id"], how="left")
+    gk["gk_penaltys"] = gk["gk_pen_tirs"].astype(float).fillna(P_PENALTY * pen_faced - pen_conc).astype(float)
 
     # 3. Surface, balayage & erreurs directes (centres sur l'exposition lam_adv * minutes)
     claims = gk.get("goodHighClaim", pd.Series(0.0, index=gk.index)).fillna(0.0) - gk.get("crossNotClaimed", pd.Series(0.0, index=gk.index)).fillna(0.0)
@@ -115,8 +142,8 @@ def score_gardiens(gk, mini, tirages, rng, intervalles, centre):
     k = len(ids)
     code = d.player_id.map(pos).to_numpy()
     mins = d.minutes.to_numpy(float)
-    enj, tr, fac = d.enjeu.to_numpy(), d.poids_tour.to_numpy() - 1.0, d.fac.to_numpy()
-    arr, pen, surf, rel = d.gk_arrets.to_numpy(), d.gk_penaltys.to_numpy(), d.gk_surface.to_numpy(), d.gk_relance.to_numpy()
+    enj, tr, fac = d.enjeu.to_numpy(float), d.poids_tour.to_numpy(float) - 1.0, d.fac.to_numpy(float)
+    arr, pen, surf, rel = [d[c].to_numpy(float) for c in ("gk_arrets", "gk_penaltys", "gk_surface", "gk_relance")]
 
     def par_match(q, w8):
         h = fac * w8 * (1.0 + q["alpha"] * enj + q["gamma"] * tr)

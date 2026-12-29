@@ -157,3 +157,21 @@ def test_ag3_gardiens_merite_unifie():
     assert list(t_gk.index) == ["gk1", "gk2"]
     assert t_gk.loc["gk1", "score"] > 0 > t_gk.loc["gk2", "score"]
     assert np.isclose(t_gk["score"].sum(), 0.0, atol=1e-9)
+
+
+def test_ag3_penalty_ajuste_tireur():
+    """Arreter un penalty contre un excellent tireur historique rapporte plus que contre un tireur moyen."""
+    import pandas as pd
+    import gardiens
+    jm_gk = pd.DataFrame([
+        {"match_id": "m1", "player_id": "gk1", "team_id": "t1", "minutes": 90.0},
+        {"match_id": "m2", "player_id": "gk2", "team_id": "t2", "minutes": 90.0},
+    ])
+    # tireur_fort a 10/10 sur d'autres matchs ; tireur_moyen a 0/0 sur d'autres matchs
+    tirs = pd.DataFrame([
+        *[dict(match_id=f"other_{i}", player_id="tireur_fort", team_id="tx", pen=True, is_goal=True) for i in range(10)],
+        dict(match_id="m1", player_id="tireur_fort", team_id="t_opp1", pen=True, is_goal=False),
+        dict(match_id="m2", player_id="tireur_moyen", team_id="t_opp2", pen=True, is_goal=False),
+    ])
+    res = gardiens._penaltys_gardien(tirs, jm_gk).set_index("player_id").gk_pen_tirs
+    assert res["gk1"] > res["gk2"] > 0.75
