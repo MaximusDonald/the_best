@@ -602,3 +602,14 @@ Demande de Susanoo : un onglet à part, plus de postes, et dire qui mérite le B
 - Cristiano Ronaldo est le meilleur ailier gauche de 2011/12 à 2014/15.
 - Le site a un onglet « Par poste » et un face-à-face entre vote prévu et vote réel pour chaque édition votée.
 - Écarté par Susanoo le 29/12/2026 : ramener les championnats à 34 journées sur 38.
+
+## V3.4-O — Le XI de la saison (règles écrites le 29/12/2026, avant calcul)
+
+Demande de Susanoo : un onze, où un joueur polyvalent peut changer de poste selon la formation ; formation tirée au hasard ou choisie d'après les dix joueurs de champ.
+
+- **Six formations** : 4-3-3, 4-2-3-1, 4-4-2, 4-3-1-2, 3-5-2, 3-4-3. Dans un milieu à quatre, les côtés sont des ailiers ; dans une défense à trois, ce sont les latéraux.
+- **Postes possibles d'un joueur** : ceux où il a joué au moins 20 % de ses minutes de titulaire et au moins 500 minutes (au prorata en cours de saison). Il y est jugé comme les joueurs de ce poste.
+- **Valeur à un poste** : sa note du classement par poste, divisée par l'écart-type du poste, pour que les postes se comparent.
+- **Choix** : pour chaque formation, l'affectation qui donne le total le plus haut aux dix joueurs de champ (calcul exact, pas de choix poste par poste). La formation retenue est celle du meilleur total.
+- **Gardien** : le plus de buts évités, c'est-à-dire la qualité des tirs cadrés subis (xGOT) moins les buts encaissés, hors buts contre son camp, matchs commencés et joués au moins 80 minutes. Chaque compétition est ramenée à zéro en moyenne. Il sert au onze seulement : les gardiens restent hors du mérite.
+- Le classement par poste ne change pas.

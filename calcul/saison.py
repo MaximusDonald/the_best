@@ -375,7 +375,7 @@ def joueurs(brut, mt, s):
     return jm
 
 def tirs(brut, ids):
-    t = pq.read_table(telecharge(brut, "opta_shot_events.parquet", OPTA), columns=["match_id", "player_id", "team_id", "minute", "is_goal", "situation", "xg", "is_own_goal"], filters=[("match_id", "in", ids)]).to_pandas()
+    t = pq.read_table(telecharge(brut, "opta_shot_events.parquet", OPTA), columns=["match_id", "player_id", "team_id", "minute", "is_goal", "situation", "xg", "xgot", "is_own_goal"], filters=[("match_id", "in", ids)]).to_pandas()
     import complements
     t = complements.identifiants(t)
     t["csc"], t["pen"], t["xg"] = t.is_own_goal.fillna(False).astype(bool), t.situation.eq("Penalty"), t.xg.fillna(0)
@@ -716,9 +716,10 @@ def exporte(o, s, dossier, etat, brut, vote=None):
     P = json.loads((dossier / "postes.json").read_text(encoding="utf-8"))
     P["qualites"], P["poids"] = postes.QUALITES, postes.POIDS
     jp = jm[~jm.competition.isin([*AJOUTS.values(), *AUTRES.values()])].reset_index(drop=True)
+    evites = postes.gardiens(tirs(brut, list(set(jp.match_id))), jp)
     jp["dribbles"], jp["dribbles_connus"] = complements.dribbles(brut, jp)
-    rp = postes.classe(jp, ACTIONS, CINQ, MINUTES_PLEINES * o["avancement"], np.random.default_rng(42))
-    P["saisons"][str(s)] = postes.volet_application(rp, noms, ident, o["avancement"])
+    rp, xi = postes.classe(jp, ACTIONS, CINQ, MINUTES_PLEINES * o["avancement"], np.random.default_rng(42))
+    P["saisons"][str(s)] = postes.volet_application(rp, xi, evites[evites.minutes >= MINUTES_PLEINES * o["avancement"]], noms, ident, o["avancement"])
     ecrit("postes.json", P, separators=(",", ":"))
     print("Ecrit :", f"saison_{s}.json,", len(J), "joueurs ; en tete :", ", ".join(f"{j['nom']} {j['score']}" for j in J[:10]))
     for g, v in P["saisons"][str(s)]["postes"].items():

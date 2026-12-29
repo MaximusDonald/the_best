@@ -12,6 +12,37 @@ ATTAQUE = {"Avant-centre", "Ailier gauche", "Ailier droit"}
 COMPO = {"buts": ["npg"], "placement": ["npxg"], "dribble": ["dribbles"], "recuperation": ["tacles", "interceptions", "recuperations"], "relance": ["passes_avant", "entrees_dernier_tiers", "relances_longues"]}
 CONNU = {"npxg": "tirs_xg", "dribbles": "dribbles_connus"}      # mesures absentes de certains matchs : leurs minutes n'y comptent pas
 
+# le onze : dix joueurs de champ par formation, dans l'ordre du terrain
+_quatre = ["Latéral gauche", "Défenseur central", "Défenseur central", "Latéral droit"]
+_trois, _pistons = ["Défenseur central"] * 3, ["Latéral gauche", "Milieu défensif", "Milieu central", "Latéral droit"]
+FORMATIONS = {"4-3-3": [*_quatre, "Milieu central", "Milieu défensif", "Milieu central", "Ailier gauche", "Avant-centre", "Ailier droit"],
+              "4-2-3-1": [*_quatre, "Milieu défensif", "Milieu central", "Ailier gauche", "Milieu offensif", "Ailier droit", "Avant-centre"],
+              "4-4-2": [*_quatre, "Ailier gauche", "Milieu défensif", "Milieu central", "Ailier droit", "Avant-centre", "Avant-centre"],
+              "4-3-1-2": [*_quatre, "Milieu central", "Milieu défensif", "Milieu central", "Milieu offensif", "Avant-centre", "Avant-centre"],
+              "3-5-2": [*_trois, *_pistons, "Milieu offensif", "Avant-centre", "Avant-centre"], "3-4-3": [*_trois, *_pistons, "Ailier gauche", "Avant-centre", "Ailier droit"]}
+PART_POSTE, MINUTES_POSTE = 0.20, 500                        # de quoi dire qu'un joueur sait jouer a un poste
+
+def onze(valeurs):
+    """valeurs : joueur x poste, vide si le joueur n'y joue pas. Meilleure affectation de chaque formation."""
+    from scipy.optimize import linear_sum_assignment
+    M = {}
+    for f, places in FORMATIONS.items():
+        v = valeurs[places].to_numpy(float)
+        i, j = linear_sum_assignment(np.where(np.isnan(v), -1e6, v), maximize=True)
+        o = np.argsort(j)
+        M[f] = {"total": float(v[i, j].sum()), "joueurs": [(valeurs.index[a], places[b], float(v[a, b])) for a, b in zip(i[o], j[o])]}
+    return M
+
+def gardiens(tirs, jm):
+    """Buts evites de chaque gardien : qualite des tirs cadres subis (xGOT) moins les buts encaisses."""
+    g = jm[(jm.position == "Goalkeeper") & (jm.minutes >= 80)][["match_id", "player_id", "team_id", "team_name", "competition", "minutes"]].drop_duplicates(["match_id", "team_id"])
+    t = tirs[~tirs.csc & tirs.xgot.notna()].groupby(["match_id", "team_id"]).agg(xgot=("xgot", "sum"), buts=("is_goal", "sum")).reset_index().rename(columns={"team_id": "tireur"})
+    x = g.merge(t, on="match_id")
+    x = x[x.tireur != x.team_id]
+    x["xgot"] *= x.groupby("competition").buts.transform("sum") / x.groupby("competition").xgot.transform("sum")
+    x["evites"] = x.xgot - x.buts
+    return x.groupby("player_id").agg(club=("team_name", "last"), minutes=("minutes", "sum"), evites=("evites", "sum"), buts=("buts", "sum")).sort_values("evites", ascending=False)
+
 def groupes(m):
     """Poste occupe dans chaque match ; vide pour un remplacant."""
     p, c = m.position, m.position_side.fillna("")
@@ -44,6 +75,9 @@ def classe(jm, actions, ligues, mini, rng):
     base = b[b.competition.isin(ligues)].sort_values("minutes").groupby("player_id").agg(club=("club", "last"), championnat=("competition", "last"))
     base = base.join(b.groupby("player_id")[["minutes", *[k for k in b if k.startswith(("n_", "lig_", "att_"))]]].sum())
     base["groupe"] = groupe.reindex(base.index)
+    u = m[~m.groupe.isin(["", "Gardien"])].pivot_table(index="player_id", columns="groupe", values="minutes", aggfunc="sum").reindex(columns=[*POIDS]).fillna(0)
+    sait = ((u >= MINUTES_POSTE * mini / 1800) & u.ge(PART_POSTE * u.sum(axis=1), axis=0)).reindex(base.index).fillna(False)
+    valeurs = pd.DataFrame(np.nan, index=base.index, columns=[*POIDS])
     def z(v, ref):
         mu, sd = v[ref].mean(), v[ref].std()
         return ((v - mu) / sd).clip(-3, 3) if sd > 0 else v * np.nan
@@ -63,9 +97,12 @@ def classe(jm, actions, ligues, mini, rng):
         return q[[*QUALITES]].apply(lambda v: z(v, ref))
     tout = []
     for gr, poids in POIDS.items():
-        d = base[base.groupe == gr].copy()
-        ref = d.minutes >= mini
+        d = base[(base.groupe == gr) | sait[gr]].copy()
+        ref = (d.minutes >= mini) & (d.groupe == gr)
         q = qualites(d, ref, gr)
+        note = (q[[*QUALITES]].fillna(0) @ pd.Series(poids) / 100 * d.minutes / 3000).where((d.minutes >= mini) & sait[gr].reindex(d.index))
+        valeurs.loc[d.index, gr] = note / note[ref].std()
+        q, ref, d = q[d.groupe == gr], ref[d.groupe == gr], d[d.groupe == gr]
         d = d[["club", "championnat", "groupe", "minutes"]]
         for k in QUALITES:
             v = np.sort(q.loc[ref, k].dropna().to_numpy())
@@ -82,13 +119,17 @@ def classe(jm, actions, ligues, mini, rng):
             T = (-(Q @ (W / W.sum(1, keepdims=True)).T) * jeu[:, None]).argsort(0).argsort(0) + 1
             d.loc[c, "bas"], d.loc[c, "haut"], d.loc[c, "premier"] = np.percentile(T, 10, axis=1), np.percentile(T, 90, axis=1), (T == 1).mean(1)
         tout.append(d)
-    return pd.concat(tout)
+    return pd.concat(tout), onze(valeurs)
 
-def volet_application(r, noms, ident, avancement):
+def volet_application(r, xi, buts_evites, noms, ident, avancement):
     """La partie `saisons[s]` de postes.json. noms : nom affiche ; ident : identifiant des joueurs presents dans la page."""
     ent = lambda v: None if pd.isna(v) else int(round(v))
     notes = lambda x: [ent(x["c_" + k]) for k in QUALITES]
     postes = {g: {"effectif": int(r[r.groupe == g].rang.notna().sum()), "joueurs": [{"id": ident.get(i), "nom": noms[i], "club": x.club, "minutes": ent(x.minutes), "rang": ent(x["rang"]), "bas": ent(x.bas), "haut": ent(x.haut),
               "premier": round(float(x.premier), 3), "qualites": notes(x)} for i, x in r[(r.groupe == g) & (r["rang"] <= 25)].sort_values("rang").iterrows()]} for g in POIDS}
     profils = {ident[i]: {"poste": x.groupe, "rang": ent(x["rang"]), "effectif": int(x.effectif), "qualites": notes(x)} for i, x in r[r.index.isin(ident)].iterrows() if pd.notna(x.c_recuperation)}
-    return {"etat": "complete" if avancement == 1 else "en_cours", "part": round(avancement, 3), "postes": postes, "profils": profils}
+    club, gr = r.club.to_dict(), r.groupe.to_dict()
+    G = [{"id": None, "nom": noms[i], "club": x.club, "poste": "Gardien", "evites": round(float(x.evites), 1), "buts": int(x.buts)} for i, x in buts_evites.head(3).iterrows()]
+    formations = {f: {"total": round(x["total"], 1), "joueurs": [{"id": ident.get(i), "nom": noms[i], "club": club[i], "poste": p, "habituel": gr[i], "valeur": round(v, 2)} for i, p, v in x["joueurs"]]} for f, x in xi.items()}
+    onze_ = {"retenue": max(formations, key=lambda f: xi[f]["total"]), "gardiens": G, "formations": formations}
+    return {"onze": onze_, "etat": "complete" if avancement == 1 else "en_cours", "part": round(avancement, 3), "postes": postes, "profils": profils}
