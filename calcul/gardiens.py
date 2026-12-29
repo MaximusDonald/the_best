@@ -112,7 +112,7 @@ def prepare_gardiens(jm, ctx, tirs_df, s, fac_map, poids_tour_fn, xg_tournois, l
     err_goal = gk.get("errorLeadToGoal", pd.Series(0.0, index=gk.index)).fillna(0.0)
     err_shot = gk.get("errorLeadToShot", pd.Series(0.0, index=gk.index)).fillna(0.0)
     pen_conc_foul = gk.get("penaltyConceded", pd.Series(0.0, index=gk.index)).fillna(0.0)
-    surf_brut = 0.06 * claims + 0.08 * sweeps + 0.10 * smother - 0.85 * err_goal - 0.12 * err_shot - 0.38 * pen_conc_foul
+    surf_brut = 0.015 * claims + 0.02 * sweeps + 0.03 * smother - 0.85 * err_goal - 0.12 * err_shot - 0.38 * pen_conc_foul
     exp_m = (gk.lam_adv * gk.minutes).clip(lower=1.0)
     taux_surf = surf_brut.sum() / max(exp_m.sum(), 1.0)
     gk["gk_surface"] = surf_brut - taux_surf * exp_m
@@ -120,7 +120,7 @@ def prepare_gardiens(jm, ctx, tirs_df, s, fac_map, poids_tour_fn, xg_tournois, l
     # 4. Relance & construction du gardien
     xpass = gk.get("xpass_overperformance", pd.Series(0.0, index=gk.index)).fillna(0.0)
     chain = np.maximum(0.0, gk.get("chain_xg", pd.Series(0.0, index=gk.index)).fillna(0.0))
-    rel_brut = 0.05 * xpass + 0.15 * chain
+    rel_brut = 0.02 * xpass + 0.04 * chain
     taux_rel = rel_brut.sum() / max(gk.minutes.sum(), 1.0)
     gk["gk_relance"] = rel_brut - taux_rel * gk.minutes
 
@@ -128,7 +128,7 @@ def prepare_gardiens(jm, ctx, tirs_df, s, fac_map, poids_tour_fn, xg_tournois, l
     return gk
 
 
-def score_gardiens(gk, mini, tirages, rng, intervalles, centre):
+def score_gardiens(gk, mini, tirages, rng, intervalles, centre, ligues=None):
     """Calcule le classement au merite et les 10 000 tirages Monte-Carlo des gardiens eligibles."""
     if gk.empty:
         return pd.DataFrame(), gk, 0.0
@@ -162,7 +162,7 @@ def score_gardiens(gk, mini, tirages, rng, intervalles, centre):
         rangs[t, np.argsort(-(a_ - a_.mean()))] = np.arange(1, k + 1)
 
     g = d.groupby("player_id")
-    ligue_mask = d.competition.isin(d.competition[d.type == "club"].unique())
+    ligue_mask = d.competition.isin(ligues) if ligues is not None else d.type.eq("club")
     t_gk = pd.DataFrame({
         "poste": "Goalkeeper",
         "championnat": d[ligue_mask].groupby("player_id").competition.last().reindex(ids),

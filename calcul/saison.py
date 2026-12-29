@@ -649,14 +649,12 @@ def prepare(jm, ctx, s, options):
         - 1.00 * d.get("ownGoals", 0.0)
         - 0.85 * d.get("errorLeadToGoal", 0.0)
         - 0.12 * d.get("errorLeadToShot", 0.0)
-        + 0.65 * d.get("clearanceOffLine", 0.0)
-        + 0.25 * d.get("lastManTackle", 0.0)
-        + 0.20 * d.get("sixYardBlock", 0.0)
-        + 0.07 * d.get("blockedScoringAtt", 0.0)
+        + 0.50 * d.get("clearanceOffLine", 0.0)
+        + 0.20 * d.get("lastManTackle", 0.0)
+        + 0.15 * d.get("sixYardBlock", 0.0)
     )
-    exp_def = (ctx.loc[d.index, "lam_adv"] * d.minutes).clip(lower=1.0)
-    taux_prev = prev_brut.groupby(d.sp).sum() / exp_def.groupby(d.sp).sum().clip(lower=1.0)
-    d["prev_net"] = prev_brut - d.sp.map(taux_prev).fillna(0.0) * exp_def
+    taux_prev = prev_brut.groupby(d.sp).sum() / d.minutes.groupby(d.sp).sum().clip(lower=1.0)
+    d["prev_net"] = prev_brut - d.sp.map(taux_prev).fillna(0.0) * d.minutes
 
     # AG-2 : Controle sous pression & valeur defensive ajustee a la possession adverse
     passes_eq = d.groupby(["match_id", "team_id"]).totalPass.transform("sum").clip(lower=1.0)
@@ -682,7 +680,7 @@ def merite(jm, ctx, seg, s, avancement, tirages, rng, options=V1, tirs_df=None):
     x1, noms_c, C = impact(seg, s, mini1)
     d, MOD = prepare(jm, ctx, s, options)
     gk_raw = gardiens.prepare_gardiens(jm, ctx, tirs_df, s, FACTEUR, lambda c, t: POIDS_TOUR[genre(c)][t], XG_TOURNOIS, LIGUES)
-    t_gk, d_gk, moy_gk = gardiens.score_gardiens(gk_raw, mini, tirages, rng, INTERVALLES, CENTRE)
+    t_gk, d_gk, moy_gk = gardiens.score_gardiens(gk_raw, mini, tirages, rng, INTERVALLES, CENTRE, ligues=LIGUES)
     d = d[d.poste.ne("Goalkeeper")]
     tous_champ = d[["match_id", "player_id", "team_id", "date", "competition", "tour", "minutes", "poste"]].assign(apport=apport_match(d).sum(axis=1), avance=d.finalThirdEntries)
     tous_gk = d_gk[["match_id", "player_id", "team_id", "date", "competition", "tour", "minutes", "poste", "apport"]].assign(avance=0.0) if not d_gk.empty else tous_champ.iloc[:0]
