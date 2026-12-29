@@ -5,7 +5,19 @@
   "La Liga": -2.87,
   "Serie A": 2.63,
   "Bundesliga": 2.09,
-  "Ligue 1": -1.08
+  "Ligue 1": -1.08,
+  "Serie A Brésil": -25.0,
+  "Liga Profesional Argentina": -35.0,
+  "Saudi Pro League": -60.0,
+  "MLS": -60.0
+ },
+ "facteur_ligues": {
+  "Liga Portugal": 0.77,
+  "Eredivisie": 0.77,
+  "Serie A Brésil": 0.72,
+  "Liga Profesional Argentina": 0.68,
+  "Saudi Pro League": 0.55,
+  "MLS": 0.55
  },
  "poisson": {
   "club": [

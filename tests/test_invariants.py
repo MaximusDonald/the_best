@@ -185,3 +185,21 @@ def test_modeles_lightgbm_chargent():
               saison.MODELES / "actions_marquer.txt", saison.MODELES / "actions_encaisser.txt"):
         m = lgb.Booster(model_str=f.read_text(encoding="utf-8").replace("\r\n", "\n"))
         assert m.num_trees() > 50
+
+
+def test_ag5_pack_ballon_dor_et_calibrage():
+    """Le Pack Ballon d'Or est configure et calibrage.py estime correctement un ecart de ligue."""
+    import pandas as pd
+    import calibrage
+    for comp in ("MLS", "Saudi Pro League", "Serie A Brésil", "Liga Profesional Argentina", "Copa Libertadores", "AFC Champions League"):
+        assert comp in saison.FACTEUR
+        assert saison.genre(comp) in saison.POIDS_TOUR
+    df = pd.DataFrame([
+        {"player_id": "p1", "saison": 2022, "competition": "Premier League", "minutes": 2500, "apport": 5.0},
+        {"player_id": "p1", "saison": 2023, "competition": "MLS", "minutes": 2500, "apport": 12.0},
+        {"player_id": "p2", "saison": 2022, "competition": "La Liga", "minutes": 2000, "apport": 4.0},
+        {"player_id": "p2", "saison": 2023, "competition": "Premier League", "minutes": 2000, "apport": 3.8},
+    ])
+    res = calibrage.calibre_facteurs_transferts(df, saison.CINQ)
+    assert res["MLS"]["delta_10m"] > 0.5
+    assert 0.35 <= res["MLS"]["facteur"] < 1.0
