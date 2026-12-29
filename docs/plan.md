@@ -555,3 +555,34 @@ Opta n'a aucune feuille de match de FA Cup avant 2016/17. On prend minutes, buts
 - Seules les saisons 2012/13 à 2015/16 changent ; aucun premier ne change et le podium non plus.
 - Plus fortes hausses : Alexis Sánchez 2014/15 (13,4 à 18,8), Mata 2012/13 (23,7 à 26,3), Payet 2015/16 (14,9 à 17,3).
 - Votants : inchangés (3,206).
+
+## V3.4-P — Le Ballon d'Or de chaque poste (règles écrites le 29/12/2026, avant calcul)
+
+Demande de Susanoo : un onglet à part, plus de postes, et dire qui mérite le Ballon d'Or à son poste. **Ce mérite est indépendant du mérite global** : autres qualités, autres poids, comparaison aux seuls joueurs du poste. Le score global ne change pas.
+
+**Neuf postes**, pris dans la composition de chaque match ; un joueur est classé au poste où il a joué le plus.
+
+- Ailier : côté d'une attaque à trois, d'un milieu à quatre, ou « milieu offensif gauche/droit » (4-2-3-1).
+- Latéral : aussi le piston d'une défense à trois. La défense à trois se reconnaît à ses trois défenseurs centraux.
+- Les gardiens restent dehors.
+
+**Sept qualités** : buts (hors penalty), placement (xG des tirs que le joueur obtient, hors penalty), création, dribble (dribbles réussis), relance, récupération, duels. Chacune est comparée à la moyenne de la compétition et de l'équipe, à minutes égales. Championnat, coupes d'Europe et sélections ; cinq grands championnats.
+
+**Poids, notre choix, fixés avant tout calcul**
+
+| Poste | Buts | Placement | Création | Dribble | Relance | Récupération | Duels |
+|---|---|---|---|---|---|---|---|
+| Avant-centre | 35 | 25 | 15 | 5 | 5 | 5 | 10 |
+| Ailier gauche ou droit | 25 | 15 | 30 | 15 | 5 | 7 | 3 |
+| Milieu offensif | 15 | 10 | 35 | 10 | 20 | 7 | 3 |
+| Milieu central | 5 | 5 | 20 | 5 | 35 | 20 | 10 |
+| Milieu défensif | 0 | 0 | 10 | 5 | 35 | 30 | 20 |
+| Latéral gauche ou droit | 0 | 0 | 25 | 10 | 25 | 25 | 15 |
+| Défenseur central | 0 | 0 | 5 | 0 | 30 | 30 | 35 |
+
+- Création d'un attaquant : passes clés, xA et passes décisives (sans les entrées dans la surface, qui avantagent les équipes à passes courtes). Autres postes : passes clés, xA, entrées dans la surface.
+- Duels d'un avant-centre : duels aériens seulement.
+- Mille tirages de poids (± 50 %) donnent la fourchette et la part des tirages où le joueur finit premier.
+- Dribbles absents de la feuille de match : recomptés dans les événements, comme les autres mesures.
+
+**Contrôles** : les nommés au Ballon d'Or, jamais utilisés, doivent rester vers le 81e centile de leur poste ou au-dessus en médiane (valeur de l'ancien classement). On note aussi le rang, chez nous, du joueur le mieux voté de chaque poste. Les poids ne seront pas retouchés pour améliorer ces chiffres.
