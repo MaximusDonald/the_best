@@ -101,10 +101,18 @@
 </main>
 <main id="vuePostes" hidden>
   <section class="cadre choix">
-    <h2>Le Ballon d'Or de chaque poste</h2>
+    <h2 id="postesTitre">Le Ballon d'Or de chaque poste</h2>
     <p class="note" id="postesIntro"></p>
+    <div class="onglets" id="modes" role="group" aria-label="Choisir une vue des postes"><button data-m="postes">Par poste</button><button data-m="onze">XI de la saison</button></div>
   </section>
-  <div class="terrain"><div class="cadre onze" id="onze" role="group" aria-label="Choisir un poste"></div></div>
+  <div class="terrain"><div class="cadre onze" id="onze" role="group" aria-label="Choisir un poste"></div><div class="cadre xi" id="xi" hidden></div></div>
+  <section class="cadre bloc" id="xiDetail" hidden>
+    <h2 id="xiNom"></h2>
+    <div class="onglets" id="formations" role="group" aria-label="Choisir une formation"></div>
+    <p class="note" id="xiNote"></p>
+    <ul class="mouvements" id="xiMouvements"></ul>
+    <p class="note" id="xiGardien"></p>
+  </section>
   <section class="cadre bloc" id="posteDetail">
     <h2 id="posteNom"></h2>
     <p class="note" id="postesNote"></p>
@@ -119,7 +127,8 @@
       <li>Le poids de chaque qualité est notre choix. Pour voir s'il change le résultat, nous refaisons le classement mille fois avec d'autres poids.</li>
       <li>Le placement mesure la qualité des tirs qu'un joueur va chercher. Les appels qui libèrent un coéquipier restent invisibles.</li>
       <li>Championnat, coupes d'Europe et sélections comptent. Les titres, les grands matchs et la force de l'adversaire n'y pèsent pas.</li>
-      <li>Cinq grands championnats seulement, et pas de gardiens.</li>
+      <li>Dans le XI, un joueur peut prendre tout poste où il a joué au moins 20 % de ses minutes et 500 minutes. Il y est jugé comme les autres joueurs de ce poste.</li>
+      <li>Cinq grands championnats seulement. Les gardiens n'ont pas de mérite : celui du XI est choisi sur ses seuls buts évités.</li>
     </ul>
   </section>
 </main>

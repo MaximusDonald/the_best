@@ -256,3 +256,12 @@ button.ligneN:hover{background:var(--voile)}
 .ag{grid-area:ag}.ac{grid-area:ac}.ad{grid-area:ad}.mo{grid-area:mo}.mc{grid-area:mc}.md{grid-area:md}.lg{grid-area:lg}.dc{grid-area:dc}.ld{grid-area:ld}
 .vues{overflow-x:auto;scrollbar-width:none}.vues a{white-space:nowrap;flex:none}
 @media(max-width:700px){.onze{gap:6px 4px;padding-inline:8px}.onze button{padding:8px 4px}.onze small{font-size:13px}.vues{gap:18px}}
+.xi{display:grid;gap:14px;padding-block:24px 28px;scroll-margin-top:12px}
+.ligneXi{display:flex;justify-content:center;align-items:flex-start;gap:4px}
+.ligneXi>*{flex:0 1 25%;border:2px solid transparent;border-radius:6px;background:none;padding:6px 3px;color:inherit;text-align:center;line-height:1.2;min-height:64px}
+.ligneXi button:hover{border-color:rgb(255 255 255/.55)}.ligneXi :focus-visible{outline-color:#fff}
+.ligneXi b{display:block;font-size:clamp(16px,2.4vw,27px);font-weight:800;font-stretch:78%;line-height:1.02;overflow-wrap:break-word;hyphens:auto}
+.ligneXi small{display:block;font-size:13px;margin-top:3px}
+.ligneXi .ailleurs{display:inline-block;background:#fff;color:#121317;border-radius:4px;padding:1px 6px;font-weight:600}
+.mouvements{margin-top:14px;padding-left:20px;display:grid;gap:4px;max-width:66ch}
+@media(max-width:700px){.xi{padding-inline:6px}}

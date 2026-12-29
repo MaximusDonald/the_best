@@ -18,8 +18,8 @@ const CLUB = { "Società Sportiva Lazio S.p.A.": "Lazio", "Associazione Sportiva
 
 const TERRAIN = [["Ailier gauche", "ag"], ["Avant-centre", "ac"], ["Ailier droit", "ad"], ["Milieu offensif", "mo"], ["Milieu central", "mc"], ["Milieu défensif", "md"], ["Latéral gauche", "lg"], ["Défenseur central", "dc"], ["Latéral droit", "ld"]];
 const PLURIEL = { "Ailier gauche": "Ailiers gauches", "Avant-centre": "Avants-centres", "Ailier droit": "Ailiers droits", "Milieu offensif": "Milieux offensifs", "Milieu central": "Milieux centraux", "Milieu défensif": "Milieux défensifs", "Latéral gauche": "Latéraux gauches", "Défenseur central": "Défenseurs centraux", "Latéral droit": "Latéraux droits" };
-let P6 = null, posteVu = "Avant-centre", montresP = 10, montresN = 10;
-let V = "saison", T = {}, D = null, S = null, serveur = false, niveaux = {}, choisis = [], montres = 15, minuteur = 0, demande = 0, essaye = false;
+let P6 = null, posteVu = "Avant-centre", formation = null, montresP = 10, montresN = 10;
+let V = "saison", mode = "postes", T = {}, D = null, S = null, serveur = false, niveaux = {}, choisis = [], montres = 15, minuteur = 0, demande = 0, essaye = false;
 const par = id => D.joueurs.find(j => j.id === id);
 
 /* ---------- données ---------- */
@@ -47,9 +47,10 @@ async function demarre() {
   $("avant").onclick = () => ouvre(S - 1);
   $("apres").onclick = () => ouvre(S + 1);
   await trophees; await postes;
-  const lue = () => { const h = Number(location.hash.replace(/^#(saison|postes)-/, "")); return h >= PREMIERE && h <= DERNIERE ? h : S || DERNIERE; };
+  const lue = () => { const h = Number(location.hash.replace(/^#(saison|postes|onze)-/, "")); return h >= PREMIERE && h <= DERNIERE ? h : S || DERNIERE; };
   const vue = () => {                                        // trois vues : classements d'une saison, postes d'une saison, analyse d'un joueur
-    V = location.hash.startsWith("#analyse") ? "analyse" : location.hash.startsWith("#postes") ? "postes" : "saison";
+    V = location.hash.startsWith("#analyse") ? "analyse" : /^#(postes|onze)/.test(location.hash) ? "postes" : "saison";
+    if (V === "postes") mode = location.hash.startsWith("#onze") ? "onze" : "postes";
     $("page").hidden = V !== "saison"; $("vuePostes").hidden = V !== "postes"; $("analyse").hidden = V !== "analyse"; $("navSaisons").hidden = V === "analyse";
     for (const [b, v] of [["versSaison", "saison"], ["versPostes", "postes"], ["versAnalyse", "analyse"]]) v === V ? $(b).setAttribute("aria-current", "page") : $(b).removeAttribute("aria-current");
     liens();
@@ -59,7 +60,7 @@ async function demarre() {
   addEventListener("hashchange", vue);
   vue();
 }
-const liens = () => { $("versSaison").href = "#saison-" + (S || DERNIERE); $("versPostes").href = $("lienPostes").href = "#postes-" + (S || DERNIERE); };
+const liens = () => { $("versSaison").href = "#saison-" + (S || DERNIERE); $("versPostes").href = `#${mode}-${S || DERNIERE}`; $("lienPostes").href = "#postes-" + (S || DERNIERE); };
 async function ouvre(s) {
   if (s < PREMIERE || s > DERNIERE) return;
   S = s;
@@ -70,14 +71,14 @@ async function ouvre(s) {
     if (oui) $("piste").scrollTo({ left: b.offsetLeft - $("piste").offsetLeft - ($("piste").clientWidth - b.clientWidth) / 2 });
   });
   $("avant").disabled = s === PREMIERE; $("apres").disabled = s === DERNIERE;
-  try { history.replaceState(null, "", `#${V}-${s}`); } catch { }
+  try { history.replaceState(null, "", `#${V === "postes" ? mode : V}-${s}`); } catch { }
   liens();
   $("page").setAttribute("aria-busy", "true");
   if (serveur && niveaux[s] && niveaux[s] !== "complet" && !essaye) prepare(false);
   try {
     const d = await json(serveur && niveaux[s] ? "api/saisons/" + s : "donnees/saison_" + s + ".json");
     if (n !== demande) return;
-    D = d; montres = 15; montresP = 10; montresN = 10;
+    D = d; formation = null; montres = 15; montresP = 10; montresN = 10;
     choisis = D.joueurs.filter(j => j.parcours).slice(0, 3).map(j => j.id);
     dessine();
   } catch (x) {
@@ -339,6 +340,10 @@ const jauges = (poste, q) => { const w = P6.poids[poste];       // les qualités
   return `<span class="jauges">${Object.entries(P6.qualites).map(([k, n], i) => [n, q[i], w[k]]).filter(x => x[2] >= 10 && x[1] != null).sort((a, b) => b[2] - a[2]).map(([n, v]) => `<span class="jauge"><span>${n}</span><span class="fond"><i style="width:${v}%"></i></span><span>${v}</span></span>`).join("")}</span>`; };
 function postes() {
   const s = P6?.saisons[D.saison], cours = D.en_cours;
+  $("modes").querySelectorAll("button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.m === mode); b.onclick = () => { location.hash = `#${b.dataset.m}-${S}`; }; });
+  $("xi").hidden = $("xiDetail").hidden = mode !== "onze" || !s;
+  $("postesTitre").textContent = mode === "onze" ? "Le XI de la saison" : "Le Ballon d'Or de chaque poste";
+  if (mode === "onze") { $("onze").hidden = $("posteDetail").hidden = true; return equipe(s); }
   $("postesIntro").textContent = s ? `Le meilleur joueur de ${D.libelle} à chaque poste${cours ? ", à ce jour" : ""}, jugé sur les qualités de son poste et non sur le classement général. Touche un poste pour voir le classement.` : "Pas encore disponible pour cette saison.";
   $("posteDetail").hidden = $("onze").hidden = !s;
   if (!s) return;
@@ -357,6 +362,27 @@ function postes() {
     return v ? `<button class="ligneP" data-j="${ech(j.id)}">${t}</button>` : `<div class="ligneP">${t}</div>`;
   }).join("");
   $("plusPostes").hidden = L.length <= montresP;
+}
+
+/* ---------- XI de la saison ---------- */
+const LIGNES = { "4-3-3": [[7, 8, 9], [4, 5, 6], [0, 1, 2, 3]], "4-2-3-1": [[9], [6, 7, 8], [4, 5], [0, 1, 2, 3]], "4-4-2": [[8, 9], [4, 5, 6, 7], [0, 1, 2, 3]], "4-3-1-2": [[8, 9], [7], [4, 5, 6], [0, 1, 2, 3]],
+  "3-5-2": [[8, 9], [7], [3, 4, 5, 6], [0, 1, 2]], "3-4-3": [[7, 8, 9], [3, 4, 5, 6], [0, 1, 2]] };
+function equipe(s) {
+  const O = s?.onze;
+  $("postesIntro").textContent = O ? `Les onze meilleurs joueurs de ${D.libelle}${D.en_cours ? ", à ce jour" : ""}, chacun à un poste qu'il a vraiment occupé. Un joueur polyvalent change de poste si l'équipe y gagne.` : "Pas encore disponible pour cette saison.";
+  if (!O) { $("xi").hidden = $("xiDetail").hidden = true; return; }
+  const f = formation || O.retenue, E = O.formations[f], g = O.gardiens[0], tri = Object.entries(O.formations).sort((a, b) => b[1].total - a[1].total);
+  const carte = x => { const id = x.id && par(x.id) ? x.id : null, t = `<b>${ech(x.nom)}</b><small>${ech(CLUB[x.club] || x.club)}</small>${x.habituel && x.habituel !== x.poste ? `<small class="ailleurs">${ech(x.poste)}</small>` : ""}`;
+    return id ? `<button data-j="${ech(id)}">${t}</button>` : `<div>${t}</div>`; };
+  $("xi").innerHTML = [...LIGNES[f].map(l => l.map(i => E.joueurs[i])), g ? [g] : []].map(l => `<div class="ligneXi">${l.map(carte).join("")}</div>`).join("");
+  $("xiNom").textContent = f + (f === O.retenue ? ", la meilleure formation" : "");
+  $("formations").innerHTML = tri.map(([n]) => `<button data-f="${n}" aria-pressed="${n === f}">${n}</button>`).join("") + `<button data-f="">Au hasard</button>`;
+  $("formations").querySelectorAll("button").forEach(b => b.onclick = () => { const L = Object.keys(O.formations).filter(n => n !== f); formation = b.dataset.f || L[Math.floor(Math.random() * L.length)]; equipe(s); $("formations").querySelector(`[data-f="${b.dataset.f ? formation : ""}"]`).focus({ preventScroll: true }); if (innerWidth <= 700) $("xi").scrollIntoView({ behavior: "auto", block: "start" }); });
+  const rang = tri.findIndex(([n]) => n === f) + 1, ecart = tri[0][1].total - (f === O.retenue ? tri[1][1].total : E.total);
+  $("xiNote").textContent = f === O.retenue ? `C'est la formation où les dix joueurs de champ totalisent le plus : ${fr(E.total)} points, ${ecart < .5 ? `à peine plus que le ${tri[1][0]} (${fr(tri[1][1].total)})` : `contre ${fr(tri[1][1].total)} pour le ${tri[1][0]}`}. Un point vaut un écart-type au-dessus de la moyenne du poste.` : `Avec cette formation, les dix joueurs de champ totalisent ${fr(E.total)} points : ${e(rang)} choix sur ${tri.length}, derrière le ${O.retenue} (${fr(tri[0][1].total)}).`;
+  const M = E.joueurs.filter(j => j.habituel !== j.poste), bas = p => p.charAt(0).toLowerCase() + p.slice(1);
+  $("xiMouvements").innerHTML = M.map(j => `<li><b>${ech(j.nom)}</b> joue ${bas(j.poste)} ; son poste le plus fréquent est ${bas(j.habituel)}.</li>`).join("");
+  $("xiGardien").textContent = g ? `Gardien : ${g.nom}. D'après la qualité des tirs cadrés subis, il a évité ${fr(g.evites)} buts. Suivent ${O.gardiens.slice(1).map(x => `${x.nom} (${fr(x.evites)})`).join(" et ")}.` : "";
 }
 
 /* ---------- votants ---------- */

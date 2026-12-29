@@ -603,7 +603,7 @@ Demande de Susanoo : un onglet à part, plus de postes, et dire qui mérite le B
 - Le site a un onglet « Par poste » et un face-à-face entre vote prévu et vote réel pour chaque édition votée.
 - Écarté par Susanoo le 29/12/2026 : ramener les championnats à 34 journées sur 38.
 
-## V3.4-O — Le XI de la saison (règles écrites le 29/12/2026, avant calcul)
+## [x] V3.4-O — Le XI de la saison (règles écrites le 29/12/2026, avant calcul)
 
 Demande de Susanoo : un onze, où un joueur polyvalent peut changer de poste selon la formation ; formation tirée au hasard ou choisie d'après les dix joueurs de champ.
 
@@ -613,3 +613,10 @@ Demande de Susanoo : un onze, où un joueur polyvalent peut changer de poste sel
 - **Choix** : pour chaque formation, l'affectation qui donne le total le plus haut aux dix joueurs de champ (calcul exact, pas de choix poste par poste). La formation retenue est celle du meilleur total.
 - **Gardien** : le plus de buts évités, c'est-à-dire la qualité des tirs cadrés subis (xGOT) moins les buts encaissés, hors buts contre son camp, matchs commencés et joués au moins 80 minutes. Chaque compétition est ramenée à zéro en moyenne. Il sert au onze seulement : les gardiens restent hors du mérite.
 - Le classement par poste ne change pas.
+
+### Résultats (29 décembre 2026)
+
+- Un onze complet pour les seize saisons et les six formations, un joueur ne pouvant occuper qu'une place. Classements par poste strictement inchangés.
+- Formation retenue sur les quinze saisons finies : 4-4-2 (9 fois), 4-2-3-1 (3), 4-3-3 (1), 4-3-1-2 (1), 3-4-3 (1). Les écarts sont souvent minces : le site le dit.
+- La polyvalence joue : De Bruyne milieu offensif (2019/20, 2020/21), Bellingham ailier gauche (2023/24), Valverde latéral droit (2024/25).
+- Gardiens : Keylor Navas 2013/14 évite 18,4 buts, le plus haut total.
