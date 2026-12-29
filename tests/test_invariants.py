@@ -101,3 +101,59 @@ def test_ag1_tours_europe_phase_ligue():
     df = pd.DataFrame(rows)
     tours = saison.tours_europe(df, 2024, "UCL")
     assert (tours == 0).all()
+
+
+def test_ag2_ridge_asymetrique_retrait_prior():
+    """Le retrait analytique du prior personnel reste exact avec REG_ATT != REG_DEF."""
+    rng = np.random.default_rng(7)
+    n_obs, k = 30, 3
+    X_att = rng.normal(size=(n_obs, k))
+    X_def = -rng.normal(size=(n_obs, k))
+    X = np.hstack([X_att, X_def])
+    y = X @ np.array([0.3, -0.1, 0.2, -0.2, 0.1, 0.0]) + rng.normal(scale=0.05, size=n_obs)
+    reg_att, reg_def = 120.0, 180.0
+    A = X.T @ X + np.diag([reg_att] * k + [reg_def] * k)
+    S = np.linalg.inv(A)
+
+    b0_nul = np.zeros(2 * k)
+    b0_fort = np.array([2.0, 0.0, 0.0, -3.0, 0.0, 0.0])
+    b_nul = np.linalg.solve(A, X.T @ y + np.r_[reg_att * b0_nul[:k], reg_def * b0_nul[k:]])
+    b_fort = np.linalg.solve(A, X.T @ y + np.r_[reg_att * b0_fort[:k], reg_def * b0_fort[k:]])
+
+    net_att_nul = b_nul[0] - (S[0, 0] * reg_att * b0_nul[0] + S[0, k] * reg_def * b0_nul[k])
+    net_att_fort = b_fort[0] - (S[0, 0] * reg_att * b0_fort[0] + S[0, k] * reg_def * b0_fort[k])
+    net_def_nul = b_nul[k] - (S[k, 0] * reg_att * b0_nul[0] + S[k, k] * reg_def * b0_nul[k])
+    net_def_fort = b_fort[k] - (S[k, 0] * reg_att * b0_fort[0] + S[k, k] * reg_def * b0_fort[k])
+    assert np.isclose(net_att_nul, net_att_fort, atol=1e-10)
+    assert np.isclose(net_def_nul, net_def_fort, atol=1e-10)
+
+
+def test_ag3_gardiens_merite_unifie():
+    """Le module gardiens produit un classement coherent en unites de buts avec incertitude."""
+    import pandas as pd
+    import gardiens
+    jm = pd.DataFrame([
+        {"match_id": "m1", "player_id": "gk1", "team_id": "t1", "team_name": "C1", "date": pd.Timestamp("2025-02-01"),
+         "competition": "Premier League", "type": "club", "tour": 0, "poste": "Goalkeeper", "minutes": 90.0,
+         "tirs_xg": True, "gsaa": 1.8, "gsaa_minutes": 90.0, "saves": 5.0, "goalsConceded": 0.0, "penGoalsConceded": 0.0,
+         "ownGoalsConceded": 0.0, "penaltyFaced": 1.0, "goodHighClaim": 2.0, "crossNotClaimed": 0.0,
+         "accurateKeeperSweeper": 1.0, "gkSmother": 0.0, "errorLeadToGoal": 0.0, "errorLeadToShot": 0.0,
+         "penaltyConceded": 0.0, "xpass_overperformance": 1.2, "chain_xg": 0.3},
+        {"match_id": "m1", "player_id": "gk2", "team_id": "t2", "team_name": "C2", "date": pd.Timestamp("2025-02-01"),
+         "competition": "Premier League", "type": "club", "tour": 0, "poste": "Goalkeeper", "minutes": 90.0,
+         "tirs_xg": True, "gsaa": -1.2, "gsaa_minutes": 90.0, "saves": 1.0, "goalsConceded": 2.0, "penGoalsConceded": 0.0,
+         "ownGoalsConceded": 0.0, "penaltyFaced": 0.0, "goodHighClaim": 0.0, "crossNotClaimed": 1.0,
+         "accurateKeeperSweeper": 0.0, "gkSmother": 0.0, "errorLeadToGoal": 1.0, "errorLeadToShot": 0.0,
+         "penaltyConceded": 0.0, "xpass_overperformance": -0.5, "chain_xg": 0.0},
+    ])
+    ctx = pd.DataFrame({"enjeu": [0.1, 0.1], "lam_adv": [1.3, 1.3]}, index=jm.index)
+    tirs = pd.DataFrame([
+        {"match_id": "m1", "team_id": "t2", "xgot": 1.8, "is_goal": False, "csc": False, "pen": False},
+        {"match_id": "m1", "team_id": "t1", "xgot": 0.8, "is_goal": True, "csc": False, "pen": False},
+        {"match_id": "m1", "team_id": "t1", "xgot": 0.3, "is_goal": True, "csc": False, "pen": False},
+    ])
+    gk_raw = gardiens.prepare_gardiens(jm, ctx, tirs, 2024, saison.FACTEUR, lambda c, t: 1.0, set(), saison.LIGUES)
+    t_gk, _, _ = gardiens.score_gardiens(gk_raw, 90.0, 200, np.random.default_rng(42), saison.INTERVALLES, saison.CENTRE)
+    assert list(t_gk.index) == ["gk1", "gk2"]
+    assert t_gk.loc["gk1", "score"] > 0 > t_gk.loc["gk2", "score"]
+    assert np.isclose(t_gk["score"].sum(), 0.0, atol=1e-9)

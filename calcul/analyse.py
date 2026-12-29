@@ -19,9 +19,9 @@ COMPETITIONS = [*S.LIGUES, "Ligue des champions", *S.EUROPE.values(), *S.COUPES.
 MESURES = {"passes_cles": "totalAttAssist", "grosses_occasions": "bigChanceCreated", "dernier_tiers": "finalThirdEntries", "surface": "penAreaEntries", "vers_avant": "accurateFwdZonePass",
            "passes": "totalPass", "passes_reussies": "accuratePass", "touches": "touches", "controles_rates": "unsuccessfulTouch", "pertes": "dispossessed", "tacles": "wonTackle", "interceptions": "interception",
            "recuperations": "ballRecovery", "aeriens_gagnes": "aerialWon", "aeriens_perdus": "aerialLost"}
-GROUPE = {"Centre-Forward": "Avant-centre", "Second Striker": "Avant-centre", "Left Winger": "Ailier", "Right Winger": "Ailier", "Left Midfield": "Ailier", "Right Midfield": "Ailier",
+GROUPE = {"Goalkeeper": "Gardien", "Centre-Forward": "Avant-centre", "Second Striker": "Avant-centre", "Left Winger": "Ailier", "Right Winger": "Ailier", "Left Midfield": "Ailier", "Right Midfield": "Ailier",
           "Attacking Midfield": "Milieu offensif", "Central Midfield": "Milieu", "Defensive Midfield": "Milieu", "Centre-Back": "Défenseur central", "Left-Back": "Latéral", "Right-Back": "Latéral"}
-DEFAUT = {"Attack": "Avant-centre", "Midfield": "Milieu", "Defender": "Défenseur central"}
+DEFAUT = {"Goalkeeper": "Gardien", "Attack": "Avant-centre", "Midfield": "Milieu", "Defender": "Défenseur central"}
 QUANTILES = np.linspace(0, 1, 41)
 
 def paquet(i, n):
@@ -34,7 +34,7 @@ def paquet(i, n):
 def lignes(o):
     """Un joueur de champ, un match : resultat, chiffres du joueur, apport sans poids de match."""
     M = o["matchs"].drop_duplicates("match_id").set_index("match_id")
-    j = o["jm"][(o["jm"].minutes > 0) & o["jm"].poste.ne("Goalkeeper")].copy()
+    j = o["jm"][o["jm"].minutes > 0].copy()
     j = j.merge(o["apports"][["match_id", "player_id", "apport"]].drop_duplicates(["match_id", "player_id"]), on=["match_id", "player_id"], how="left")
     m = M.reindex(j.match_id)
     chez = j.domicile.to_numpy(bool)

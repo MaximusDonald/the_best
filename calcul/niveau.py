@@ -38,7 +38,7 @@ def regle(D):
     g = d.groupby("player_id")
     e = d.apport - g.apport.transform("sum") / g.minutes.transform("sum") * d.minutes
     q = g.minutes.transform("sum") >= 3000
-    bruit = {p: float(np.sqrt((e[q & (d.poste == p)] ** 2).sum() / d.minutes[q & (d.poste == p)].sum() * 90)) for p in ("Attack", "Midfield", "Defender")}
+    bruit = {p: float(np.sqrt((e[q & (d.poste == p)] ** 2).sum() / max(d.minutes[q & (d.poste == p)].sum(), 1.0) * 90)) for p in ("Attack", "Midfield", "Defender", "Goalkeeper")}
     r = {"moyenne_par_minute": float(m), "bruit_par_match": bruit}
     FICHIER.write_text(json.dumps(r, indent=1), encoding="utf-8")
     return r
@@ -74,7 +74,7 @@ def volet(etat, d, s, avancement, r):
         g["poste"] = poste.reindex(g.index)
         fait = UNITE * (g.apport / g.minutes - r["moyenne_par_minute"])
         base = v.reindex(g.index).fillna(0.0)
-        z = (fait - base) / (UNITE / 90 * g.poste.map(r["bruit_par_match"]) / np.sqrt(g.minutes / 90))
+        z = (fait - base) / (UNITE / 90 * g.poste.map(r["bruit_par_match"]).fillna(r["bruit_par_match"]["Midfield"]) / np.sqrt(g.minutes / 90))
         gm = g[(g.poste == "Midfield") & (g.minutes >= 270)]
         av = (gm.avance / gm.minutes).rank(ascending=False, method="min")
         for i, x in g.iterrows():
@@ -87,8 +87,8 @@ def volet(etat, d, s, avancement, r):
     for cp, ko, titre in PHASES:
         q = d[d.competition == cp]
         ajoute(q[(q.tour >= 1) == ko], titre, "C1")
-    for cp in TOURNOIS.values():
-        ajoute(d[d.competition == cp], NOM_TOURNOI[cp], "SE")
+    for cp in (*TOURNOIS.values(), "UEFA Nations League", "Coupe du monde des clubs"):
+        ajoute(d[d.competition == cp], NOM_TOURNOI.get(cp, cp), "SE" if cp != "Coupe du monde des clubs" else "SU")
     for L in rdv.values():
         L.sort(key=lambda x: x["date"])
     return {"classement": classement, "courbes": courbes, "rdv": rdv, "poste": poste}

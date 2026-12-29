@@ -20,7 +20,9 @@ FORMATIONS = {"4-3-3": [*_quatre, "Milieu central", "Milieu défensif", "Milieu 
               "4-4-2": [*_quatre, "Ailier gauche", "Milieu défensif", "Milieu central", "Ailier droit", "Avant-centre", "Avant-centre"],
               "4-3-1-2": [*_quatre, "Milieu central", "Milieu défensif", "Milieu central", "Milieu offensif", "Avant-centre", "Avant-centre"],
               "3-5-2": [*_trois, *_pistons, "Milieu offensif", "Avant-centre", "Avant-centre"], "3-4-3": [*_trois, *_pistons, "Ailier gauche", "Avant-centre", "Ailier droit"]}
-PART_POSTE, MINUTES_POSTE = 0.20, 500                        # de quoi dire qu'un joueur sait jouer a un poste
+PART_POSTE, MINUTES_POSTE, VORP_Z0 = 0.20, 500, -1.5                        # de quoi dire qu'un joueur sait jouer a un poste ; plancher VORP pour eviter z < 0 * minutes
+QUALITES_GK = {"arrets": "Arrêts (GSAA)", "penaltys": "Penaltys", "aerien": "Domaine aérien", "balayage": "Sorties / Sweeper", "relance": "Relance", "surete": "Sûreté"}
+POIDS_GK = {"arrets": 40, "penaltys": 10, "aerien": 15, "balayage": 15, "relance": 10, "surete": 10}
 
 def onze(valeurs):
     """valeurs : joueur x poste, vide si le joueur n'y joue pas. Meilleure affectation de chaque formation."""
@@ -64,6 +66,12 @@ def groupes(m):
 def classe(jm, actions, ligues, mini, rng):
     """jm : une ligne par joueur-match. Renvoie une ligne par joueur, avec centiles, rang, fourchette et part des tirages gagnes."""
     m = jm.assign(**{k: jm[v] for k, v in actions.items()}, npg=(jm.buts - jm.penaltys).clip(lower=0), decisives=jm.passes_d)
+    # Ajustement par la possession adverse pour la recuperation defensive
+    passes_eq = m.groupby(["match_id", "team_id"]).passes.transform("sum").clip(lower=1.0)
+    passes_match = m.groupby("match_id").passes.transform("sum").clip(lower=2.0)
+    part_adv = (2.0 * (passes_match - passes_eq) / passes_match).clip(0.4, 1.8)
+    for k in ("tacles", "interceptions", "recuperations"):
+        m[k] = m[k] / part_adv
     m["defis"], m["aeriens"], m["groupe"] = m.tacles_tentes + m.dribbles_subis, m.aeriens_gagnes + m.aeriens_perdus, groupes(m)
     stats = [*actions, "defis", "aeriens", "xa", "npg", "npxg", "decisives", "dribbles"]
     for k in stats:                                          # minutes des matchs ou la mesure existe
@@ -106,8 +114,8 @@ def classe(jm, actions, ligues, mini, rng):
         d = base[(base.groupe == gr) | sait[gr]].copy()
         ref = (d.minutes >= mini) & (d.groupe == gr)
         q = qualites(d, ref, gr)
-        note = (q[[*QUALITES]].fillna(0) @ pd.Series(poids) / 100 * d.minutes / 3000).where((d.minutes >= mini) & sait[gr].reindex(d.index))
-        valeurs.loc[d.index, gr] = note / note[ref].std()
+        note = (np.maximum(0.0, q[[*QUALITES]].fillna(0) @ pd.Series(poids) / 100 - VORP_Z0) * d.minutes / 3000).where((d.minutes >= mini) & sait[gr].reindex(d.index))
+        valeurs.loc[d.index, gr] = note / max(float(note[ref].std()), 1e-6)
         q, ref, d = q[d.groupe == gr], ref[d.groupe == gr], d[d.groupe == gr]
         d = d[["club", "championnat", "groupe", "minutes", "numero"]]
         for k in QUALITES:
@@ -118,14 +126,51 @@ def classe(jm, actions, ligues, mini, rng):
         c = (ref & q[utiles].notna().all(axis=1)).to_numpy()
         d["effectif"], d["rang"], d["bas"], d["haut"], d["premier"], d["score"] = int(c.sum()), np.nan, np.nan, np.nan, np.nan, np.nan
         if c.any():
-            Q, w, jeu = q.loc[c, utiles].to_numpy(), np.array([poids[k] / 100 for k in utiles]), (d.minutes[c] / 3000).to_numpy()      # ce qui depasse la moyenne du poste, fois le temps de jeu
-            d.loc[c, "score"] = (Q @ w) * jeu
-            d.loc[c, "rang"] = pd.Series(-(Q @ w) * jeu).rank(method="first").to_numpy()
+            Q, w, jeu = q.loc[c, utiles].to_numpy(), np.array([poids[k] / 100 for k in utiles]), (d.minutes[c] / 3000).to_numpy()      # VORP au-dessus du niveau de remplacement z0, fois le temps de jeu
+            sc = np.maximum(0.0, Q @ w - VORP_Z0) * jeu
+            d.loc[c, "score"] = sc
+            d.loc[c, "rang"] = pd.Series(-sc).rank(method="first").to_numpy()
             W = w * rng.uniform(0.5, 1.5, (1000, len(w)))
-            T = (-(Q @ (W / W.sum(1, keepdims=True)).T) * jeu[:, None]).argsort(0).argsort(0) + 1
+            T = (-np.maximum(0.0, Q @ (W / W.sum(1, keepdims=True)).T - VORP_Z0) * jeu[:, None]).argsort(0).argsort(0) + 1
             d.loc[c, "bas"], d.loc[c, "haut"], d.loc[c, "premier"] = np.percentile(T, 10, axis=1), np.percentile(T, 90, axis=1), (T == 1).mean(1)
         tout.append(d)
     return pd.concat(tout), onze(valeurs)
+
+def classe_gardiens(jm, tirs_df, mini, rng):
+    """Classement des gardiens par poste (10e onglet) avec 6 qualites et 1 000 tirages de poids."""
+    import gardiens
+    g = jm[jm.position == "Goalkeeper"].copy()
+    if g.empty:
+        return pd.DataFrame()
+    tg = gardiens._tirs_gardien(tirs_df, g)
+    g = g.merge(tg, on=["match_id", "player_id"], how="left")
+    g["arrets"] = np.where(g.xgot_hors_pen.notna(), g.xgot_hors_pen - g.buts_hors_pen.fillna(0.0), g.gsaa.fillna(0.0))
+    g["penaltys"] = 0.76 * g.get("penaltyFaced", pd.Series(0.0, index=g.index)).fillna(0.0) - g.get("penGoalsConceded", pd.Series(0.0, index=g.index)).fillna(0.0)
+    g["aerien"] = g.get("goodHighClaim", pd.Series(0.0, index=g.index)).fillna(0.0) - g.get("crossNotClaimed", pd.Series(0.0, index=g.index)).fillna(0.0)
+    g["balayage"] = g.get("accurateKeeperSweeper", pd.Series(0.0, index=g.index)).fillna(0.0) + g.get("gkSmother", pd.Series(0.0, index=g.index)).fillna(0.0)
+    g["relance"] = g.get("xpass_overperformance", pd.Series(0.0, index=g.index)).fillna(0.0) + 0.5 * g.get("accurateKeeperThrows", pd.Series(0.0, index=g.index)).fillna(0.0)
+    g["surete"] = -(g.get("errorLeadToGoal", pd.Series(0.0, index=g.index)).fillna(0.0) * 3.0 + g.get("errorLeadToShot", pd.Series(0.0, index=g.index)).fillna(0.0) + g.get("penaltyConceded", pd.Series(0.0, index=g.index)).fillna(0.0) * 2.0)
+    b = g.groupby("player_id").agg(club=("team_name", "last"), minutes=("minutes", "sum"), **{k: (k, "sum") for k in QUALITES_GK})
+    b["numero"] = numeros(jm).reindex(b.index)
+    ref = b.minutes >= mini
+    if not ref.any():
+        return pd.DataFrame()
+    q = pd.DataFrame(index=b.index)
+    for k in QUALITES_GK:
+        r90 = b[k] / (b.minutes / 90.0).clip(lower=1.0)
+        mu, sd = r90[ref].mean(), r90[ref].std()
+        q[k] = ((r90 - mu) / sd).clip(-3, 3) if sd > 0 else 0.0
+        v = np.sort(q.loc[ref, k].dropna().to_numpy())
+        b["c_" + k] = np.searchsorted(v, q[k].to_numpy(), side="right") / max(len(v), 1) * 100
+    Q = q.loc[ref, [*QUALITES_GK]].to_numpy()
+    w = np.array([POIDS_GK[k] / 100 for k in QUALITES_GK])
+    jeu = (b.loc[ref, "minutes"] / 3000.0).to_numpy()
+    sc = np.maximum(0.0, Q @ w - VORP_Z0) * jeu
+    b.loc[ref, "score"], b.loc[ref, "rang"], b.loc[ref, "effectif"] = sc, pd.Series(-sc).rank(method="first").to_numpy(), int(ref.sum())
+    W = w * rng.uniform(0.5, 1.5, (1000, len(w)))
+    T = (-np.maximum(0.0, Q @ (W / W.sum(1, keepdims=True)).T - VORP_Z0) * jeu[:, None]).argsort(0).argsort(0) + 1
+    b.loc[ref, "bas"], b.loc[ref, "haut"], b.loc[ref, "premier"] = np.percentile(T, 10, axis=1), np.percentile(T, 90, axis=1), (T == 1).mean(1)
+    return b[ref].sort_values("rang")
 
 def volet_application(r, xi, buts_evites, noms, ident, avancement):
     """La partie `saisons[s]` de postes.json. noms : nom affiche ; ident : identifiant des joueurs presents dans la page."""
@@ -135,7 +180,7 @@ def volet_application(r, xi, buts_evites, noms, ident, avancement):
               "premier": round(float(x.premier), 3), "qualites": notes(x)} for i, x in r[(r.groupe == g) & (r["rang"] <= 25)].sort_values("rang").iterrows()]} for g in POIDS}
     profils = {ident[i]: {"poste": x.groupe, "rang": ent(x["rang"]), "effectif": int(x.effectif), "qualites": notes(x)} for i, x in r[r.index.isin(ident)].iterrows() if pd.notna(x.c_recuperation)}
     club, gr, no = r.club.to_dict(), r.groupe.to_dict(), r.numero.to_dict()
-    G = [{"id": None, "nom": noms[i], "club": x.club, "numero": ent(x.numero), "poste": "Gardien", "evites": round(float(x.evites), 1), "buts": int(x.buts)} for i, x in buts_evites.head(3).iterrows()]
+    G = [{"id": ident.get(i), "nom": noms[i], "club": x.club, "numero": ent(x.numero), "poste": "Gardien", "evites": round(float(x.evites), 1), "buts": int(x.buts)} for i, x in buts_evites.head(3).iterrows()]
     formations = {f: {"total": round(x["total"], 1), "joueurs": [{"id": ident.get(i), "nom": noms[i], "club": club[i], "numero": ent(no[i]), "poste": p, "habituel": gr[i], "valeur": round(v, 2)} for i, p, v in x["joueurs"]]} for f, x in xi.items()}
     onze_ = {"retenue": max(formations, key=lambda f: xi[f]["total"]), "gardiens": G, "formations": formations}
     return {"onze": onze_, "etat": "complete" if avancement == 1 else "en_cours", "part": round(avancement, 3), "postes": postes, "profils": profils}

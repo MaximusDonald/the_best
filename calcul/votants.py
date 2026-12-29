@@ -15,7 +15,7 @@ from saison import AUTRES, CINQ, DONNEES, LIGUES, MODELES, RACINE, nom_complet, 
 EDITIONS = [2017, 2018, 2020, 2021, 2022, 2023, 2024, 2025]     # annee de debut de saison ; pas de Ballon d'Or 2020
 V1 = ["merite", "buts_10", "passes_10", "titre_championnat", "coupe_nationale", "ligue_des_champions", "triple", "matchs_elim_C1", "matchs_elim_selection", "coupe_du_monde", "titre_continental",
       "prix_meilleur_joueur", "meilleur_buteur", "meilleur_passeur", "renommee", "elo_club", "defenseur", "milieu"]
-NOUVEAUX = ["saison_vide", "prix_championnat", "joueur_uefa", "petite_coupe_europe", "record"]
+NOUVEAUX = ["saison_vide", "prix_championnat", "joueur_uefa", "petite_coupe_europe", "record", "est_gardien"]
 CONNUS = json.loads((MODELES / "joueurs_opta.json").read_text(encoding="utf-8"))
 
 def ressemble(a, b, seuil=0.85):
@@ -82,7 +82,7 @@ def tableau(o, s, precedent):
     cl = d[(d.type == "club") & d.competition.isin([*LIGUES, "Ligue des champions"])]
     niveau = pd.Series(np.where(cl.domicile, cl.match_id.map(i.Eh_c), cl.match_id.map(i.Ea_c)), index=cl.index)
     X["elo_club"] = (niveau.groupby(cl.player_id).mean().reindex(t.index) - niveau.mean()).fillna(0) / 100
-    X["defenseur"], X["milieu"] = (t.poste == "Defender").astype(float), (t.poste == "Midfield").astype(float)
+    X["defenseur"], X["milieu"], X["est_gardien"] = (t.poste == "Defender").astype(float), (t.poste == "Midfield").astype(float), (t.poste == "Goalkeeper").astype(float)
     dans = lambda L: X.index.isin(ensemble(L)).astype(float)
     X["prix_meilleur_joueur"], X["prix_championnat"], X["joueur_uefa"], X["record"], buteur = dans(PAL.TOURNOI[s]), dans(PAL.CHAMPIONNAT[s]), dans(PAL.UEFA.get(s, [])), dans(PAL.RECORDS.get(s, [])), dans(PAL.BUTEURS[s])
     titre = X[["titre_championnat", "coupe_nationale", "ligue_des_champions", "petite_coupe_europe", "coupe_du_monde", "titre_continental"]].max(axis=1)
