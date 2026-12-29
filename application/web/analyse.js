@@ -1,7 +1,7 @@
 "use strict";
 /* Analyse d'un joueur. Aucun serveur : les chiffres de chaque match sont prêts, la page additionne ceux de la période choisie. */
 {
-const { $, ech, fr, signe, pct, e, POSTES, VOLETS, CLUB, COMP, courbe, bulle, json } = window.Outils;
+const { $, ech, fr, signe, pct, e, plat, POSTES, VOLETS, CLUB, COMP, courbe, bulle, json } = window.Outils;
 const VIDE = "–", MINI = 450;
 const PAYS = {"Albania":"Albanie", "Algeria":"Algérie", "Argentina":"Argentine", "Australia":"Australie", "Austria":"Autriche", "Belgium":"Belgique", "Benin":"Bénin", "Bolivia":"Bolivie", "Bosnia-Herzegovina":"Bosnie-Herzégovine", "Brazil":"Brésil", "Cabo Verde":"Cap-Vert", "Cameroon":"Cameroun", "Chile":"Chili", "Colombia":"Colombie", "Comoros":"Comores", "Congo DR":"RD Congo", "Croatia":"Croatie", "Czechia":"Tchéquie", "Denmark":"Danemark", "Ecuador":"Équateur", "Egypt":"Égypte", "England":"Angleterre", "Equatorial Guinea":"Guinée équatoriale", "Ethiopia":"Éthiopie", "Finland":"Finlande", "Gambia":"Gambie", "Georgia":"Géorgie", "Germany":"Allemagne", "Guinea":"Guinée", "Guinea-Bissau":"Guinée-Bissau", "Haiti":"Haïti", "Hungary":"Hongrie", "IR Iran":"Iran", "Iceland":"Islande", "Iraq":"Irak", "Italy":"Italie", "Jamaica":"Jamaïque", "Japan":"Japon", "Jordan":"Jordanie", "Korea Republic":"Corée du Sud", "Mauritania":"Mauritanie", "Mexico":"Mexique", "Morocco":"Maroc", "Namibia":"Namibie", "Netherlands":"Pays-Bas", "New Zealand":"Nouvelle-Zélande", "Nigeria":"Nigéria", "North Macedonia":"Macédoine du Nord", "Norway":"Norvège", "Peru":"Pérou", "Poland":"Pologne", "Romania":"Roumanie", "Russia":"Russie", "Saudi Arabia":"Arabie saoudite", "Scotland":"Écosse", "Senegal":"Sénégal", "Serbia":"Serbie", "Slovakia":"Slovaquie", "Slovenia":"Slovénie", "South Africa":"Afrique du Sud", "Spain":"Espagne", "Sudan":"Soudan", "Sweden":"Suède", "Switzerland":"Suisse", "Tanzania":"Tanzanie", "Tunisia":"Tunisie", "Türkiye":"Turquie", "Uganda":"Ouganda", "United States":"États-Unis", "Uzbekistan":"Ouzbékistan", "Wales":"Pays de Galles", "Zambia":"Zambie"};
 const TOUR = { 1: "tour préliminaire", 2: "8e de finale", 3: "quart de finale", 4: "demi-finale", 5: "finale" };
@@ -13,11 +13,10 @@ const FAMILLES = {
   "Sûreté": { precision: ["Passes réussies", 0, "%"], conservation: ["Ballons gardés", 1, "%"] },
   "Défense": { recuperations: ["Récupérations", 1, "par match"], interceptions: ["Interceptions", 1, "par match"], tacles: ["Tacles gagnés", 1, "par match"], aeriens: ["Duels aériens gagnés", 0, "%"] } };
 const FORT = { "Devant le but": "devant le but", "Création": "à la création", "Faire avancer le jeu": "pour faire avancer le jeu", "Sûreté": "pour garder le ballon", "Défense": "dans le travail défensif" };
-let I = null, parId = new Map(), etat = { ids: [], per: null }, J = [], demande = 0, triMatchs = "date", montres = 10;
+let I = null, promIndex = null, parId = new Map(), parNom = new Map(), etat = { ids: [], per: null }, J = [], demande = 0, triMatchs = "date", montres = 10;
 const paquets = new Map();
 
 /* ---------- données ---------- */
-const plat = t => t.toLowerCase().replace(/[øœæđłßı]/g, c => ({ ø: "o", œ: "oe", æ: "ae", đ: "d", ł: "l", ß: "ss", ı: "i" }[c])).normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z0-9]+/g, " ").trim();
 function paquet(id, n) {
   let h = 2166136261;
   for (const c of new TextEncoder().encode(id)) h = Math.imul(h ^ c, 16777619) >>> 0;
@@ -44,11 +43,27 @@ async function joueur(id) {
   }
   return { ...x, S };
 }
-async function index() {
-  if (I) return;
-  I = await json("donnees/joueurs/index.json");
-  I.joueurs = I.joueurs.map(([id, nom, c, poste, debut, fin, min]) => ({ id, nom, club: c, poste, debut, fin, min, q: " " + plat(nom) }));
-  parId = new Map(I.joueurs.map(j => [j.id, j]));
+function index() {
+  if (I) return Promise.resolve();
+  if (!promIndex) promIndex = json("donnees/joueurs/index.json").then(d => {
+    d.joueurs = d.joueurs.map(([id, nom, c, poste, debut, fin, min]) => ({ id, nom, club: c, poste: poste === "nan" ? null : poste, debut, fin, min, q: " " + plat(nom) }));
+    parId = new Map(d.joueurs.map(j => [j.id, j]));
+    parNom = new Map();
+    for (const j of d.joueurs) { const k = plat(j.nom); if (!parNom.has(k)) parNom.set(k, []); parNom.get(k).push(j); }
+    I = d;
+  }).catch(x => { promIndex = null; throw x; });
+  return promIndex;
+}
+function trouveId(nom, clubNom, saison) {
+  if (!I || !nom) return null;
+  const L = parNom.get(plat(nom));
+  if (!L?.length) return null;
+  if (L.length === 1) return L[0].id;
+  const S = saison == null ? L : L.filter(j => j.debut <= saison && saison <= j.fin);
+  if (S.length === 1) return S[0].id;
+  const pool = S.length ? S : L, c = clubNom ? plat(club(clubNom)) : "";
+  if (c) { const C = pool.filter(j => plat(club(j.club)) === c); if (C.length === 1) return C[0].id; }
+  return null;
 }
 
 /* ---------- période ---------- */
@@ -268,7 +283,7 @@ function cherche(t) {
   const propose = () => {
     if (!I) return;
     R = cherche(C.value); vu = R.length ? 0 : -1;
-    L.innerHTML = R.length ? R.map((j, i) => `<li role="option" id="aO${k}_${i}" data-i="${i}">${ech(j.nom)}<small>${ech([club(j.club), POSTES[j.poste], j.debut === j.fin ? `${j.debut}/${j.debut - 1999}` : `${j.debut} à ${j.fin + 1}`].join(", "))}</small></li>`).join("") : `<li class="rien">Aucun joueur suivi à ce nom. Les gardiens ne sont pas évalués.</li>`;
+    L.innerHTML = R.length ? R.map((j, i) => `<li role="option" id="aO${k}_${i}" data-i="${i}">${ech(j.nom)}<small>${ech([club(j.club), POSTES[j.poste], j.debut === j.fin ? `${j.debut}/${j.debut - 1999}` : `${j.debut} à ${j.fin + 1}`].filter(Boolean).join(", "))}</small></li>`).join("") : `<li class="rien">Aucun joueur suivi à ce nom. Les gardiens ne sont pas évalués.</li>`;
     L.hidden = !C.value.trim(); C.setAttribute("aria-expanded", String(!L.hidden)); marque();
   };
   C.addEventListener("input", () => { propose(); if (!C.value.trim() && k === 1 && etat.ids[1]) { etat.ids[1] = null; montre(); } });
@@ -292,6 +307,8 @@ $("aResultat").addEventListener("click", ev => {
   if (t || q) $("aMatchs").outerHTML = matchs();
 });
 window.Analyse = {
+  index,
+  trouveId,
   redessine: () => J.length && courbes(),
   async ouvre() {
     const n = ++demande;

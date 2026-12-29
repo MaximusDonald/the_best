@@ -1,8 +1,10 @@
 # Collecte (notebook 01)
 kagglehub
+numpy
 pandas>=2.0
 pyarrow
 requests
-# Modeles (notebooks suivants)
+# Modeles et calcul (notebooks suivants et scripts calcul/)
+scipy
 scikit-learn
 lightgbm

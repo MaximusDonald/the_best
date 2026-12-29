@@ -1,14 +1,17 @@
-# Bouton "Run workflow", chaque lundi soir, ou quand le modele change. Refait la saison en cours ; refait les seize saisons si le modele a change.
+# Bouton "Run workflow", chaque lundi soir, ou quand le modele change. Refait la saison en cours ; refait toutes les saisons si le modele a change.
 name: Mise a jour de la saison
 on:
   workflow_dispatch:
+    inputs:
+      saison:
+        description: "Saison a recalculer (ex. 2026 ; vide = saison en cours)"
+        required: false
+        default: ""
   schedule:
     - cron: "17 17 * * 1"        # lundi, 17 h 17 UTC : la source a eu le temps d'integrer le week-end
   push:
     branches: [main]
     paths: ["calcul/**", "modeles/**", "donnees/**", ".github/workflows/saison.yml"]
-env:
-  SAISON: "2026"                 # annee de debut ; a changer en aout 2027
 concurrency:
   group: saison
 permissions:
@@ -30,11 +33,14 @@ jobs:
           cache-dependency-path: calcul/requirements.txt
       - run: pip install -r calcul/requirements.txt
       - name: Calcul
+        env:
+          SAISON_INPUT: ${{ inputs.saison }}
         run: |
+          SAISON="${SAISON_INPUT:-$(python -c 'from datetime import datetime, timezone; d = datetime.now(timezone.utc); print(d.year - (d.month < 8))')}"
           cp -r application/web/donnees "$RUNNER_TEMP/avant"
           mkdir -p "$RUNNER_TEMP/brut"
           if python calcul/empreinte.py; then
-            python calcul/saison.py $SAISON --brut "$RUNNER_TEMP/brut"
+            python calcul/saison.py "$SAISON" --brut "$RUNNER_TEMP/brut"
           else
             python calcul/toutes.py --brut "$RUNNER_TEMP/brut" --cache "$RUNNER_TEMP/cache"
           fi

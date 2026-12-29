@@ -4,6 +4,7 @@ Projet personnel : classer les meilleurs footballeurs d'une saison selon leur
 contribution mesurée, puis comparer ce classement aux votes du Ballon d'Or.
 
 - [Règles et architecture](docs/architecture.md)
+- [Analyse complète et pistes d'évolution](docs/analyse_complete.md)
 - [Application « Mérite ou vote »](application/README.md)
 - [Résultats de la v1](docs/resultats_v1.md)
 - [Plan de la suite](docs/plan.md)

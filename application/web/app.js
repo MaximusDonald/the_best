@@ -6,21 +6,23 @@ const fr = (v, d = 1) => (Math.abs(v) < .5 / 10 ** d ? 0 : Number(v)).toLocaleSt
 const signe = v => (v >= .05 ? "+" : "") + fr(v);
 const pct = v => v > 0 && v < 0.01 ? "< 1 %" : Math.round(v * 100) + " %";
 const e = n => n === 1 ? "1er" : n + "e";
+const plat = t => String(t ?? "").toLowerCase().replace(/[øœæđłßı]/g, c => ({ ø: "o", œ: "oe", æ: "ae", đ: "d", ł: "l", ß: "ss", ı: "i" }[c])).normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z0-9]+/g, " ").trim();
 const POSTES = { Attack: "Attaquant", Midfield: "Milieu", Defender: "Défenseur" };
 const VOLETS = { finition: "Finition", creation: "Création", construction: "Construction", penaltys: "Penaltys tirés et obtenus", impact: "Impact d'équipe" };
 const CRITERES = { matchs_elim_selection: "4 matchs à élimination directe en sélection", prix_meilleur_joueur: "Meilleur joueur d'un tournoi", ligue_des_champions: "Ligue des champions gagnée",
   elo_club: "Club plus fort de 100 points Elo", coupe_du_monde: "Coupe du monde gagnée", titre_continental: "Titre continental", buts_10: "10 buts de plus", renommee: "Renommée (votes précédents)",
   matchs_elim_C1: "7 matchs à élimination directe en C1", merite: "Meilleur score au mérite", meilleur_passeur: "Meilleur passeur du championnat", passes_10: "10 passes décisives de plus" };
 const COMP = { C1: "Ligue des champions", CM: "Coupe du monde", CH: "Championnat", SE: "Sélection", CN: "Coupe nationale", SU: "Supercoupe", EU: "Autre coupe d'Europe" };
-const PREMIERE = 2011, DERNIERE = 2026;
+let PREMIERE = 2011, DERNIERE = 2026;
 
 const CLUB = { "Società Sportiva Lazio S.p.A.": "Lazio", "Associazione Sportiva Roma": "AS Roma" };
 
 const TERRAIN = [["Ailier gauche", "ag"], ["Avant-centre", "ac"], ["Ailier droit", "ad"], ["Milieu offensif", "mo"], ["Milieu central", "mc"], ["Milieu défensif", "md"], ["Latéral gauche", "lg"], ["Défenseur central", "dc"], ["Latéral droit", "ld"]];
 const PLURIEL = { "Ailier gauche": "Ailiers gauches", "Avant-centre": "Avants-centres", "Ailier droit": "Ailiers droits", "Milieu offensif": "Milieux offensifs", "Milieu central": "Milieux centraux", "Milieu défensif": "Milieux défensifs", "Latéral gauche": "Latéraux gauches", "Défenseur central": "Défenseurs centraux", "Latéral droit": "Latéraux droits" };
 let P6 = null, posteVu = "Avant-centre", formation = null, montresP = 10, montresN = 10;
-let V = "saison", mode = "postes", T = {}, D = null, S = null, serveur = false, niveaux = {}, choisis = [], montres = 15, minuteur = 0, demande = 0, essaye = false;
+let V = "saison", mode = "postes", T = {}, D = null, S = null, choisis = [], montres = 15, demande = 0;
 const par = id => D.joueurs.find(j => j.id === id);
+const lienId = (x, s = D?.saison) => x?.id ?? window.Analyse?.trouveId?.(x?.nom, x?.club, s) ?? null;
 
 /* ---------- données ---------- */
 async function json(url, options) {
@@ -29,15 +31,13 @@ async function json(url, options) {
   return r.json();
 }
 async function demarre() {
+  const manifeste = json("donnees/manifeste.json").then(m => {
+    const ks = Object.keys(m?.saisons || {}).map(Number).filter(Number.isFinite);
+    if (ks.length) { PREMIERE = Math.min(...ks); DERNIERE = Math.max(...ks); }
+  }).catch(() => { });
   const trophees = json("donnees/trophees.json").then(t => { T = t; }).catch(() => { });
   const postes = json("donnees/postes.json").then(p => { P6 = p; }).catch(() => { });
-  try {
-    const r = await json("api/saisons");
-    serveur = true;
-    r.saisons.forEach(s => niveaux[s.saison] = s.niveau);
-    essaye = r.tache.etat === "echouee";
-    if (r.tache.etat === "en_cours" || essaye) suivre(r.tache);
-  } catch { serveur = false; }                              // sans serveur : résultats enregistrés avec la page
+  await manifeste;
   for (let s = PREMIERE; s <= DERNIERE; s++) {
     const b = document.createElement("button");
     b.textContent = s + "/" + (s - 1999); b.dataset.s = s;
@@ -59,6 +59,7 @@ async function demarre() {
   };
   addEventListener("hashchange", vue);
   vue();
+  window.Analyse?.index?.().then(() => { if (D && V !== "analyse") dessine(); }).catch(() => { });
 }
 const liens = () => { $("versSaison").href = "#saison-" + (S || DERNIERE); $("versPostes").href = `#${mode}-${S || DERNIERE}`; $("lienPostes").href = "#postes-" + (S || DERNIERE); };
 async function ouvre(s) {
@@ -74,9 +75,8 @@ async function ouvre(s) {
   try { history.replaceState(null, "", `#${V === "postes" ? mode : V}-${s}`); } catch { }
   liens();
   $("page").setAttribute("aria-busy", "true");
-  if (serveur && niveaux[s] && niveaux[s] !== "complet" && !essaye) prepare(false);
   try {
-    const d = await json(serveur && niveaux[s] ? "api/saisons/" + s : "donnees/saison_" + s + ".json");
+    const d = await json("donnees/saison_" + s + ".json");
     if (n !== demande) return;
     D = d; formation = null; montres = 15; montresP = 10; montresN = 10;
     choisis = D.joueurs.filter(j => j.parcours).slice(0, 3).map(j => j.id);
@@ -85,39 +85,9 @@ async function ouvre(s) {
     if (n !== demande) return;
     D = null;
     document.querySelectorAll("#page .bloc:not(.limites), #posteDetail").forEach(b => b.hidden = true);
-    $("duel").innerHTML = `<div class="camp merite"><p class="quoi">Au mérite</p><p class="pied"><b>Pas encore de résultat</b>${serveur ? "Il s'affichera ici dès la fin du calcul." : ech(x.message)}</p></div><div class="camp vote"><p class="quoi">Au vote</p></div>`;
+    $("duel").innerHTML = `<div class="camp merite"><p class="quoi">Au mérite</p><p class="pied"><b>Pas encore de résultat</b>${ech(x.message)}</p></div><div class="camp vote"><p class="quoi">Au vote</p></div>`;
   }
   $("page").setAttribute("aria-busy", "false");
-}
-
-/* ---------- préparation en arrière-plan ---------- */
-async function prepare(relancer) {
-  try { suivre(await json(`api/saisons/${S}/preparation${relancer ? "?relancer=true" : ""}`, { method: "POST" })); }
-  catch (x) { $("tache").hidden = false; $("tache").innerHTML = `<div class="cadre">Le serveur ne répond pas (${ech(x.message)}). Recharge la page pour réessayer.</div>`; }
-}
-async function suivre(t) {
-  clearTimeout(minuteur);
-  const b = $("tache");
-  if (t.etat === "inactive") { b.hidden = true; return; }
-  if (t.etat === "terminee") {
-    if (Object.values(niveaux).some(n => n !== "complet")) {
-      for (const s in niveaux) niveaux[s] = "complet";
-      ouvre(S);
-    }
-    b.hidden = true; return;
-  }
-  const ouvert = b.querySelector("details")?.open, m = Math.floor(t.duree / 60);
-  essaye = t.etat === "echouee";
-  b.hidden = false;
-  b.innerHTML = `<div class="cadre">${essaye ? `<strong>La préparation s'est arrêtée.</strong> ${ech(t.erreur)}` :
-    `<strong>Les données complètes se préparent en arrière-plan</strong>, depuis ${m ? m + " min" : t.duree + " s"}. Tu peux continuer à naviguer. Ce calcul n'a lieu qu'une fois et sert pour toutes les saisons.`}
-    <ol>${t.etapes.map(x => `<li class="${x.etat}">${ech(x.titre)}${x.etat === "en_cours" && t.message ? `<br>${ech(t.message)}` : ""}</li>`).join("")}</ol>
-    ${essaye ? `<button class="bouton" id="relance">Relancer la préparation</button>` : ""}
-    <details${ouvert ? " open" : ""}><summary>Voir le journal</summary><pre>${ech(t.journal.join("\n"))}</pre></details></div>`;
-  if (essaye) $("relance").onclick = () => prepare(true);
-  else minuteur = setTimeout(async () => {
-    try { suivre(await json("api/tache")); } catch { minuteur = setTimeout(() => suivre(t), 8000); }
-  }, 3000);
 }
 
 /* ---------- affichage ---------- */
@@ -132,10 +102,10 @@ function dessine() {
 }
 const voix = (v, seul) => D.vote === "fifa" ? fr(v, v < 1 ? 2 : 1) + " %" + (seul ? "" : " des votes") : v.toLocaleString("fr-FR") + (seul ? "" : " points");
 function duel() {
-  const a = D.joueurs[0], o = D.officiel[0], v = o && o.id != null ? par(o.id) : null;
+  const a = D.joueurs[0], o = D.officiel[0], v = o && o.id != null ? par(o.id) : null, oid = o ? (v?.id ?? lienId(o)) : null;
   const m = D.joueurs.filter(j => j.rang_votants).sort((x, y) => x.rang_votants - y.rang_votants)[0];
   const cote = o ? `<p class="quoi">Au vote, Ballon d'Or ${D.edition}</p>
-      ${v ? `<button class="qui" data-j="${ech(v.id)}">${ech(o.nom)}</button>` : `<p class="qui">${ech(o.nom)}</p>`}
+      ${oid ? `<button class="qui" data-j="${ech(oid)}">${ech(o.nom)}</button>` : `<p class="qui">${ech(o.nom)}</p>`}
       <p class="pied"><b>${voix(o.points)}</b>${v ? e(v.rang) + " au mérite" : D.niveau === "complet" || o.evalue === false ? "Non évalué par le modèle" : "Hors de notre top 10 au mérite"}</p>`
     : D.en_cours ? `<p class="quoi">Au vote, Ballon d'Or ${D.edition}</p><p class="qui">À venir</p><p class="pied">Le vote aura lieu après la saison</p>`
     : `<p class="quoi">Au vote</p><p class="qui">Édition annulée</p><p class="pied">${m ? `<b>${ech(m.nom)}</b>favori de nos votants simulés, avec ${pct(m.part_votants)} des votes` : "Aucun Ballon d'Or n'a été remis pour cette saison"}</p>`;
@@ -194,7 +164,7 @@ function faceVotes() {
   const v = R[0].id != null && par(R[0].id), n = P.filter(j => R.some(o => o.id === j.id)).length;
   $("votesNote").textContent = `À gauche, le vote que notre modèle attendait, d'après la saison, les titres et la renommée. À droite, le vrai. ${v && v.rang_votants === 1 ? `Il avait le bon vainqueur, ${v.nom}` : v && v.rang_votants ? `Il attendait ${P[0].nom} ; le vainqueur, ${v.nom}, était prévu ${e(v.rang_votants)}` : `Il attendait ${P[0].nom} ; le vainqueur, ${R[0].nom}, n'est pas évalué`}, et ${n} des dix premiers.`;
   duo($("faceVotes"), P.map(j => ({ nom: j.nom, id: j.id, sous: `${pct(j.part_votants)}, ${j.rang_officiel ? e(j.rang_officiel) + " en réalité" : "non nommé"}` })),
-    R.map(o => { const j = o.id != null && par(o.id); return { nom: o.nom, id: j ? o.id : null, sous: voix(o.points).replace(" points", " pts").replace(" des votes", "") + (j ? j.rang_votants ? `, prévu ${e(j.rang_votants)}` : "" : ", non évalué") }; }), ["Vote prévu", "Vote réel"], ["--gris", "--mOr"]);
+    R.map(o => { const j = o.id != null && par(o.id); return { nom: o.nom, id: j ? o.id : lienId(o), sous: voix(o.points).replace(" points", " pts").replace(" des votes", "") + (j ? j.rang_votants ? `, prévu ${e(j.rang_votants)}` : "" : ", non évalué") }; }), ["Vote prévu", "Vote réel"], ["--gris", "--mOr"]);
   $("votesLegende").textContent = statutVotants() + " Les gardiens et les joueurs d'autres championnats ne sont pas évalués.";
 }
 function face() {
@@ -204,13 +174,13 @@ function face() {
   const cr = D.votants.correlation_merite;
   $("ecartsNote").textContent = `Joueurs présents dans les deux top 10 : ${g.filter(j => d.some(o => o.id === j.id)).length}. Un trait relie chacun d'eux ; touche un nom pour ouvrir sa fiche.`;
   duo($("face"), g.map(j => ({ nom: j.nom, id: j.id, sous: D.officiel.length && !j.rang_officiel ? "non nommé" : e(j.rang_officiel) + " du vote" })), d.map(o => { const j = o.id != null && par(o.id);
-    return { nom: o.nom, id: j ? o.id : null, sous: j ? e(j.rang) + " au mérite" : D.niveau === "complet" || o.evalue === false ? "non évalué" : "hors de notre top 10" }; }), ["Mérite", `Ballon d'Or ${D.edition}`], ["--mBleu", "--mOr"]);
+    return { nom: o.nom, id: j ? o.id : lienId(o), sous: j ? e(j.rang) + " au mérite" : D.niveau === "complet" || o.evalue === false ? "non évalué" : "hors de notre top 10" }; }), ["Mérite", `Ballon d'Or ${D.edition}`], ["--mBleu", "--mOr"]);
   $("faceLegende").textContent = "Un milieu ou un défenseur bien plus haut au vote n'est pas forcément surcoté : notre modèle voit mal le travail défensif." +
     (cr != null ? ` Accord entre les deux classements, parmi les nommés : ${fr(cr, 2)} sur 1.` : "");
 }
 
 /* ---------- film de la saison ---------- */
-window.Outils = { $, ech, fr, signe, pct, e, POSTES, VOLETS, CLUB, COMP, courbe, bulle, json };
+window.Outils = { $, ech, fr, signe, pct, e, plat, POSTES, VOLETS, CLUB, COMP, courbe, bulle, json };
 function parcours() {
   const reste = D.joueurs.filter(j => j.parcours && !choisis.includes(j.id));
   $("puces").innerHTML = choisis.map((id, k) => `<button class="puce" style="--c:var(--j${k})" data-x="${ech(id)}" aria-label="Retirer ${ech(par(id).nom)}"><i></i>${ech(par(id).nom)} <b>×</b></button>`).join("") +
@@ -297,11 +267,11 @@ function niveauListe() {
   const max = L[0].niveau;
   $("niveauNote").textContent = `Le mérite juge la saison. Le niveau offensif dit ce que vaut un joueur ${D.en_cours ? "aujourd'hui" : "à la fin de la saison"} devant le but et à la passe, avec une mémoire d'environ un an et demi : le passé récent compte plus que l'ancien. La défense n'y est pas. Il se lit en buts et passes de plus qu'un joueur moyen à son poste, pour 10 matchs.`;
   $("niveaux").innerHTML = L.slice(0, montresN).map(x => {
-    const j = x.id != null && par(x.id), d = x.debut == null ? null : x.niveau - x.debut;
+    const j = x.id != null && par(x.id), id = x.id ?? lienId(x), d = x.debut == null ? null : x.niveau - x.debut;
     const t = `<span class="n">${x.rang}</span><span class="j">${ech(x.nom)}<small>${ech([POSTES[x.poste], CLUB[x.club] || x.club].filter(Boolean).join(", "))}</small></span>
       <span class="v"><i style="width:${Math.max(0, x.niveau / max * 70)}%"></i>${signe(x.niveau)}</span>
       <span class="ev">${d == null ? "" : Math.abs(d) < .3 ? "Stable depuis août" : `${signe(d)} depuis août`}${j ? `, ${e(j.rang)} au mérite` : ""}</span>`;
-    return j ? `<button class="ligneN" data-j="${ech(x.id)}">${t}</button>` : `<div class="ligneN">${t}</div>`;
+    return id ? `<button class="ligneN" data-j="${ech(id)}">${t}</button>` : `<div class="ligneN">${t}</div>`;
   }).join("");
   $("plusNiveaux").hidden = L.length <= montresN;
 }
@@ -358,9 +328,9 @@ function postes() {
     (o ? ` Au vrai Ballon d'Or, le mieux voté de ce poste est ${o.nom}, ${e(o.rang)}${o.id === a.id ? "" : ro.rang ? ` : il est ${e(ro.rang)} ici` : ""}.` : D.officiel.length ? " Aucun joueur de ce poste n'était nommé au vrai Ballon d'Or." : "") +
     ` Ce qui compte le plus : ${w.join(", ")}. Une note de 90 veut dire : mieux que 90 % des joueurs du poste.`;
   $("postes").innerHTML = L.slice(0, montresP).map(j => {
-    const v = j.id && par(j.id), off = v && v.rang_officiel;
+    const v = j.id && par(j.id), id = j.id ?? lienId(j), off = v && v.rang_officiel;
     const t = `<span class="n">${j.rang}</span><span class="j">${ech(j.nom)}<small>${ech([CLUB[j.club] || j.club, j.minutes.toLocaleString("fr-FR") + " min"].join(", "))}<br>${j.bas === j.haut ? `${e(j.bas)} dans presque tous les calculs` : `Entre ${e(j.bas)} et ${e(j.haut)} selon les poids`}${off ? `<br>${e(off)} au Ballon d'Or` : ""}</small></span>${jauges(posteVu, j.qualites)}`;
-    return v ? `<button class="ligneP" data-j="${ech(j.id)}">${t}</button>` : `<div class="ligneP">${t}</div>`;
+    return id ? `<button class="ligneP" data-j="${ech(id)}">${t}</button>` : `<div class="ligneP">${t}</div>`;
   }).join("");
   $("plusPostes").hidden = L.length <= montresP;
 }
@@ -392,7 +362,7 @@ function equipe(s) {
   $("postesIntro").textContent = O ? `Les onze meilleurs joueurs de ${D.libelle}${D.en_cours ? ", à ce jour" : ""}, chacun à un poste qu'il a vraiment occupé. Un joueur polyvalent change de poste si l'équipe y gagne.` : "Pas encore disponible pour cette saison.";
   if (!O) { $("xi").hidden = $("xiDetail").hidden = true; return; }
   const f = formation || O.retenue, E = O.formations[f], g = O.gardiens[0], tri = Object.entries(O.formations).sort((a, b) => b[1].total - a[1].total), bas = p => p.charAt(0).toLowerCase() + p.slice(1);
-  const X = [...(g ? [{ ...g, place: [0, .035], but: true }] : []), ...E.joueurs.map((j, i) => ({ ...j, place: PLACES[f][i] }))].map(x => ({ ...x, cle: x.nom + "|" + x.club, id: x.id && par(x.id) ? x.id : null, bouge: x.habituel && x.habituel !== x.poste }));
+  const X = [...(g ? [{ ...g, place: [0, .035], but: true }] : []), ...E.joueurs.map((j, i) => ({ ...j, place: PLACES[f][i] }))].map(x => ({ ...x, cle: x.nom + "|" + x.club, id: x.id ?? lienId(x), bouge: x.habituel && x.habituel !== x.poste }));
   $("formations").innerHTML = tri.map(([n]) => `<button data-f="${n}" aria-pressed="${n === f}">${n}</button>`).join("") + `<button data-f="">Au hasard</button>`;
   $("formations").querySelectorAll("button").forEach(b => b.onclick = () => { const L = Object.keys(O.formations).filter(n => n !== f); formation = b.dataset.f || L[Math.floor(Math.random() * L.length)]; equipe(s); $("formations").querySelector(`[data-f="${b.dataset.f ? formation : ""}"]`).focus({ preventScroll: true }); });
   // le terrain : un joueur gardé d'une formation à l'autre se déplace, les autres entrent ligne par ligne
@@ -408,7 +378,7 @@ function equipe(s) {
     const de = connu && [parseFloat(connu.style.left) - gx, parseFloat(connu.style.top) - y];
     connu ? connu.replaceWith(n) : boite.append(n);
     if (calme) return;
-    if (de) n.animate([{ translate: `${de[0]}px ${de[1]}px` }, { translate: "0 0" }], { duration: 650, easing: "cubic-bezier(.3,.8,.3,1)" });
+    if (de) { if (Math.abs(de[0]) > .5 || Math.abs(de[1]) > .5) n.animate([{ translate: `${de[0]}px ${de[1]}px` }, { translate: "0 0" }], { duration: 650, easing: "cubic-bezier(.3,.8,.3,1)" }); }
     else n.animate([{ opacity: 0, translate: "0 34px" }, { opacity: 1, translate: "0 0" }], { duration: 420, delay: neuf ? x.place[1] * 1300 : 250, fill: "backwards", easing: "ease-out" });
   });
   presente = String(D.saison);
@@ -445,7 +415,7 @@ function palmares(j) {
 }
 function fiche(id) {
   const j = par(id);
-  if (!j) return;
+  if (!j) { if (id) location.hash = `#analyse/${encodeURIComponent(id)}//${D?.saison || ""}`; return; }
   const c = [["Score au mérite", fr(j.score)], ["Chances d'être 1er", pct(j.p1)], j.p10 != null && ["Chances d'être dans les 10", pct(j.p10)], j.fourchette && ["Rang probable", j.fourchette[0] === j.fourchette[1] ? e(j.fourchette[0]) : `${j.fourchette[0]} à ${j.fourchette[1]}`],
     j.minutes != null && ["Minutes", j.minutes.toLocaleString("fr-FR")], j.buts != null && ["Buts" + (j.penaltys ? `, dont ${j.penaltys} penaltys` : ""), j.buts], j.passes != null && ["Passes décisives", j.passes],
     D.officiel.length && ["Rang au Ballon d'Or", j.rang_officiel ? e(j.rang_officiel) : "Non nommé"], j.points > 0 && [D.vote === "fifa" ? "Part des votes" : "Points reçus", voix(j.points, true)], j.rang_votants && ["Rang prévu au vote", e(j.rang_votants)]].filter(Boolean);
