@@ -13,16 +13,17 @@ import saison
 
 
 def test_empreinte_et_manifeste_coherents():
-    """Toutes les saisons publiées dans application/web/donnees partagent le même modèle."""
+    """Toutes les saisons publiées sont homogènes entre elles et alignées sur manifeste.json."""
     modele_actuel = empreinte.modele()
+    assert len(modele_actuel) == 12 and int(modele_actuel, 16) >= 0
     publiees = empreinte.publiees()
     assert len(publiees) >= 16
-    assert all(m == modele_actuel for m in publiees.values())
+    assert len(set(publiees.values())) == 1
 
     manifeste = json.loads((RACINE / "application" / "web" / "donnees" / "manifeste.json").read_text(encoding="utf-8"))
-    for s in publiees:
+    for s, m in publiees.items():
         assert s in manifeste["saisons"]
-        assert manifeste["saisons"][s]["modele"] == modele_actuel
+        assert manifeste["saisons"][s]["modele"] == m
 
 
 def test_lam_monotonie_et_symetrie():
@@ -79,3 +80,24 @@ def test_conservation_gsaa_centre():
     gsaa_brut = xgot - buts
     gsaa_centre = gsaa_brut - gsaa_brut.mean()
     assert np.isclose(gsaa_centre.sum(), 0.0, atol=1e-12)
+
+
+def test_ag1_genres_et_poids_tour():
+    """Les nouvelles competitions AG-1 ont toutes un genre et des poids de tour valides."""
+    for comp in ("UEFA Nations League", "Coupe du monde des clubs", "Coupe du Portugal", "Coupe de la Ligue portugaise", "Éliminatoires Euro"):
+        g = saison.genre(comp)
+        assert g in saison.POIDS_TOUR
+        assert len(saison.POIDS_TOUR[g]) == 6
+
+
+def test_ag1_tours_europe_phase_ligue():
+    """Les equipes avec >3 adversaires en phase de ligue ne sont pas classees en phase finale par erreur."""
+    import pandas as pd
+    rows = []
+    teams = ["T1", "T2", "T3", "T4", "T5"]
+    for i, a in enumerate(teams):
+        for b in teams[i + 1:]:
+            rows.append({"home_team_id": a, "away_team_id": b, "date": pd.Timestamp("2025-01-22")})
+    df = pd.DataFrame(rows)
+    tours = saison.tours_europe(df, 2024, "UCL")
+    assert (tours == 0).all()

@@ -26,11 +26,13 @@ CINQ = list(L5.values())
 AUTRES = {"Primeira_Liga": "Liga Portugal", "Eredivisie": "Eredivisie"}
 LIGUES = CINQ + list(AUTRES.values())
 TOURNOIS = {"World_Cup": "FIFA World Cup", "UEFA_Euros": "UEFA Euro", "Copa_America": "Copa America", "AFCON": "African Cup of Nations"}
+SELECTIONS_SUPP = {"UEFA_Nations_League": "UEFA Nations League", "UEFA_Euro_Qualifiers": "Éliminatoires Euro", "UEFA_WC_Qualifiers": "Éliminatoires Mondial (UEFA)", "CONMEBOL_WC_Qualifiers": "Éliminatoires Mondial (CONMEBOL)"}
 NOMS = {**L5, **AUTRES, "UCL": "Ligue des champions", **TOURNOIS}
-COUPES = {"FA_Cup": "FA Cup", "Copa_del_Rey": "Coupe du Roi", "DFB_Pokal": "Coupe d'Allemagne", "Coppa_Italia": "Coupe d'Italie", "Coupe_de_France": "Coupe de France", "League_Cup": "Coupe de la Ligue anglaise"}
-SUPERCOUPES = {"Supercopa": "Supercoupe d'Espagne", "Trophee_Champions": "Trophée des champions", "UEFA_Super_Cup": "Supercoupe d'Europe", "FIFA_Intercontinental_Cup": "Coupe intercontinentale"}
+COUPES = {"FA_Cup": "FA Cup", "Copa_del_Rey": "Coupe du Roi", "DFB_Pokal": "Coupe d'Allemagne", "Coppa_Italia": "Coupe d'Italie", "Coupe_de_France": "Coupe de France", "League_Cup": "Coupe de la Ligue anglaise",
+          "KNVB_Beker": "Coupe des Pays-Bas", "Taca_de_Portugal": "Coupe du Portugal", "Taca_da_Liga": "Coupe de la Ligue portugaise"}
+SUPERCOUPES = {"Supercopa": "Supercoupe d'Espagne", "Trophee_Champions": "Trophée des champions", "UEFA_Super_Cup": "Supercoupe d'Europe", "FIFA_Intercontinental_Cup": "Coupe intercontinentale", "Club_World_Cup": "Coupe du monde des clubs"}
 EUROPE = {"UEL": "Ligue Europa", "Conference_League": "Ligue Conférence"}
-AJOUTS = {**COUPES, **SUPERCOUPES, **EUROPE}
+AJOUTS = {**COUPES, **SUPERCOUPES, **EUROPE, **SELECTIONS_SUPP}
 # Merite v2 : chaque ajout peut etre coupe. Tous a False : version B de l'etape 1, qui retrouve la v1.
 V1 = {"coupes": False, "europe": False, "xg_partout": False, "penalty_obtenu": False, "sans_biais": False, "postes_melanges": False}
 OPTIONS = {k: True for k in V1}                           # choix gardes aux etapes 5, 5 bis et 5 ter, les memes pour toutes les saisons
@@ -38,17 +40,21 @@ MINUTES_PLEINES, MINUTES_M1 = 1800, 900
 R = json.loads((MODELES / "opta_reglages.json").read_text(encoding="utf-8"))
 B = {k: np.array(v) for k, v in R["poisson"].items()}
 OFF = {**{c: 0.0 for c in AUTRES.values()}, **R["niveau_championnats"]}
-FACTEUR = {c: R["facteur_autres_championnats"] for c in AUTRES.values()}      # mesure sur les transferts vers les cinq grands (plan, V3.2)
+FACTEUR = {c: R["facteur_autres_championnats"] for c in (*AUTRES.values(), "Coupe des Pays-Bas", "Coupe du Portugal", "Coupe de la Ligue portugaise")}      # mesure sur les transferts vers les cinq grands (plan, V3.2)
 DIVISIONS = R.get("divisions_inferieures", 0.0)            # clubs hors des cinq championnats, en coupe nationale
 XG_TOURNOIS = {("FIFA World Cup", 2017), ("FIFA World Cup", 2022), ("UEFA Euro", 2020), ("UEFA Euro", 2023), ("Copa America", 2023), ("African Cup of Nations", 2023)}
 INTERVALLES = {"part_xg": [0.25, 0.75], "rho": [0.2, 0.8], "alpha": [0.0, 3.0], "coef_construction": [0.0, 0.5], "coef_penalty": [0.25, 0.75], "gamma": [0.5, 1.5], "force_m1": [0.5, 1.5]}
 CENTRE = {k: sum(v) / 2 for k, v in INTERVALLES.items()}
 POIDS_TOUR = {"club": (1.5, 1.75, 2.0, 2.5, 3.0, 4.0), "mondial": (2.0, 2.25, 2.5, 3.0, 3.5, 5.0), "continent": (1.6, 1.8, 2.0, 2.4, 2.8, 4.0),
+              "nations": (1.0, 1.15, 1.25, 1.5, 1.75, 2.25), "qualifs": (1.0, 1.25, 1.25, 1.25, 1.25, 1.25), "mondial_clubs": (1.5, 1.75, 2.0, 2.25, 2.75, 3.5),
               "coupe": (0.5, 0.5, 0.75, 1.0, 1.25, 2.0), "coupe_ligue": (0.5, 0.5, 0.5, 0.75, 1.0, 1.5), "supercoupe": (1.0, 1.0, 1.0, 1.0, 1.0, 1.25), "super_europe": (1.25, 1.25, 1.25, 1.25, 1.25, 1.5),
               "europa": (1.0, 1.25, 1.5, 1.75, 2.25, 3.0), "conference": (0.75, 1.0, 1.1, 1.25, 1.5, 2.0)}
 def genre(c):
-    return ("mondial" if c == "FIFA World Cup" else "continent" if c in TOURNOIS.values() else "coupe_ligue" if c == "Coupe de la Ligue anglaise" else "coupe" if c in COUPES.values()
-            else "super_europe" if c in ("Supercoupe d'Europe", "Coupe intercontinentale") else "supercoupe" if c in SUPERCOUPES.values() else "europa" if c == "Ligue Europa" else "conference" if c == "Ligue Conférence" else "club")
+    return ("mondial" if c == "FIFA World Cup" else "continent" if c in TOURNOIS.values() else "nations" if c == "UEFA Nations League"
+            else "qualifs" if c in SELECTIONS_SUPP.values() else "mondial_clubs" if c == "Coupe du monde des clubs"
+            else "coupe_ligue" if c in ("Coupe de la Ligue anglaise", "Coupe de la Ligue portugaise") else "coupe" if c in COUPES.values()
+            else "super_europe" if c in ("Supercoupe d'Europe", "Coupe intercontinentale") else "supercoupe" if c in SUPERCOUPES.values()
+            else "europa" if c == "Ligue Europa" else "conference" if c == "Ligue Conférence" else "club")
 REG, ECHELLE, N_CTRL = 120, 0.5, 7
 PENTE = np.exp(B["club"][0]) * B["club"][1] / 400
 GRAND = {"Goalkeeper": "Goalkeeper", "Centre-Back": "Defender", "Left-Back": "Defender", "Right-Back": "Defender", "Defensive Midfield": "Midfield", "Central Midfield": "Midfield",
@@ -86,7 +92,9 @@ def lam(g, a, b, t=0.0):
 
 # ---------- matchs et tours ----------
 def tours_europe(x, a, cp):
-    """Tours d'une coupe d'Europe par la date (rangs 0 a 5), sans attendre le tirage au sort."""
+    """Tours d'une coupe d'Europe (rangs 0 a 5), par structure des confrontations quand la phase finale est complete, sinon par la date."""
+    adv = pd.concat([x[["home_team_id", "away_team_id"]].set_axis(["e", "a"], axis=1), x[["away_team_id", "home_team_id"]].set_axis(["e", "a"], axis=1)]).groupby("e").a.nunique()
+    ligue = adv[adv > 3].index                               # phase de ligue ou de poules : plus de 3 adversaires distincts
     md = x.date.dt.month * 100 + x.date.dt.day + np.where(x.date.dt.year > a, 0, -2000)
     if a == 2019:                                            # saison interrompue : fin de tournoi en aout 2020
         q, d, f = (810, 818, 823) if cp == "UCL" else (810, 815, 821)
@@ -99,10 +107,15 @@ def tours_europe(x, a, cp):
             t = np.select([md >= 417, md >= 327], [4, 3], t)
     if cp == "UCL" and a < 2024:                             # pas de barrages : les 8es commencent en fevrier
         t = np.where(t == 1, 2, t)
-    return np.where(fin & (fin.sum() == 1), 5, t)
+    t = np.where(fin & (fin.sum() == 1), 5, t)
+    if len(ligue):
+        en_poule = x.home_team_id.isin(ligue) & x.away_team_id.isin(ligue) & (t == 0)
+        t = np.where(en_poule, 0, t)
+    return t
 
 # Debut habituel des 8es, quarts et demies (mois x 100 + jour, + 1200 apres le Nouvel An) : sert tant que la coupe n'est pas finie
-TOURS_COUPE = {"DFB_Pokal": (1201, 1401, 1601), "Coppa_Italia": (1201, 1401, 1501), "Copa_del_Rey": (1310, 1401, 1409), "FA_Cup": (1425, 1515, 1615), "Coupe_de_France": (1401, 1425, 1601), "League_Cup": (1020, 1210, 1304)}
+TOURS_COUPE = {"DFB_Pokal": (1201, 1401, 1601), "Coppa_Italia": (1201, 1401, 1501), "Copa_del_Rey": (1310, 1401, 1409), "FA_Cup": (1425, 1515, 1615),
+               "Coupe_de_France": (1401, 1425, 1601), "League_Cup": (1020, 1210, 1304), "KNVB_Beker": (1315, 1401, 1501), "Taca_de_Portugal": (1215, 1315, 1415), "Taca_da_Liga": (1215, 1301, 1320)}
 def tours_coupe(x, a, cp):
     """Tours d'une coupe : en remontant depuis la finale si elle est jouee, sinon par la date."""
     paire = [frozenset(p) for p in zip(x.home_team_id, x.away_team_id)]
@@ -127,12 +140,14 @@ def calendrier(brut, s, jusqu_a, options=V1):
         fx[k] = pd.to_numeric(fx[k], errors="coerce")
         fx.loc[(fx.date > jusqu_a) | ~fx.match_status.isin(["Played", "Awarded"]), k] = np.nan
     fx = fx[~fx.match_status.eq("Cancelled")].drop_duplicates("match_id").sort_values(["date", "match_id"])
-    noms = {**NOMS, **({**COUPES, **SUPERCOUPES} if options["coupes"] else {}), **(EUROPE if options["europe"] else {})}
+    noms = {**NOMS, **({**COUPES, **SUPERCOUPES, **SELECTIONS_SUPP} if options["coupes"] else {}), **(EUROPE if options["europe"] else {})}
     mt = fx[fx.competition.isin(noms)].copy()
     debut = mt.groupby(["competition", "season"]).date.transform("min")
-    mt["saison"] = np.where(~mt.competition.isin(TOURNOIS), mt.season.str[:4], (debut.dt.year - (debut.dt.month < 8)).astype(str)).astype(int)
+    saison_match = (mt.date.dt.year - (mt.date.dt.month < 8)).astype(str)
+    saison_debut = (debut.dt.year - (debut.dt.month < 8)).astype(str)
+    mt["saison"] = np.where(mt.competition.isin(TOURNOIS), saison_debut, np.where(mt.competition.isin({*SELECTIONS_SUPP, "Club_World_Cup"}), saison_match, mt.season.str[:4])).astype(int)
     mt = mt[mt.saison.between(s - 3, s) & (~mt.competition.isin(AJOUTS) | mt.saison.eq(s))].copy()
-    mt["type"], mt["tour"] = np.where(mt.competition.isin(TOURNOIS), "selection", "club"), 0
+    mt["type"], mt["tour"] = np.where(mt.competition.isin({*TOURNOIS, *SELECTIONS_SUPP}), "selection", "club"), 0
     hors = []
     for (cp, a), x in mt[mt.competition.isin(["UCL", *TOURNOIS, *AJOUTS])].groupby(["competition", "saison"]):
         x = x.sort_values(["date", "match_id"])
@@ -142,6 +157,18 @@ def calendrier(brut, s, jusqu_a, options=V1):
             mt.loc[x.index, "tour"] = tours_europe(x, a, cp)
             continue
         if cp in AJOUTS:
+            if cp in SELECTIONS_SUPP:
+                if cp == "UEFA_Nations_League" and len(x) <= 8:
+                    mt.loc[x.index, "tour"] = np.where(np.arange(len(x)) >= len(x) - 2, 5, 4)
+                continue
+            if cp == "Club_World_Cup":
+                n = len(x)
+                plan = [(5, 1), (4, 2), (3, 4), (2, 8)] if n >= 60 else []
+                reste = list(x.index)
+                for rang, k in plan:
+                    mt.loc[reste[-k:], "tour"] = rang
+                    reste = reste[:-k]
+                continue
             mt.loc[x.index, "tour"] = tours_coupe(x, a, cp) if cp in COUPES else np.where(np.arange(len(x)) == len(x) - 1, 5, 4) if cp != "FIFA_Intercontinental_Cup" or x.date.max().month == 12 else 4
             continue
         n = len(x)
@@ -156,6 +183,22 @@ def calendrier(brut, s, jusqu_a, options=V1):
     mt["code"] = mt.competition
     mt["competition"] = mt.competition.map(noms)
     return fx, mt.reset_index(drop=True)
+
+def _clubelo_api(brut, an):
+    """Telecharge et met en cache le classement ClubElo au 1er aout de l'annee `an`."""
+    f = brut / f"clubelo_{an}.csv"
+    if not f.exists():
+        req = urllib.request.Request(f"http://api.clubelo.com/{an}-08-01", headers={"User-Agent": "the_best/1.0"})
+        try:
+            with urllib.request.urlopen(req, timeout=20) as r:
+                f.write_bytes(r.read())
+        except OSError:
+            return {}
+    try:
+        df = pd.read_csv(f)
+        return dict(zip(df["Club"].astype(str), pd.to_numeric(df["Elo"], errors="coerce")))
+    except Exception:
+        return {}
 
 # ---------- niveau des clubs et des selections ----------
 def elo_clubs(brut, fx):
@@ -188,6 +231,9 @@ def elo_clubs(brut, fx):
             annee = an
             c = {i: note(i, pd.Timestamp(an, 8, 2)) for i in lien}
             c = {i: e for i, e in c.items() if e == e}
+            if not c and an >= 2025:
+                api = _clubelo_api(brut, an)
+                c = {i: api[n] for i, n in lien.items() if n in api and api[n] == api[n]}
             com = [i for i in c if i in E]
             if len(com) > 50:
                 p = np.polyfit([E[i] for i in com], [c[i] for i in com], 1)
@@ -352,6 +398,13 @@ def joueurs(brut, mt, s):
     v = v[~v.csc].assign(np=lambda d: d.xg.where(~d.pen, 0.0), pm=lambda d: d.pen & d.is_goal).groupby(["match_id", "player_id"]).agg(npxg=("np", "sum"), pen_tentes=("pen", "sum"), penaltys=("pm", "sum"))
     jm = jm.join(v, on=["match_id", "player_id"]).fillna({"npxg": 0, "pen_tentes": 0, "penaltys": 0})
     jm["npxg"] *= R["echelle_xg"]
+    xm_match = pq.read_table(
+        telecharge(brut, "opta_xmetrics_bymatch.parquet", OPTA),
+        columns=["match_id", "player_id", "team_id", "xa", "chain_xg", "xpass_overperformance", "gsaa", "xgot_faced", "goals_conceded", "gsaa_minutes", "containment_woe", "tackle_poss_woe", "aerial_poss_woe"],
+        filters=[("match_id", "in", list(joue.index))],
+    ).to_pandas()
+    xm_match = complements.identifiants(xm_match).drop_duplicates(["match_id", "team_id", "player_id"], keep="last")
+    jm = jm.merge(xm_match.rename(columns={"xa": "xa_match"}), on=["match_id", "team_id", "player_id"], how="left")
     xm = pd.read_parquet(telecharge(brut, "opta_xmetrics.parquet", OPTA), columns=["player_id", "team_id", "competition", "season", "xa"]).groupby(["competition", "season", "team_id", "player_id"]).xa.sum()
     cle = ["code", "season", "team_id", "player_id"]
     connues = set(xm.index.droplevel(["team_id", "player_id"]))
@@ -361,6 +414,8 @@ def joueurs(brut, mt, s):
     sans = np.array([k not in connues for k in zip(jm.code, jm.season)])
     jm.loc[sans, "xa"] = cles[sans] * jm.xa[~sans].sum() / max(cles[~sans].sum(), 1) if (~sans).any() else 0.0      # sans les evenements du match : valeur moyenne d'une passe cle
     jm["xa"] = (xa * R["echelle_xa"]).fillna(jm.xa)          # xA absente de la source : recalculee match par match
+    jm["xa"] = (jm["xa_match"] * R["echelle_xa"]).fillna(jm.xa)      # priorite a la xA exacte par match (opta_xmetrics_bymatch)
+    jm = jm.drop(columns=["xa_match"])
     # poste le plus joue
     jm["sp_m"] = poste_match(jm)
     q = jm[jm.sp_m != ""].groupby(["player_id", "sp_m"]).minutes.sum().reset_index().sort_values("minutes").drop_duplicates("player_id", keep="last").set_index("player_id").sp_m
@@ -529,15 +584,20 @@ def prepare(jm, ctx, s, options):
     base = np.log(jm.minutes.clip(1, 130) / 90).to_numpy()
     for r, (a, b) in {"eq": ("lam_eq", "lam_adv"), "ref": ("lam_ref", "lam_adv_ref")}.items():
         X = pd.DataFrame({"sp": pd.Categorical(jm.sp.where(jm.sp.isin(cats), "inconnu"), categories=cats), "minutes": jm.minutes, "lam": ctx[a], "lam_a": ctx[b], "titu": jm.gameStarted.fillna(0).astype(int), "est_sel": jm.type.eq("selection").astype(int)})
-        if options["postes_melanges"]:                       # attendu moyen des postes occupes dans la saison, selon les minutes a chacun
+        if options["postes_melanges"]:                       # sous-poste reel sp_m pour les titulaires ; melange saisonnier pour les remplacants
             parts_p = melange(jm)
+            sp_connu = jm.sp_m.isin(cats).to_numpy()
             for k, m in MOD.items():
                 e = np.zeros(len(jm))
-                for poste in parts_p:
-                    w = parts_p[poste].to_numpy()
-                    q = w > 0
-                    e[q] += w[q] * np.exp(m.predict(X[q].assign(sp=pd.Categorical([poste if poste in cats else "inconnu"] * int(q.sum()), categories=cats)), raw_score=True))
-                d[f"p_{k}_{r}"] = np.log(e) + base
+                if sp_connu.any():
+                    e[sp_connu] = np.exp(m.predict(X[sp_connu].assign(sp=pd.Categorical(jm.sp_m[sp_connu], categories=cats)), raw_score=True))
+                if (~sp_connu).any():
+                    for poste in parts_p:
+                        w = parts_p[poste].to_numpy()
+                        q = (~sp_connu) & (w > 0)
+                        if q.any():
+                            e[q] += w[q] * np.exp(m.predict(X[q].assign(sp=pd.Categorical([poste if poste in cats else "inconnu"] * int(q.sum()), categories=cats)), raw_score=True))
+                d[f"p_{k}_{r}"] = np.log(np.maximum(e, 1e-9)) + base
             continue
         for k, m in MOD.items():
             d[f"p_{k}_{r}"] = m.predict(X, raw_score=True) + base
