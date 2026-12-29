@@ -586,3 +586,5 @@ Demande de Susanoo : un onglet à part, plus de postes, et dire qui mérite le B
 - Dribbles absents de la feuille de match : recomptés dans les événements, comme les autres mesures.
 
 **Contrôles** : les nommés au Ballon d'Or, jamais utilisés, doivent rester vers le 81e centile de leur poste ou au-dessus en médiane (valeur de l'ancien classement). On note aussi le rang, chez nous, du joueur le mieux voté de chaque poste. Les poids ne seront pas retouchés pour améliorer ces chiffres.
+
+**Ajout après le premier essai, avant le second : le temps de jeu.** L'ancien réglage, minutes / (minutes + 900), laissait gagner des joueurs peu utilisés (Muriel devant Messi en 2020/21). Règle de Susanoo : un joueur qui n'a pas joué, quelle qu'en soit la raison, doit être pénalisé. La note au-dessus de la moyenne du poste est donc multipliée par les minutes jouées, comme dans le mérite global. Ce choix est gardé quel que soit son effet sur les contrôles ; les poids des qualités ne bougent pas.
