@@ -155,7 +155,7 @@ def par_joueur(brut, comp, saison, M, table):
     return x.reset_index()
 
 def charge():
-    return {k: lgb.Booster(model_file=str(f)) for k, f in MODELE.items()}, json.loads(ARRETES.read_text())
+    return {k: lgb.Booster(model_str=f.read_text(encoding="utf-8").replace("\r\n", "\n")) for k, f in MODELE.items()}, json.loads(ARRETES.read_text())
 
 def saison_complete(brut, mt, s):
     """Valeur des actions par joueur et par match, pour tous les matchs joues de la saison s."""

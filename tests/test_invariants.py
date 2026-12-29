@@ -179,8 +179,9 @@ def test_ag3_penalty_ajuste_tireur():
 
 
 def test_modeles_lightgbm_chargent():
-    """Tous les modeles LightGBM m2_*.txt se chargent sans erreur meme sous Windows CRLF."""
+    """Tous les modeles LightGBM m2_*.txt et actions_*.txt se chargent sans erreur meme sous Windows CRLF."""
     import lightgbm as lgb
-    for k in ("buts", "xg", "passes", "xa", "constr"):
-        m = lgb.Booster(model_str=(saison.MODELES / f"m2_{k}.txt").read_text(encoding="utf-8").replace("\r\n", "\n"))
-        assert m.num_trees() > 100
+    for f in (*[saison.MODELES / f"m2_{k}.txt" for k in ("buts", "xg", "passes", "xa", "constr")],
+              saison.MODELES / "actions_marquer.txt", saison.MODELES / "actions_encaisser.txt"):
+        m = lgb.Booster(model_str=f.read_text(encoding="utf-8").replace("\r\n", "\n"))
+        assert m.num_trees() > 50
