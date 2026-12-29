@@ -105,12 +105,16 @@
     <p class="note" id="postesIntro"></p>
     <div class="onglets" id="modes" role="group" aria-label="Choisir une vue des postes"><button data-m="postes">Par poste</button><button data-m="onze">XI de la saison</button></div>
   </section>
-  <div class="terrain"><div class="cadre onze" id="onze" role="group" aria-label="Choisir un poste"></div><div class="cadre xi" id="xi" hidden></div></div>
+  <div class="terrain"><div class="cadre onze" id="onze" role="group" aria-label="Choisir un poste"></div></div>
+  <div class="stade" id="xi" hidden>
+    <div class="cadre">
+      <div class="onglets" id="formations" role="group" aria-label="Choisir une formation"></div>
+      <div class="feuille"><div class="pelouse" id="pelouse"></div><div id="compo"></div></div>
+    </div>
+  </div>
   <section class="cadre bloc" id="xiDetail" hidden>
     <h2 id="xiNom"></h2>
-    <div class="onglets" id="formations" role="group" aria-label="Choisir une formation"></div>
     <p class="note" id="xiNote"></p>
-    <ul class="mouvements" id="xiMouvements"></ul>
     <p class="note" id="xiGardien"></p>
   </section>
   <section class="cadre bloc" id="posteDetail">

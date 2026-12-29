@@ -33,6 +33,11 @@ def onze(valeurs):
         M[f] = {"total": float(v[i, j].sum()), "joueurs": [(valeurs.index[a], places[b], float(v[a, b])) for a, b in zip(i[o], j[o])]}
     return M
 
+def numeros(m):
+    """Numero de maillot le plus porte dans la saison."""
+    n = m[m.shirt_number > 0].groupby(["player_id", "shirt_number"]).size().reset_index(name="n").sort_values("n").drop_duplicates("player_id", keep="last").set_index("player_id").shirt_number
+    return n.astype(int)
+
 def gardiens(tirs, jm):
     """Buts evites de chaque gardien : qualite des tirs cadres subis (xGOT) moins les buts encaisses."""
     g = jm[(jm.position == "Goalkeeper") & (jm.minutes >= 80)][["match_id", "player_id", "team_id", "team_name", "competition", "minutes"]].drop_duplicates(["match_id", "team_id"])
@@ -41,7 +46,8 @@ def gardiens(tirs, jm):
     x = x[x.tireur != x.team_id]
     x["xgot"] *= x.groupby("competition").buts.transform("sum") / x.groupby("competition").xgot.transform("sum")
     x["evites"] = x.xgot - x.buts
-    return x.groupby("player_id").agg(club=("team_name", "last"), minutes=("minutes", "sum"), evites=("evites", "sum"), buts=("buts", "sum")).sort_values("evites", ascending=False)
+    x = x.groupby("player_id").agg(club=("team_name", "last"), minutes=("minutes", "sum"), evites=("evites", "sum"), buts=("buts", "sum"))
+    return x.assign(numero=numeros(jm).reindex(x.index)).sort_values("evites", ascending=False)
 
 def groupes(m):
     """Poste occupe dans chaque match ; vide pour un remplacant."""
@@ -74,7 +80,7 @@ def classe(jm, actions, ligues, mini, rng):
             b[f"att_{k}"] = (eq[k].transform("sum") / eq[t].transform("sum").clip(lower=1)) * b[t]
     base = b[b.competition.isin(ligues)].sort_values("minutes").groupby("player_id").agg(club=("club", "last"), championnat=("competition", "last"))
     base = base.join(b.groupby("player_id")[["minutes", *[k for k in b if k.startswith(("n_", "lig_", "att_"))]]].sum())
-    base["groupe"] = groupe.reindex(base.index)
+    base["groupe"], base["numero"] = groupe.reindex(base.index), numeros(m).reindex(base.index)
     u = m[~m.groupe.isin(["", "Gardien"])].pivot_table(index="player_id", columns="groupe", values="minutes", aggfunc="sum").reindex(columns=[*POIDS]).fillna(0)
     sait = ((u >= MINUTES_POSTE * mini / 1800) & u.ge(PART_POSTE * u.sum(axis=1), axis=0)).reindex(base.index).fillna(False)
     valeurs = pd.DataFrame(np.nan, index=base.index, columns=[*POIDS])
@@ -103,7 +109,7 @@ def classe(jm, actions, ligues, mini, rng):
         note = (q[[*QUALITES]].fillna(0) @ pd.Series(poids) / 100 * d.minutes / 3000).where((d.minutes >= mini) & sait[gr].reindex(d.index))
         valeurs.loc[d.index, gr] = note / note[ref].std()
         q, ref, d = q[d.groupe == gr], ref[d.groupe == gr], d[d.groupe == gr]
-        d = d[["club", "championnat", "groupe", "minutes"]]
+        d = d[["club", "championnat", "groupe", "minutes", "numero"]]
         for k in QUALITES:
             v = np.sort(q.loc[ref, k].dropna().to_numpy())
             d["c_" + k] = (np.searchsorted(v, q[k].to_numpy(), side="right") / max(len(v), 1) * 100)
@@ -128,8 +134,8 @@ def volet_application(r, xi, buts_evites, noms, ident, avancement):
     postes = {g: {"effectif": int(r[r.groupe == g].rang.notna().sum()), "joueurs": [{"id": ident.get(i), "nom": noms[i], "club": x.club, "minutes": ent(x.minutes), "rang": ent(x["rang"]), "bas": ent(x.bas), "haut": ent(x.haut),
               "premier": round(float(x.premier), 3), "qualites": notes(x)} for i, x in r[(r.groupe == g) & (r["rang"] <= 25)].sort_values("rang").iterrows()]} for g in POIDS}
     profils = {ident[i]: {"poste": x.groupe, "rang": ent(x["rang"]), "effectif": int(x.effectif), "qualites": notes(x)} for i, x in r[r.index.isin(ident)].iterrows() if pd.notna(x.c_recuperation)}
-    club, gr = r.club.to_dict(), r.groupe.to_dict()
-    G = [{"id": None, "nom": noms[i], "club": x.club, "poste": "Gardien", "evites": round(float(x.evites), 1), "buts": int(x.buts)} for i, x in buts_evites.head(3).iterrows()]
-    formations = {f: {"total": round(x["total"], 1), "joueurs": [{"id": ident.get(i), "nom": noms[i], "club": club[i], "poste": p, "habituel": gr[i], "valeur": round(v, 2)} for i, p, v in x["joueurs"]]} for f, x in xi.items()}
+    club, gr, no = r.club.to_dict(), r.groupe.to_dict(), r.numero.to_dict()
+    G = [{"id": None, "nom": noms[i], "club": x.club, "numero": ent(x.numero), "poste": "Gardien", "evites": round(float(x.evites), 1), "buts": int(x.buts)} for i, x in buts_evites.head(3).iterrows()]
+    formations = {f: {"total": round(x["total"], 1), "joueurs": [{"id": ident.get(i), "nom": noms[i], "club": club[i], "numero": ent(no[i]), "poste": p, "habituel": gr[i], "valeur": round(v, 2)} for i, p, v in x["joueurs"]]} for f, x in xi.items()}
     onze_ = {"retenue": max(formations, key=lambda f: xi[f]["total"]), "gardiens": G, "formations": formations}
     return {"onze": onze_, "etat": "complete" if avancement == 1 else "en_cours", "part": round(avancement, 3), "postes": postes, "profils": profils}

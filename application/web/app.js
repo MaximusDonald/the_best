@@ -343,6 +343,7 @@ function postes() {
   $("modes").querySelectorAll("button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.m === mode); b.onclick = () => { location.hash = `#${b.dataset.m}-${S}`; }; });
   $("xi").hidden = $("xiDetail").hidden = mode !== "onze" || !s;
   $("postesTitre").textContent = mode === "onze" ? "Le XI de la saison" : "Le Ballon d'Or de chaque poste";
+  document.querySelector(".terrain").hidden = mode === "onze";
   if (mode === "onze") { $("onze").hidden = $("posteDetail").hidden = true; return equipe(s); }
   $("postesIntro").textContent = s ? `Le meilleur joueur de ${D.libelle} à chaque poste${cours ? ", à ce jour" : ""}, jugé sur les qualités de son poste et non sur le classement général. Touche un poste pour voir le classement.` : "Pas encore disponible pour cette saison.";
   $("posteDetail").hidden = $("onze").hidden = !s;
@@ -365,23 +366,59 @@ function postes() {
 }
 
 /* ---------- XI de la saison ---------- */
-const LIGNES = { "4-3-3": [[7, 8, 9], [4, 5, 6], [0, 1, 2, 3]], "4-2-3-1": [[9], [6, 7, 8], [4, 5], [0, 1, 2, 3]], "4-4-2": [[8, 9], [4, 5, 6, 7], [0, 1, 2, 3]], "4-3-1-2": [[8, 9], [7], [4, 5, 6], [0, 1, 2, 3]],
-  "3-5-2": [[8, 9], [7], [3, 4, 5, 6], [0, 1, 2]], "3-4-3": [[7, 8, 9], [3, 4, 5, 6], [0, 1, 2]] };
+const _4 = [[-.8, .315], [-.27, .185], [.27, .185], [.8, .315]], _3 = [[-.58, .22], [0, .18], [.58, .22]], _2 = [[-.34, .85], [.34, .85]];
+const PLACES = {                                             // largeur de -1 à 1, profondeur de 0 (notre but) à 1
+  "4-3-3": [..._4, [-.54, .52], [0, .43], [.54, .52], [-.74, .77], [0, .86], [.74, .77]], "4-2-3-1": [..._4, [-.34, .45], [.34, .45], [-.76, .67], [0, .64], [.76, .67], [0, .88]],
+  "4-4-2": [..._4, [-.82, .6], [-.3, .48], [.3, .48], [.82, .6], ..._2], "4-3-1-2": [..._4, [-.56, .48], [0, .41], [.56, .48], [0, .615], ..._2],
+  "3-5-2": [..._3, [-.85, .5], [-.3, .42], [.3, .42], [.85, .5], [0, .635], ..._2], "3-4-3": [..._3, [-.85, .52], [-.3, .43], [.3, .43], [.85, .52], [-.72, .76], [0, .86], [.72, .76]] };
+const MAILLOT = `<path d="M20 5 8 10 2 22l9 5 3-4v28h28V23l3 4 9-5-6-12-12-5c-2 4-5 6-8 6s-6-2-8-6Z"/>`;
+let presente = "";                                          // la dernière équipe déjà présentée, pour ne rejouer l'entrée qu'à chaque nouvelle saison
+function pelouse(boite) {                                    // terrain vu de derrière notre but, tracé en perspective
+  const L = boite.clientWidth, H = L <= 560 ? L * 1.72 : Math.min(L * 1.12, 860), k = .42, haut = 26, bas = H - 34;
+  boite.style.height = H + "px";
+  const P = (u, v) => { const s = 1 / (1 + k * v); return [L / 2 + u * (L / 2 - 6) * s, bas - (bas - haut) * v * (1 + k) * s]; };
+  const l = (...p) => "M" + p.map(([u, v]) => P(u, v).map(n => n.toFixed(1)).join(" ")).join("L"), arc = (u0, v0, a, b, r = .27, q = .087) => l(...Array.from({ length: 41 }, (_, i) => { const t = a + (b - a) * i / 40; return [u0 + r * Math.cos(t), v0 + q * Math.sin(t)]; }));
+  const cadre = (x, v0, v1) => l([-x, v0], [-x, v1], [x, v1], [x, v0]), pi = Math.PI, point = (u, v) => { const [x, y] = P(u, v); return `<ellipse cx="${x}" cy="${y}" rx="3" ry="2"/>`; };
+  const bandes = Array.from({ length: 12 }, (_, i) => { const y = P(0, i / 12)[1], z = P(0, (i + 1) / 12)[1]; return `<rect y="${z}" width="${L}" height="${y - z + .5}" fill="var(--herbe${i % 2})"/>`; }).join("");
+  const cage = v => { const h = 20 / (1 + k * v), [x0, y] = P(-.11, v), [x1] = P(.11, v); return `<path class="cage" d="M${x0} ${y}V${y - h}H${x1}V${y}"/>`; };
+  boite.querySelector("svg")?.remove();
+  boite.insertAdjacentHTML("afterbegin", `<svg viewBox="0 0 ${L} ${H}" aria-hidden="true"><rect width="${L}" height="${H}" fill="var(--herbe0)"/>${bandes}<g class="lignes"><path d="${l([-1, 0], [-1, 1], [1, 1], [1, 0])}Z"/><path d="${l([-1, .5], [1, .5])}"/><path d="${arc(0, .5, 0, 2 * pi)}Z"/>
+    <path d="${cadre(.59, 0, .157)}"/><path d="${cadre(.27, 0, .052)}"/><path d="${cadre(.59, 1, .843)}"/><path d="${cadre(.27, 1, .948)}"/><path d="${arc(0, .105, .64, pi - .64)}"/><path d="${arc(0, .895, pi + .64, 2 * pi - .64)}"/></g>
+    <g fill="#fff">${point(0, .5)}${point(0, .105)}${point(0, .895)}</g>${cage(1)}${cage(0)}</svg>`);
+  return P;
+}
 function equipe(s) {
   const O = s?.onze;
   $("postesIntro").textContent = O ? `Les onze meilleurs joueurs de ${D.libelle}${D.en_cours ? ", à ce jour" : ""}, chacun à un poste qu'il a vraiment occupé. Un joueur polyvalent change de poste si l'équipe y gagne.` : "Pas encore disponible pour cette saison.";
   if (!O) { $("xi").hidden = $("xiDetail").hidden = true; return; }
-  const f = formation || O.retenue, E = O.formations[f], g = O.gardiens[0], tri = Object.entries(O.formations).sort((a, b) => b[1].total - a[1].total);
-  const carte = x => { const id = x.id && par(x.id) ? x.id : null, t = `<b>${ech(x.nom)}</b><small>${ech(CLUB[x.club] || x.club)}</small>${x.habituel && x.habituel !== x.poste ? `<small class="ailleurs">${ech(x.poste)}</small>` : ""}`;
-    return id ? `<button data-j="${ech(id)}">${t}</button>` : `<div>${t}</div>`; };
-  $("xi").innerHTML = [...LIGNES[f].map(l => l.map(i => E.joueurs[i])), g ? [g] : []].map(l => `<div class="ligneXi">${l.map(carte).join("")}</div>`).join("");
-  $("xiNom").textContent = f + (f === O.retenue ? ", la meilleure formation" : "");
+  const f = formation || O.retenue, E = O.formations[f], g = O.gardiens[0], tri = Object.entries(O.formations).sort((a, b) => b[1].total - a[1].total), bas = p => p.charAt(0).toLowerCase() + p.slice(1);
+  const X = [...(g ? [{ ...g, place: [0, .035], but: true }] : []), ...E.joueurs.map((j, i) => ({ ...j, place: PLACES[f][i] }))].map(x => ({ ...x, cle: x.nom + "|" + x.club, id: x.id && par(x.id) ? x.id : null, bouge: x.habituel && x.habituel !== x.poste }));
   $("formations").innerHTML = tri.map(([n]) => `<button data-f="${n}" aria-pressed="${n === f}">${n}</button>`).join("") + `<button data-f="">Au hasard</button>`;
-  $("formations").querySelectorAll("button").forEach(b => b.onclick = () => { const L = Object.keys(O.formations).filter(n => n !== f); formation = b.dataset.f || L[Math.floor(Math.random() * L.length)]; equipe(s); $("formations").querySelector(`[data-f="${b.dataset.f ? formation : ""}"]`).focus({ preventScroll: true }); if (innerWidth <= 700) $("xi").scrollIntoView({ behavior: "auto", block: "start" }); });
+  $("formations").querySelectorAll("button").forEach(b => b.onclick = () => { const L = Object.keys(O.formations).filter(n => n !== f); formation = b.dataset.f || L[Math.floor(Math.random() * L.length)]; equipe(s); $("formations").querySelector(`[data-f="${b.dataset.f ? formation : ""}"]`).focus({ preventScroll: true }); });
+  // le terrain : un joueur gardé d'une formation à l'autre se déplace, les autres entrent ligne par ligne
+  const boite = $("pelouse"), P = pelouse(boite), calme = matchMedia("(prefers-reduced-motion:reduce)").matches, neuf = presente !== String(D.saison), avant = {};
+  if (neuf) boite.querySelectorAll(".joueur").forEach(n => n.remove());
+  boite.querySelectorAll(".joueur").forEach(n => { avant[n.dataset.cle] = n; });
+  for (const c in avant) if (!X.some(x => x.cle === c)) avant[c].remove();
+  X.forEach(x => {
+    const [gx, y] = P(...x.place), mots = x.nom.split(" "), nom = mots.length > 1 ? mots.slice(1).join(" ") : x.nom, connu = avant[x.cle], n = document.createElement(x.id ? "button" : "div");
+    n.className = "joueur" + (x.but ? " gardien" : "") + (nom.split(/[ -]/).some(m => m.length > 9) ? " long" : ""); n.dataset.cle = x.cle; if (x.id) n.dataset.j = x.id;
+    n.style.left = gx + "px"; n.style.top = y + "px";
+    n.innerHTML = `<svg viewBox="0 0 56 54" aria-hidden="true">${MAILLOT}<text x="28" y="39" text-anchor="middle">${x.numero ?? ""}</text></svg><span class="plaque">${mots.length > 1 ? `<small>${ech(mots[0])}</small>` : ""}<b>${ech(nom)}</b></span>${x.bouge ? `<span class="ailleurs">${ech(x.poste)}</span>` : ""}`;
+    const de = connu && [parseFloat(connu.style.left) - gx, parseFloat(connu.style.top) - y];
+    connu ? connu.replaceWith(n) : boite.append(n);
+    if (calme) return;
+    if (de) n.animate([{ translate: `${de[0]}px ${de[1]}px` }, { translate: "0 0" }], { duration: 650, easing: "cubic-bezier(.3,.8,.3,1)" });
+    else n.animate([{ opacity: 0, translate: "0 34px" }, { opacity: 1, translate: "0 0" }], { duration: 420, delay: neuf ? x.place[1] * 1300 : 250, fill: "backwards", easing: "ease-out" });
+  });
+  presente = String(D.saison);
+  // la feuille de match
+  const ordre = [["Gardien", x => x.but], ["Défense", x => !x.but && /^(Latéral|Défenseur)/.test(x.poste)], ["Milieu", x => /^Milieu/.test(x.poste)], ["Attaque", x => /^(Ailier|Avant)/.test(x.poste)]];
+  $("compo").innerHTML = `<h3>La composition en ${f}</h3>` + ordre.map(([t, q]) => { const L = X.filter(q); return L.length ? `<h4>${t}</h4><ul>${L.map(x => { const c = `<span class="no">${x.numero ?? ""}</span><span><b>${ech(x.nom)}</b><small>${ech(CLUB[x.club] || x.club)}, ${bas(x.poste)}${x.bouge ? ` <em>(d'habitude ${bas(x.habituel)})</em>` : ""}</small></span>`;
+    return `<li>${x.id ? `<button data-j="${ech(x.id)}">${c}</button>` : `<div>${c}</div>`}</li>`; }).join("")}</ul>` : ""; }).join("");
+  $("xiNom").textContent = f + (f === O.retenue ? ", la meilleure formation" : "");
   const rang = tri.findIndex(([n]) => n === f) + 1, ecart = tri[0][1].total - (f === O.retenue ? tri[1][1].total : E.total);
   $("xiNote").textContent = f === O.retenue ? `C'est la formation où les dix joueurs de champ totalisent le plus : ${fr(E.total)} points, ${ecart < .5 ? `à peine plus que le ${tri[1][0]} (${fr(tri[1][1].total)})` : `contre ${fr(tri[1][1].total)} pour le ${tri[1][0]}`}. Un point vaut un écart-type au-dessus de la moyenne du poste.` : `Avec cette formation, les dix joueurs de champ totalisent ${fr(E.total)} points : ${e(rang)} choix sur ${tri.length}, derrière le ${O.retenue} (${fr(tri[0][1].total)}).`;
-  const M = E.joueurs.filter(j => j.habituel !== j.poste), bas = p => p.charAt(0).toLowerCase() + p.slice(1);
-  $("xiMouvements").innerHTML = M.map(j => `<li><b>${ech(j.nom)}</b> joue ${bas(j.poste)} ; son poste le plus fréquent est ${bas(j.habituel)}.</li>`).join("");
   $("xiGardien").textContent = g ? `Gardien : ${g.nom}. D'après la qualité des tirs cadrés subis, il a évité ${fr(g.evites)} buts. Suivent ${O.gardiens.slice(1).map(x => `${x.nom} (${fr(x.evites)})`).join(" et ")}.` : "";
 }
 

@@ -256,12 +256,34 @@ button.ligneN:hover{background:var(--voile)}
 .ag{grid-area:ag}.ac{grid-area:ac}.ad{grid-area:ad}.mo{grid-area:mo}.mc{grid-area:mc}.md{grid-area:md}.lg{grid-area:lg}.dc{grid-area:dc}.ld{grid-area:ld}
 .vues{overflow-x:auto;scrollbar-width:none}.vues a{white-space:nowrap;flex:none}
 @media(max-width:700px){.onze{gap:6px 4px;padding-inline:8px}.onze button{padding:8px 4px}.onze small{font-size:13px}.vues{gap:18px}}
-.xi{display:grid;gap:14px;padding-block:24px 28px;scroll-margin-top:12px}
-.ligneXi{display:flex;justify-content:center;align-items:flex-start;gap:4px}
-.ligneXi>*{flex:0 1 25%;border:2px solid transparent;border-radius:6px;background:none;padding:6px 3px;color:inherit;text-align:center;line-height:1.2;min-height:64px}
-.ligneXi button:hover{border-color:rgb(255 255 255/.55)}.ligneXi :focus-visible{outline-color:#fff}
-.ligneXi b{display:block;font-size:clamp(16px,2.4vw,27px);font-weight:800;font-stretch:78%;line-height:1.02;overflow-wrap:break-word;hyphens:auto}
-.ligneXi small{display:block;font-size:13px;margin-top:3px}
-.ligneXi .ailleurs{display:inline-block;background:#fff;color:#121317;border-radius:4px;padding:1px 6px;font-weight:600}
-.mouvements{margin-top:14px;padding-left:20px;display:grid;gap:4px;max-width:66ch}
-@media(max-width:700px){.xi{padding-inline:6px}}
+/* ---------- XI de la saison ---------- */
+.stade{--herbe0:#1f7a3d;--herbe1:#268746;background:#101b16;color:#fff;margin-top:26px;padding-block:16px 34px}
+.stade :focus-visible{outline-color:#fff}
+.stade .onglets{margin:0 0 16px}
+.stade .onglets button{border-color:rgb(255 255 255/.35);color:#fff}
+.stade .onglets button[aria-pressed=true]{background:#fff;color:#101b16;border-color:#fff}
+.feuille{display:grid;grid-template-columns:minmax(0,1.75fr) minmax(0,1fr);gap:40px;align-items:start}
+.pelouse{position:relative;overflow:hidden;border-radius:8px}
+.pelouse>svg{position:absolute;inset:0;width:100%;height:100%}
+.lignes path{fill:none;stroke:rgb(255 255 255/.7);stroke-width:2;stroke-linejoin:round}
+.cage{fill:rgb(255 255 255/.12);stroke:#fff;stroke-width:3;stroke-linejoin:round}
+.joueur{position:absolute;width:132px;margin-left:-66px;transform:translateY(-52px);padding:0;border:0;background:none;color:#fff;text-align:center;line-height:1.1}
+.joueur>svg{display:block;width:56px;height:54px;margin:auto;filter:drop-shadow(0 5px 3px rgb(0 0 0/.35))}
+.joueur path{fill:var(--bleu);stroke:#fff;stroke-width:2;stroke-linejoin:round}
+.joueur text{fill:#fff;font-size:20px;font-weight:800;font-stretch:85%;font-variant-numeric:tabular-nums}
+.gardien path{fill:var(--or);stroke:#121317}.gardien text{fill:#121317}
+.plaque{display:block;width:fit-content;max-width:100%;margin:-3px auto 0;position:relative;background:#101b16;border-radius:4px;padding:4px 9px 5px}
+.plaque small{display:block;font-size:13px;opacity:.85}
+.plaque b{display:block;font-size:17px;font-weight:750;font-stretch:80%;line-height:1.05;overflow-wrap:break-word}
+button.joueur:hover .plaque{background:#fff;color:#101b16}
+.joueur .ailleurs{display:block;width:fit-content;margin:3px auto 0;background:var(--or);color:#121317;border-radius:4px;padding:1px 7px 2px;font-size:13px;font-weight:650;font-stretch:88%}
+#compo h3{font-size:22px;font-weight:800;font-stretch:105%;line-height:1.15}
+#compo h4{margin:16px 0 0;font-size:14px;font-weight:600;color:#a9bdb1}
+#compo ul{list-style:none;padding:0}
+#compo li>*{display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px;align-items:baseline;width:100%;padding:7px 0;border:0;border-bottom:1px solid rgb(255 255 255/.14);background:none;color:inherit;text-align:left;line-height:1.25}
+#compo li>button:hover b{text-decoration:underline;text-underline-offset:3px}
+#compo .no{font-size:22px;font-weight:800;font-stretch:78%;text-align:right;font-variant-numeric:tabular-nums}
+#compo small{display:block;font-size:14px;color:#c4d2c9}#compo em{font-style:normal;color:var(--or)}
+@media(max-width:900px){.feuille{grid-template-columns:minmax(0,1fr);gap:26px}}
+@media(max-width:600px){.stade .cadre>.feuille>.pelouse{margin-inline:-12px;border-radius:0}.joueur{width:92px;margin-left:-46px;transform:translateY(-40px)}.joueur>svg{width:42px;height:41px}.plaque{padding:3px 6px 4px}.plaque small{font-size:12px}.plaque b{font-size:14px}.long .plaque{padding-inline:3px}.long .plaque b{font-size:13px;font-stretch:66%}.joueur .ailleurs{font-size:12px;padding-inline:5px;font-stretch:78%}}
+@media(max-width:380px){.joueur{width:82px;margin-left:-41px}.joueur .ailleurs{font-size:12px;padding-inline:3px;font-stretch:64%}.plaque b{font-size:13px}}
