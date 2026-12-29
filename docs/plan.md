@@ -536,7 +536,7 @@ Le notebook 08 a tourné sur Kaggle (base Transfermarkt « player-scores », à 
 - Votants : inchangés (3,206 ; vainqueur prévu premier dans les six éditions 2012 à 2017).
 - Le recalcul complet sur GitHub de la version précédente (1 h 35) redonne les mêmes résultats que la machine locale : écart maximal de 0,2 point sur les saisons finies.
 
-## V3.3-F — FA Cup de 2012/13 à 2015/16 (règles écrites le 29/12/2026, avant calcul)
+## [x] V3.3-F — FA Cup de 2012/13 à 2015/16 (règles écrites le 29/12/2026, avant calcul)
 
 Opta n'a aucune feuille de match de FA Cup avant 2016/17. On prend minutes, buts et passes décisives dans la base Transfermarkt du notebook 08.
 
@@ -547,3 +547,11 @@ Opta n'a aucune feuille de match de FA Cup avant 2016/17. On prend minutes, buts
 - 2011/12 reste sans FA Cup : la base commence en 2012/13.
 
 **Contrôles exigés** : au moins 95 % des matchs avec un club de Premier League reliés ; au moins 95 % des joueurs de Premier League reliés ; finales et vainqueurs justes ; seules les saisons 2012/13 à 2015/16 changent (0,3 point au plus ailleurs).
+
+### Résultats (29 décembre 2026)
+
+- 191 matchs sur 191 reliés, 3 440 lignes joueur-match. Les 138 lignes laissées de côté (4 %) sont surtout des joueurs absents de Premier League cette saison-là : ils ne sont pas évalués.
+- Demi-finales, finales et vainqueurs justes pour les saisons relues (Wigan 2013, Manchester United 2016).
+- Seules les saisons 2012/13 à 2015/16 changent ; aucun premier ne change et le podium non plus.
+- Plus fortes hausses : Alexis Sánchez 2014/15 (13,4 à 18,8), Mata 2012/13 (23,7 à 26,3), Payet 2015/16 (14,9 à 17,3).
+- Votants : inchangés (3,206).

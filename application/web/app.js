@@ -147,7 +147,7 @@ function couverture() {
 }
 function partiel() {
   $("partiel").hidden = D.detail !== "partiel";
-  $("partiel").innerHTML = `<h2>Saison moins détaillée</h2><p class="note">Le calcul est le même que pour les autres saisons, avec moins d'informations. En championnat, tout y est${D.saison < 2015 ? ", sauf au Portugal" : ""}. ${D.saison < 2015 ? "En Ligue des champions, seuls les buts, les passes décisives et une partie des tirs sont connus. " : ""}${D.saison === 2011 ? "Les passes décisives manquent en coupe nationale et au Portugal" : "En coupe nationale et au Portugal, les passes décisives viennent d'une seconde source ; elles manquent encore en Coupe de France"} : une passe inconnue ne compte ni pour ni contre un joueur.${D.saison === 2011 ? " L'impact sur l'équipe est moins sûr, faute de saisons précédentes." : ""}</p>`;
+  $("partiel").innerHTML = `<h2>Saison moins détaillée</h2><p class="note">Le calcul est le même que pour les autres saisons, avec moins d'informations. En championnat, tout y est${D.saison < 2015 ? ", sauf au Portugal" : ""}. ${D.saison < 2015 ? "En Ligue des champions, seuls les buts, les passes décisives et une partie des tirs sont connus. " : ""}${D.saison === 2011 ? "La FA Cup manque, et les passes décisives manquent dans les autres coupes nationales et au Portugal" : "En coupe nationale et au Portugal, les passes décisives viennent d'une seconde source ; elles manquent encore en Coupe de France"} : une passe inconnue ne compte ni pour ni contre un joueur.${D.saison === 2011 ? " L'impact sur l'équipe est moins sûr, faute de saisons précédentes." : ""}</p>`;
 }
 function enCours() {
   const c = D.en_cours;
