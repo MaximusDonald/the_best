@@ -149,8 +149,15 @@ def tours_coupe(x, a, cp):
 def calendrier(brut, s, jusqu_a, options=V1):
     """Tous les matchs de s-3 a s. Apres `jusqu_a`, les scores sont effaces : ces matchs restent a jouer."""
     import complements
+    import historique_2008
     fx = pd.read_parquet(telecharge(brut, "opta_fixtures.parquet", OPTA), columns=["match_id", "match_date", "match_status", "home_team", "away_team", "home_team_id", "away_team_id", "home_score", "away_score", "competition", "season"])
     fx = complements.calendrier(brut, fx)
+    espn_fx = historique_2008.fixtures(brut, range(s - 3, s + 1))
+    if not espn_fx.empty:
+        deja = set(zip(fx.competition, fx.season))
+        espn_fx = espn_fx[[k not in deja for k in zip(espn_fx.competition, espn_fx.season)]]
+        if not espn_fx.empty:
+            fx = pd.concat([fx, espn_fx], ignore_index=True)
     fx["date"] = pd.to_datetime(fx.match_date.astype(str).str[:10])
     for k in ("home_score", "away_score"):
         fx[k] = pd.to_numeric(fx[k], errors="coerce")
@@ -228,7 +235,7 @@ def _clubelo_api(brut, an):
 def elo_clubs(brut, fx):
     """Chaque club repart de sa note ClubElo du 1er aout, puis notre calcul prend la suite."""
     hors = r"Qualifiers|Nations|Friendlies|Euro|World_Cup|Asian_Cup|AFCON|Copa_America|Gold_Cup|WSL"
-    cx = fx[(~fx.competition.str.contains(hors) | fx.competition.eq("Club_World_Cup")) & (fx.date >= "2011-07-01")].copy()
+    cx = fx[(~fx.competition.str.contains(hors) | fx.competition.eq("Club_World_Cup")) & (fx.date >= "2005-07-01")].copy()
     ce = pd.read_csv(telecharge(brut, "EloRatings.csv", CLUBELO), parse_dates=["date"])
     hist = pd.read_csv(telecharge(brut, "Matches.csv", CLUBELO), usecols=["MatchDate", "HomeTeam", "AwayTeam", "FTHome", "FTAway"], parse_dates=["MatchDate"])
     j = cx.merge(hist, left_on=["date", "home_score", "away_score"], right_on=["MatchDate", "FTHome", "FTAway"])
@@ -466,7 +473,11 @@ def joueurs(brut, mt, s):
 def tirs(brut, ids):
     t = pq.read_table(telecharge(brut, "opta_shot_events.parquet", OPTA), columns=["match_id", "player_id", "team_id", "minute", "is_goal", "situation", "xg", "xgot", "is_own_goal"], filters=[("match_id", "in", ids)]).to_pandas()
     import complements
+    import historique_2008
     t = complements.identifiants(t)
+    eh = historique_2008.tirs(brut, ids)
+    if not eh.empty:
+        t = pd.concat([t, eh], ignore_index=True)
     t["csc"], t["pen"], t["xg"] = t.is_own_goal.fillna(False).astype(bool), t.situation.eq("Penalty"), t.xg.fillna(0)
     return t[~(t.pen & (t.minute >= 120))].reset_index(drop=True)      # une seance de tirs au but n'est pas du jeu
 
@@ -501,12 +512,13 @@ def segments(brut, mt, s, xg_partout=False):
     xi = {k: set(v) for k, v in st[st.gameStarted.eq(1)].groupby(["match_id", "team_id"]).player_id}
     fins = st.groupby("match_id").minsPlayed.max()
     ev = complements.changements(brut, ids)
+    t_vide = tirs(brut, [])
     par_ev, par_tir, seg = {k: v for k, v in ev.sort_values("minute").groupby("match_id")}, {k: v for k, v in tirs(brut, ids).groupby("match_id")}, []
     for m in M.itertuples(index=False):
         H, A, G = m.home_team_id, m.away_team_id, m.match_id
-        if len(xi.get((G, H), ())) != 11 or len(xi.get((G, A), ())) != 11 or G not in par_tir:
+        if len(xi.get((G, H), ())) != 11 or len(xi.get((G, A), ())) != 11 or (G not in par_tir and not (str(G).startswith("espn_") and m.home_score == 0 and m.away_score == 0)):
             continue
-        terrain, fin, x = {H: set(xi[(G, H)]), A: set(xi[(G, A)])}, 120 if fins[G] > 90 else 90, par_tir[G]
+        terrain, fin, x = {H: set(xi[(G, H)]), A: set(xi[(G, A)])}, 120 if fins[G] > 90 else 90, par_tir.get(G, t_vide)
         e = par_ev.get(G, ev.iloc[:0])
         em, sm = np.minimum(e.minute.to_numpy() + 1, fin), np.minimum(x.minute.to_numpy() + 1, fin)
         chez, but = (x.team_id == H).to_numpy(), x.is_goal.to_numpy(bool)
@@ -846,7 +858,7 @@ def exporte(o, s, dossier, etat, brut, vote=None):
                   "parcours": [[str(a)[:10], r(b, 2), int(c), int(e), CODE.get(k, "SE")] for a, b, c, e, k in zip(m.date, m.apport, m.buts, m.passes_d, m.competition)]})
     lg = o["matchs"][o["matchs"].competition.isin(LIGUES)]
     mult = json.loads((MODELES / "m3_v2.json").read_text(encoding="utf-8"))["multiplicateurs"]
-    sortie = {"modele": empreinte.modele(), "couverture": o["couverture"], "saison": s, "libelle": f"{s}/{s + 1 - 2000}", "edition": s + 1, "vote": "fifa" if 2011 <= s <= 2014 else "france_football", "detail": "partiel" if s < 2017 else "complet", "niveau": "complet", "candidats": len(t), "moyenne": r(o["moyenne"], 3),
+    sortie = {"modele": empreinte.modele(), "couverture": o["couverture"], "saison": s, "libelle": f"{s}/{s + 1 - 2000}", "edition": s + 1, "vote": "fifa" if 2009 <= s <= 2014 else "france_football", "detail": "partiel" if s < 2017 else "complet", "niveau": "complet", "candidats": len(t), "moyenne": r(o["moyenne"], 3),
               "en_cours": None if o["fini"] or vote else {"dernier_match": str(o["dernier"])[:10], "avancement": r(o["avancement"], 3), "matchs_joues": int(lg.home_score.notna().sum()), "matchs_total": len(lg), "minutes_min": round(MINUTES_PLEINES * o["avancement"])},
               "niveaux": liste, "joueurs": J, "officiel": [{**x, "id": ident.get(x["id"])} for x in vote["officiel"]] if vote else [], "votants": vote["votants"] if vote else {"statut": "a_venir", "mesures": None, "correlation_merite": None}, "multiplicateurs": mult}
     ecrit = lambda f, x, **k: (dossier / f).write_text(json.dumps(x, ensure_ascii=False, allow_nan=False, **k), encoding="utf-8")

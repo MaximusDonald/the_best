@@ -203,3 +203,41 @@ def test_ag5_pack_ballon_dor_et_calibrage():
     res = calibrage.calibre_facteurs_transferts(df, saison.CINQ)
     assert res["MLS"]["delta_10m"] > 0.5
     assert 0.35 <= res["MLS"]["facteur"] < 1.0
+
+
+def test_ag6_historique_2008():
+    """Le parseur ESPN 2007/08 reconstruit postes, minutes, remplacements, buts et penaltys."""
+    import historique_2008
+    assert historique_2008.map_position("Left Winger", "LW", True) == ("Striker", "Left")
+    assert historique_2008.map_position("Goalkeeper", "G", True) == ("Goalkeeper", "Centre")
+    assert historique_2008.map_position("Forward", "F", False) == ("Substitute", "")
+    assert historique_2008.parse_minute("45'+2'") == 45
+    assert historique_2008.parse_minute("118'") == 118
+
+    sample = {
+        "rosters": [
+            {"team": {"id": "360", "displayName": "Manchester United"}, "formation": "4-4-2", "roster": [
+                {"athlete": {"id": "1", "displayName": "Edwin van der Sar"}, "starter": True, "position": {"displayName": "Goalkeeper"},
+                 "stats": [{"name": "saves", "value": 4}, {"name": "goalsConceded", "value": 1}]},
+                {"athlete": {"id": "2", "displayName": "Cristiano Ronaldo"}, "starter": True, "subbedOut": True, "position": {"displayName": "Right Winger"},
+                 "stats": [{"name": "totalGoals", "value": 1}, {"name": "goalAssists", "value": 0}]},
+                {"athlete": {"id": "3", "displayName": "Nani"}, "starter": False, "subbedIn": True, "position": {"displayName": "Midfielder"},
+                 "stats": [{"name": "totalGoals", "value": 0}]},
+            ]},
+        ],
+        "keyEvents": [
+            {"type": {"text": "Goal"}, "clock": {"displayValue": "26'"}, "team": {"id": "360"}, "participants": [{"athlete": {"id": "2"}}]},
+            {"type": {"text": "Penalty - Scored"}, "clock": {"displayValue": "70'"}, "team": {"id": "360"}, "participants": [{"athlete": {"id": "2"}}]},
+            {"type": {"text": "Substitution"}, "clock": {"displayValue": "75'"}, "team": {"id": "360"}, "participants": [{"athlete": {"id": "3"}}, {"athlete": {"id": "2"}}]},
+            {"type": {"text": "Goal - Shootout"}, "clock": {"displayValue": "120'"}, "team": {"id": "360"}, "participants": [{"athlete": {"id": "3"}}]},
+        ],
+    }
+    jm, ev, tirs = historique_2008._parse_summary(sample, "espn_240721", "UCL", "2007-2008", "espn_t_360", "espn_t_363")
+    by_id = {r["player_id"]: r for r in jm}
+    assert by_id["espn_p_1"]["minsPlayed"] == 90.0
+    assert by_id["espn_p_1"]["saves"] == 4.0
+    assert by_id["espn_p_2"]["minsPlayed"] == 75.0
+    assert by_id["espn_p_3"]["minsPlayed"] == 15.0
+    assert by_id["espn_p_3"]["position"] == "Substitute"
+    assert len(ev) == 1 and ev[0]["player_on_id"] == "espn_p_3" and ev[0]["player_off_id"] == "espn_p_2"
+    assert len(tirs) == 2 and any(t["situation"] == "Penalty" and t["is_goal"] for t in tirs)

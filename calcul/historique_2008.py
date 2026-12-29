@@ -1,0 +1,333 @@
+"""Collecte et mise en cache des saisons 2007/08 a 2010/11 depuis l'API publique ESPN."""
+from concurrent.futures import ThreadPoolExecutor, as_completed
+import json
+import re
+import urllib.error
+import urllib.request
+
+import numpy as np
+import pandas as pd
+
+SAISONS_ESPN = (2007, 2008, 2009, 2010)
+LIGUES_ESPN = {
+    "eng.1": "EPL",
+    "esp.1": "La_Liga",
+    "ita.1": "Serie_A",
+    "ger.1": "Bundesliga",
+    "fra.1": "Ligue_1",
+    "uefa.champions": "UCL",
+    "uefa.europa": "UEL",
+    "eng.fa": "FA_Cup",
+    "esp.copa_del_rey": "Copa_del_Rey",
+    "ger.dfb_pokal": "DFB_Pokal",
+    "ita.coppa_italia": "Coppa_Italia",
+    "fra.coupe_de_france": "Coupe_de_France",
+}
+_BASE = "https://site.api.espn.com/apis/site/v2/sports/soccer"
+_HEADERS = {"User-Agent": "the_best/1.0"}
+
+_POSITIONS = {
+    "goalkeeper": ("Goalkeeper", "Centre"), "g": ("Goalkeeper", "Centre"), "gk": ("Goalkeeper", "Centre"),
+    "center back": ("Defender", "Centre"), "centre back": ("Defender", "Centre"), "defender": ("Defender", "Centre"),
+    "cb": ("Defender", "Centre"), "cd": ("Defender", "Centre"), "d": ("Defender", "Centre"), "sw": ("Defender", "Centre"),
+    "left back": ("Defender", "Left"), "left wing-back": ("Defender", "Left"), "lb": ("Defender", "Left"), "lwb": ("Defender", "Left"),
+    "right back": ("Defender", "Right"), "right wing-back": ("Defender", "Right"), "rb": ("Defender", "Right"), "rwb": ("Defender", "Right"),
+    "defensive midfielder": ("Defensive Midfielder", "Centre"), "cdm": ("Defensive Midfielder", "Centre"), "dm": ("Defensive Midfielder", "Centre"),
+    "central midfielder": ("Midfielder", "Centre"), "midfielder": ("Midfielder", "Centre"), "cm": ("Midfielder", "Centre"), "m": ("Midfielder", "Centre"),
+    "left midfielder": ("Midfielder", "Left"), "lm": ("Midfielder", "Left"),
+    "right midfielder": ("Midfielder", "Right"), "rm": ("Midfielder", "Right"),
+    "attacking midfielder": ("Attacking Midfielder", "Centre"), "cam": ("Attacking Midfielder", "Centre"), "am": ("Attacking Midfielder", "Centre"),
+    "left winger": ("Striker", "Left"), "lw": ("Striker", "Left"), "lf": ("Striker", "Left"),
+    "right winger": ("Striker", "Right"), "rw": ("Striker", "Right"), "rf": ("Striker", "Right"),
+    "forward": ("Striker", "Centre"), "striker": ("Striker", "Centre"), "center forward": ("Striker", "Centre"),
+    "centre forward": ("Striker", "Centre"), "st": ("Striker", "Centre"), "cf": ("Striker", "Centre"), "f": ("Striker", "Centre"),
+}
+
+
+def map_position(nom_pos, abrev="", titulaire=True):
+    """Traduit un libelle de poste ESPN vers le couple Opta (position, position_side)."""
+    if not titulaire:
+        return "Substitute", ""
+    for cle in (nom_pos, abrev):
+        k = str(cle or "").strip().lower()
+        if k in _POSITIONS:
+            return _POSITIONS[k]
+    return "Midfielder", "Centre"
+
+
+def parse_minute(clock_str):
+    """Extrait la minute entiere depuis une chaine ESPN ('45'+2'' -> 45)."""
+    m = re.match(r"^\s*(\d+)", str(clock_str or ""))
+    return int(m.group(1)) if m else None
+
+
+def _get_json(url, timeout=20):
+    req = urllib.request.Request(url, headers=_HEADERS)
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return json.loads(r.read().decode("utf-8"))
+    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError, OSError):
+        return None
+
+
+def _decoupe_nom(nom_complet):
+    parts = str(nom_complet or "").strip().split()
+    if not parts:
+        return "", "", ""
+    if len(parts) == 1:
+        return parts[0], "", parts[0]
+    return " ".join(parts), parts[0], " ".join(parts[1:])
+
+
+def _parse_summary(data, match_id, comp, season_str, home_id, away_id):
+    """Extrait lignes joueur-match, changements/exclusions et tirs/penaltys d'un summary ESPN."""
+    rosters = data.get("rosters") or []
+    key_events = data.get("keyEvents") or []
+    joueurs_info = {}
+    jm_rows = []
+    ev_rows = []
+    tir_rows = []
+
+    sub_in_set = set()
+    sub_out_set = set()
+    starter_set = set()
+    athlete_team = {}
+
+    for ros in rosters:
+        t_raw = str((ros.get("team") or {}).get("id") or "")
+        tid = f"espn_t_{t_raw}" if t_raw else ""
+        tname = str((ros.get("team") or {}).get("displayName") or "")
+        formation = str(ros.get("formation") or "4-4-2")
+        for r in ros.get("roster") or []:
+            ath = r.get("athlete") or {}
+            aid = str(ath.get("id") or "")
+            if not aid:
+                continue
+            pid = f"espn_p_{aid}"
+            athlete_team[pid] = tid
+            tit = bool(r.get("starter"))
+            sin = bool(r.get("subbedIn"))
+            sout = bool(r.get("subbedOut"))
+            if tit:
+                starter_set.add(pid)
+            if sin:
+                sub_in_set.add(pid)
+            if sout:
+                sub_out_set.add(pid)
+            stats = {s.get("name"): s.get("value", 0) for s in (r.get("stats") or []) if s.get("name")}
+            pos_d = r.get("position") or ath.get("position") or {}
+            pos_opt, side_opt = map_position(pos_d.get("displayName"), pos_d.get("abbreviation"), tit)
+            p_full, first_n, last_n = _decoupe_nom(ath.get("displayName") or ath.get("fullName"))
+            joueurs_info[pid] = {
+                "match_id": match_id, "player_id": pid, "player_name": p_full,
+                "first_name": first_n, "last_name": last_n, "team_id": tid, "team_name": tname,
+                "position": pos_opt, "position_side": side_opt, "team_formation": formation,
+                "shirt_number": float(r.get("jersey") or 0) if str(r.get("jersey") or "").isdigit() else 0.0,
+                "gameStarted": 1.0 if tit else 0.0,
+                "goals": float(stats.get("totalGoals", 0) or 0),
+                "goalAssist": float(stats.get("goalAssists", 0) or 0),
+                "ownGoals": float(stats.get("ownGoals", 0) or 0),
+                "saves": float(stats.get("saves", 0) or 0),
+                "goalsConceded": float(stats.get("goalsConceded", 0) or 0),
+                "penaltyWon": 0.0, "competition": comp, "season": season_str,
+                "_subbed_in": sin,
+            }
+
+    max_min = 90
+    for ke in key_events:
+        t_txt = str(((ke.get("type") or {}).get("text")) or "")
+        low = t_txt.lower()
+        minute = parse_minute((ke.get("clock") or {}).get("displayValue"))
+        if minute is None:
+            continue
+        if "shootout" in low or minute >= 120:
+            continue
+        if minute > 105:
+            max_min = 120
+        parts = [f"espn_p_{(p.get('athlete') or {}).get('id')}" for p in (ke.get("participants") or []) if (p.get("athlete") or {}).get("id")]
+        tid_raw = str((ke.get("team") or {}).get("id") or "")
+        tid = f"espn_t_{tid_raw}" if tid_raw else (athlete_team.get(parts[0], "") if parts else "")
+
+        if "substitution" in low and len(parts) >= 2:
+            p_on, p_off = parts[0], parts[1]
+            if (p_on in starter_set or p_off in sub_in_set) and not (p_off in starter_set and p_on in sub_in_set):
+                p_on, p_off = p_off, p_on
+            ev_rows.append({
+                "match_id": match_id, "event_type": "substitution", "minute": float(minute),
+                "team_id": tid, "player_id": p_on, "player_on_id": p_on, "player_off_id": p_off,
+            })
+        elif "red card" in low and parts:
+            etype = "second_yellow" if "second" in low else "red_card"
+            ev_rows.append({
+                "match_id": match_id, "event_type": etype, "minute": float(minute),
+                "team_id": tid, "player_id": parts[0], "player_on_id": "", "player_off_id": "",
+            })
+        elif ("goal" in low or "penalty" in low) and parts:
+            is_pen = "penalty" in low
+            is_og = "own goal" in low
+            is_goal = ("goal" in low or "scored" in low) and ("miss" not in low and "saved" not in low)
+            if is_goal or is_pen:
+                tir_rows.append({
+                    "match_id": match_id, "player_id": parts[0], "team_id": tid,
+                    "minute": float(minute), "is_goal": bool(is_goal),
+                    "situation": "Penalty" if is_pen else "Regular",
+                    "xg": 0.0, "xgot": 0.0, "is_own_goal": bool(is_og),
+                })
+
+    sub_on_min = {}
+    sub_off_min = {}
+    red_min = {}
+    for ev in ev_rows:
+        m = ev["minute"]
+        if ev["event_type"] == "substitution":
+            if ev["player_on_id"]:
+                sub_on_min[ev["player_on_id"]] = min(sub_on_min.get(ev["player_on_id"], max_min), m)
+            if ev["player_off_id"]:
+                sub_off_min[ev["player_off_id"]] = min(sub_off_min.get(ev["player_off_id"], max_min), m)
+        else:
+            if ev["player_id"]:
+                red_min[ev["player_id"]] = min(red_min.get(ev["player_id"], max_min), m)
+
+    for pid, row in joueurs_info.items():
+        tit = row["gameStarted"] == 1.0
+        bout = min(sub_off_min.get(pid, max_min), red_min.get(pid, max_min), max_min)
+        if tit:
+            mins = max(float(bout), 1.0)
+        elif pid in sub_on_min:
+            mins = max(float(bout - sub_on_min[pid]), 1.0)
+        elif row["_subbed_in"]:
+            mins = 30.0
+        else:
+            mins = 0.0
+        del row["_subbed_in"]
+        if mins > 0:
+            row["minsPlayed"] = mins
+            jm_rows.append(row)
+
+    return jm_rows, ev_rows, tir_rows
+
+
+def _chemins(brut, s):
+    return {
+        "fx": brut / f"espn_fx_{s}.parquet",
+        "jm": brut / f"espn_jm_{s}.parquet",
+        "ev": brut / f"espn_ev_{s}.parquet",
+        "pen": brut / f"espn_pen_{s}.parquet",
+    }
+
+
+def collecte_saison(brut, s, workers=24):
+    """Telecharge (si absent du cache) et retourne les 4 tables ESPN de la saison s."""
+    chemins = _chemins(brut, s)
+    if all(p.exists() for p in chemins.values()):
+        return {k: pd.read_parquet(p) for k, p in chemins.items()}
+
+    debut, fin = f"{s}0701", f"{s + 1}0630"
+    season_str = f"{s}-{s + 1}"
+    fx_rows = []
+    taches = []
+
+    for slug, comp in LIGUES_ESPN.items():
+        url = f"{_BASE}/{slug}/scoreboard?dates={debut}-{fin}&limit=1000"
+        data = _get_json(url, timeout=25)
+        if not data:
+            continue
+        for ev in data.get("events") or []:
+            eid = str(ev.get("id") or "")
+            comps = ev.get("competitions") or []
+            if not eid or not comps:
+                continue
+            c0 = comps[0]
+            competitors = c0.get("competitors") or []
+            home = next((c for c in competitors if c.get("homeAway") == "home"), None)
+            away = next((c for c in competitors if c.get("homeAway") == "away"), None)
+            if not home or not away:
+                continue
+            completed = bool(((c0.get("status") or {}).get("type") or {}).get("completed"))
+            mid = f"espn_{eid}"
+            hid = f"espn_t_{(home.get('team') or {}).get('id')}"
+            aid = f"espn_t_{(away.get('team') or {}).get('id')}"
+            fx_rows.append({
+                "match_id": mid,
+                "match_date": str(ev.get("date") or "")[:10],
+                "match_status": "Played" if completed else "Fixture",
+                "home_team": str((home.get("team") or {}).get("displayName") or ""),
+                "away_team": str((away.get("team") or {}).get("displayName") or ""),
+                "home_team_id": hid,
+                "away_team_id": aid,
+                "home_score": float(home["score"]) if completed and str(home.get("score", "")).isdigit() else np.nan,
+                "away_score": float(away["score"]) if completed and str(away.get("score", "")).isdigit() else np.nan,
+                "competition": comp,
+                "season": season_str,
+            })
+            if completed:
+                taches.append((slug, eid, mid, comp, season_str, hid, aid))
+
+    jm_all, ev_all, tir_all = [], [], []
+    if taches:
+        def _fetch(item):
+            slug, eid, mid, comp, s_str, hid, aid = item
+            d = _get_json(f"{_BASE}/{slug}/summary?event={eid}", timeout=20)
+            if not d:
+                return [], [], []
+            return _parse_summary(d, mid, comp, s_str, hid, aid)
+
+        with ThreadPoolExecutor(max_workers=workers) as ex:
+            for fut in as_completed([ex.submit(_fetch, t) for t in taches]):
+                jm_r, ev_r, tir_r = fut.result()
+                jm_all.extend(jm_r)
+                ev_all.extend(ev_r)
+                tir_all.extend(tir_r)
+
+    tables = {
+        "fx": pd.DataFrame(fx_rows, columns=["match_id", "match_date", "match_status", "home_team", "away_team", "home_team_id", "away_team_id", "home_score", "away_score", "competition", "season"]),
+        "jm": pd.DataFrame(jm_all) if jm_all else pd.DataFrame(columns=["match_id", "player_id", "player_name", "first_name", "last_name", "team_id", "team_name", "position", "position_side", "team_formation", "shirt_number", "minsPlayed", "gameStarted", "goals", "goalAssist", "ownGoals", "saves", "goalsConceded", "penaltyWon", "competition", "season"]),
+        "ev": pd.DataFrame(ev_all, columns=["match_id", "event_type", "minute", "team_id", "player_id", "player_on_id", "player_off_id"]),
+        "pen": pd.DataFrame(tir_all, columns=["match_id", "player_id", "team_id", "minute", "is_goal", "situation", "xg", "xgot", "is_own_goal"]),
+    }
+    brut.mkdir(parents=True, exist_ok=True)
+    for k, df in tables.items():
+        df.to_parquet(chemins[k], index=False)
+    return tables
+
+
+def fixtures(brut, saisons):
+    """Calendrier ESPN concatene pour les saisons demandees (en ignorant celles hors plage)."""
+    parts = [collecte_saison(brut, a)["fx"] for a in saisons if a in SAISONS_ESPN]
+    return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
+
+
+def _lire_cache_matchs(brut, ids, cle):
+    ids_espn = {i for i in ids if str(i).startswith("espn_")}
+    if not ids_espn:
+        return pd.DataFrame()
+    parts = []
+    for a in SAISONS_ESPN:
+        p = _chemins(brut, a)[cle]
+        if p.exists():
+            df = pd.read_parquet(p)
+            sub = df[df.match_id.isin(ids_espn)]
+            if not sub.empty:
+                parts.append(sub)
+    return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
+
+
+def feuilles(brut, ids, colonnes):
+    """Lignes joueur-match ESPN pour les match_id espn_*, alignees sur `colonnes`."""
+    df = _lire_cache_matchs(brut, ids, "jm")
+    if df.empty:
+        return df
+    for c in colonnes:
+        if c not in df.columns:
+            df[c] = 0.0
+    return df[[c for c in dict.fromkeys([*colonnes, "match_id", "team_id", "player_id", "position", "minsPlayed", "gameStarted"])]].copy()
+
+
+def changements(brut, ids):
+    """Remplacements et cartons rouges ESPN pour les match_id espn_*."""
+    return _lire_cache_matchs(brut, ids, "ev")
+
+
+def tirs(brut, ids):
+    """Evenements de but et penalty ESPN pour les match_id espn_*."""
+    return _lire_cache_matchs(brut, ids, "pen")

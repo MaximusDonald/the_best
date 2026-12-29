@@ -56,8 +56,12 @@ def identifiants(d, colonnes=("player_id",)):
 
 def changements(brut, ids):
     """Remplacements et exclusions. Un double changement mal lu par la source (deux fois le meme sortant) est relu dans les evenements."""
+    import historique_2008
     ev = pq.read_table(S.telecharge(brut, "opta_events.parquet", S.OPTA), columns=["match_id", "event_type", "minute", "team_id", "player_id", "player_on_id", "player_off_id"],
                        filters=[("match_id", "in", list(ids)), ("event_type", "in", ["substitution", "red_card", "second_yellow"])]).to_pandas()
+    eh = historique_2008.changements(brut, ids)
+    if not eh.empty:
+        ev = pd.concat([ev, eh], ignore_index=True)
     bons = {m: v for m, v in corrections()["changements"].items() if m in set(ev.match_id)}
     ev = ev[~(ev.match_id.isin(bons) & ev.event_type.eq("substitution"))]
     x = pd.DataFrame([(m, "substitution", float(mi), e, "", on, off) for m, v in bons.items() for mi, e, on, off in v], columns=ev.columns)
@@ -84,6 +88,10 @@ def feuilles(brut, ids, colonnes):
         bout = np.fmin(np.fmin(sort, rouge), f)
         st.loc[q, "gameStarted"] = tit.astype(float)
         st.loc[q, "minsPlayed"] = np.where(tit, np.maximum(bout, 1), np.where(np.isnan(entre), 0, np.maximum(bout - np.nan_to_num(entre), 1)))
+    import historique_2008
+    eh = historique_2008.feuilles(brut, ids, colonnes)
+    if not eh.empty:
+        st = pd.concat([st, eh], ignore_index=True)
     return st[st.minsPlayed > 0].reset_index(drop=True)
 
 def evenements(brut, comp, saison, ids, types):
