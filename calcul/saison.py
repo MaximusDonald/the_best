@@ -674,11 +674,11 @@ def noms_usuels(jm):
     u = jm.drop_duplicates("player_id", keep="last").set_index("player_id")
     return {i: connus[i]["nom"] if i in connus else nom_complet(a, b) for i, a, b in zip(u.index, u.player_name, u.first_name)}, {i: connus[i]["id"] if i in connus else f"o_{i}" for i in u.index}
 
-def exporte(o, s, dossier, etat, vote=None):
+def exporte(o, s, dossier, etat, brut, vote=None):
     """vote : resultat officiel et vote prevu (calcul/publie.py) ; absent tant que la saison n'est pas finie."""
     import empreinte
     import niveau
-    import postes
+    import postes, complements
     t, d, jm = o["t"], o["d"], o["jm"]
     noms, tous = noms_usuels(jm)
     points = vote["points"] if vote else {}
@@ -714,7 +714,10 @@ def exporte(o, s, dossier, etat, vote=None):
     ecrit(f"saison_{s}.json", sortie)
     empreinte.inscrit(dossier, s, sortie["modele"], o["sources"], o["couverture"])
     P = json.loads((dossier / "postes.json").read_text(encoding="utf-8"))
-    rp = postes.classe(jm[~jm.competition.isin([*AJOUTS.values(), *AUTRES.values()])], ACTIONS, CINQ, MINUTES_PLEINES * o["avancement"], np.random.default_rng(42))
+    P["qualites"], P["poids"] = postes.QUALITES, postes.POIDS
+    jp = jm[~jm.competition.isin([*AJOUTS.values(), *AUTRES.values()])].reset_index(drop=True)
+    jp["dribbles"], jp["dribbles_connus"] = complements.dribbles(brut, jp)
+    rp = postes.classe(jp, ACTIONS, CINQ, MINUTES_PLEINES * o["avancement"], np.random.default_rng(42))
     P["saisons"][str(s)] = postes.volet_application(rp, noms, ident, o["avancement"])
     ecrit("postes.json", P, separators=(",", ":"))
     print("Ecrit :", f"saison_{s}.json,", len(J), "joueurs ; en tete :", ", ".join(f"{j['nom']} {j['score']}" for j in J[:10]))
@@ -737,7 +740,7 @@ def main():
     import analyse
     import niveau
     o, etat = calcule(x.brut, x.saison, jour, x.tirages), niveau.lit_depart(x.saison)
-    exporte(o, x.saison, x.sortie, etat)
+    exporte(o, x.saison, x.sortie, etat, x.brut)
     analyse.cours(o, x.saison, niveau.volet(etat, o["apports"], x.saison, o["avancement"], json.loads(niveau.FICHIER.read_text(encoding="utf-8"))), x.sortie)
 
 if __name__ == "__main__":

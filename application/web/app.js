@@ -16,10 +16,10 @@ const PREMIERE = 2011, DERNIERE = 2026;
 
 const CLUB = { "Società Sportiva Lazio S.p.A.": "Lazio", "Associazione Sportiva Roma": "AS Roma" };
 
-const QUALITES = ["Récupération", "Duels", "Relance", "Création"];
-const PLURIEL = { "Milieu": "Milieux", "Milieu offensif": "Milieux offensifs", "Défenseur central": "Défenseurs centraux", "Latéral": "Latéraux" };
-let P6 = null, posteVu = "Milieu", montresP = 10, montresN = 10;
-let T = {}, D = null, S = null, serveur = false, niveaux = {}, choisis = [], montres = 15, minuteur = 0, demande = 0, essaye = false;
+const TERRAIN = [["Ailier gauche", "ag"], ["Avant-centre", "ac"], ["Ailier droit", "ad"], ["Milieu offensif", "mo"], ["Milieu central", "mc"], ["Milieu défensif", "md"], ["Latéral gauche", "lg"], ["Défenseur central", "dc"], ["Latéral droit", "ld"]];
+const PLURIEL = { "Ailier gauche": "Ailiers gauches", "Avant-centre": "Avants-centres", "Ailier droit": "Ailiers droits", "Milieu offensif": "Milieux offensifs", "Milieu central": "Milieux centraux", "Milieu défensif": "Milieux défensifs", "Latéral gauche": "Latéraux gauches", "Défenseur central": "Défenseurs centraux", "Latéral droit": "Latéraux droits" };
+let P6 = null, posteVu = "Avant-centre", montresP = 10, montresN = 10;
+let V = "saison", T = {}, D = null, S = null, serveur = false, niveaux = {}, choisis = [], montres = 15, minuteur = 0, demande = 0, essaye = false;
 const par = id => D.joueurs.find(j => j.id === id);
 
 /* ---------- données ---------- */
@@ -47,18 +47,19 @@ async function demarre() {
   $("avant").onclick = () => ouvre(S - 1);
   $("apres").onclick = () => ouvre(S + 1);
   await trophees; await postes;
-  const lue = () => { const h = Number(location.hash.replace("#saison-", "")); return h >= PREMIERE && h <= DERNIERE ? h : S || DERNIERE; };
-  const vue = () => {                                        // deux vues : classements d'une saison, analyse d'un joueur
-    const a = location.hash.startsWith("#analyse");
-    $("page").hidden = $("navSaisons").hidden = a; $("analyse").hidden = !a;
-    (a ? $("versAnalyse") : $("versSaison")).setAttribute("aria-current", "page"); (a ? $("versSaison") : $("versAnalyse")).removeAttribute("aria-current");
-    $("versSaison").href = "#saison-" + (S || DERNIERE);
+  const lue = () => { const h = Number(location.hash.replace(/^#(saison|postes)-/, "")); return h >= PREMIERE && h <= DERNIERE ? h : S || DERNIERE; };
+  const vue = () => {                                        // trois vues : classements d'une saison, postes d'une saison, analyse d'un joueur
+    V = location.hash.startsWith("#analyse") ? "analyse" : location.hash.startsWith("#postes") ? "postes" : "saison";
+    $("page").hidden = V !== "saison"; $("vuePostes").hidden = V !== "postes"; $("analyse").hidden = V !== "analyse"; $("navSaisons").hidden = V === "analyse";
+    for (const [b, v] of [["versSaison", "saison"], ["versPostes", "postes"], ["versAnalyse", "analyse"]]) v === V ? $(b).setAttribute("aria-current", "page") : $(b).removeAttribute("aria-current");
+    liens();
     if ($("fiche").open) $("fiche").close();
-    if (a) window.Analyse?.ouvre(); else if (lue() !== S || !D) ouvre(lue()); else dessine();
+    if (V === "analyse") window.Analyse?.ouvre(); else if (lue() !== S || !D) ouvre(lue()); else dessine();
   };
   addEventListener("hashchange", vue);
   vue();
 }
+const liens = () => { $("versSaison").href = "#saison-" + (S || DERNIERE); $("versPostes").href = $("lienPostes").href = "#postes-" + (S || DERNIERE); };
 async function ouvre(s) {
   if (s < PREMIERE || s > DERNIERE) return;
   S = s;
@@ -69,7 +70,8 @@ async function ouvre(s) {
     if (oui) $("piste").scrollTo({ left: b.offsetLeft - $("piste").offsetLeft - ($("piste").clientWidth - b.clientWidth) / 2 });
   });
   $("avant").disabled = s === PREMIERE; $("apres").disabled = s === DERNIERE;
-  try { history.replaceState(null, "", "#saison-" + s); } catch { }
+  try { history.replaceState(null, "", `#${V}-${s}`); } catch { }
+  liens();
   $("page").setAttribute("aria-busy", "true");
   if (serveur && niveaux[s] && niveaux[s] !== "complet" && !essaye) prepare(false);
   try {
@@ -81,7 +83,7 @@ async function ouvre(s) {
   } catch (x) {
     if (n !== demande) return;
     D = null;
-    document.querySelectorAll(".bloc:not(.limites)").forEach(b => b.hidden = true);
+    document.querySelectorAll("#page .bloc:not(.limites), #posteDetail").forEach(b => b.hidden = true);
     $("duel").innerHTML = `<div class="camp merite"><p class="quoi">Au mérite</p><p class="pied"><b>Pas encore de résultat</b>${serveur ? "Il s'affichera ici dès la fin du calcul." : ech(x.message)}</p></div><div class="camp vote"><p class="quoi">Au vote</p></div>`;
   }
   $("page").setAttribute("aria-busy", "false");
@@ -119,12 +121,13 @@ async function suivre(t) {
 
 /* ---------- affichage ---------- */
 function dessine() {
+  if (V === "postes") { $("posteDetail").hidden = false; return postes(); }
   const complet = D.niveau === "complet";
   $("minimum").textContent = `Il faut au moins ${(D.en_cours?.minutes_min ?? 1800).toLocaleString("fr-FR")} minutes dans la saison pour être classé${D.en_cours ? " à ce stade, et 1 800 à la fin" : ""}.`;
-  document.querySelectorAll(".bloc").forEach(b => b.hidden = false);
+  document.querySelectorAll("#page .bloc").forEach(b => b.hidden = false);
   $("parcoursBloc").hidden = !complet;
   couverture();
-  duel(); partiel(); enCours(); face(); if (complet) parcours(); filtres(); classement(); niveauListe(); postes(); votants();
+  duel(); partiel(); enCours(); face(); faceVotes(); if (complet) parcours(); filtres(); classement(); niveauListe(); votants();
 }
 const voix = (v, seul) => D.vote === "fifa" ? fr(v, v < 1 ? 2 : 1) + " %" + (seul ? "" : " des votes") : v.toLocaleString("fr-FR") + (seul ? "" : " points");
 function duel() {
@@ -161,29 +164,46 @@ function enCours() {
     <a class="bouton" href="https://github.com/MaximusDonald/the_best/actions/workflows/saison.yml" target="_blank" rel="noopener">Mettre à jour les résultats</a>
     <p class="legende">Mise à jour automatique chaque lundi soir sur <a href="https://maximusdonald.github.io/the_best/">le site</a>. Le bouton ouvre GitHub : le propriétaire du projet y choisit « Run workflow ».</p>`;
 }
+function duo(boite, g, d, titres, couleurs) {               // deux listes de dix, un trait relie le même joueur
+  const h = innerWidth <= 700 ? 52 : 46;
+  const l = (n, x) => `<${x.id != null ? `button data-j="${ech(x.id)}"` : "div"} class="rang"><span class="n">${n}</span><span class="t"><span>${ech(x.nom)}</span><small>${x.sous}</small></span></${x.id != null ? "button" : "div"}>`;
+  let traits = "";
+  g.forEach((j, i) => {
+    const k = d.findIndex(o => o.id != null && o.id === j.id), y = 30 + h * (i + .5);
+    if (k >= 0) { const z = 30 + h * (k + .5); traits += `<path data-l="${ech(j.id)}" d="M4 ${y}C50 ${y} 50 ${z} 96 ${z}" vector-effect="non-scaling-stroke"/>`; }
+  });
+  const pts = (x, L, c) => L.map((_, i) => `<circle cx="${x}" cy="${30 + h * (i + .5)}" r="5" fill="var(${c})"/>`).join("");
+  boite.innerHTML = `<div class="g"><h3>${titres[0]}</h3>${g.map((x, i) => l(i + 1, x)).join("")}</div>
+    <div class="lien"><svg viewBox="0 0 100 ${30 + h * 10}" preserveAspectRatio="none" aria-hidden="true">${traits}</svg>
+      <svg aria-hidden="true"><g>${pts("4%", g, couleurs[0])}${pts("96%", d, couleurs[1])}</g></svg></div>
+    <div class="d"><h3>${titres[1]}</h3>${d.map((x, i) => l(i + 1, x)).join("")}</div>`;
+  boite.querySelectorAll("[data-j]").forEach(b => {
+    const t = oui => boite.querySelectorAll("[data-j],[data-l]").forEach(x => x.classList.toggle("actif", oui && (x.dataset.j ?? x.dataset.l) === b.dataset.j));
+    b.onpointerenter = b.onfocus = () => t(true); b.onpointerleave = b.onblur = () => t(false);
+  });
+}
+function statutVotants() {
+  return { hors_edition: "Ce modèle a appris sur les autres éditions, sans voir celle-ci.", ancienne: `Ce modèle a appris sur les éditions 2018 à 2026, sans voir celle-ci.${D.vote === "fifa" ? " Le vote était alors celui de la FIFA : capitaines, sélectionneurs et journalistes jugeaient l'année civile." : ""}`, annulee: "L'édition a été annulée : voici le vote que le modèle imagine." }[D.votants.statut];
+}
+function faceVotes() {
+  const P = D.joueurs.filter(j => j.rang_votants && j.part_votants != null).sort((a, b) => a.rang_votants - b.rang_votants).slice(0, 10), R = D.officiel.slice(0, 10);
+  const oui = R.length > 0 && P.length > 0;
+  $("votesBloc").hidden = !oui;
+  if (!oui) return;
+  const v = R[0].id != null && par(R[0].id), n = P.filter(j => R.some(o => o.id === j.id)).length;
+  $("votesNote").textContent = `À gauche, le vote que notre modèle attendait, d'après la saison, les titres et la renommée. À droite, le vrai. ${v && v.rang_votants === 1 ? `Il avait le bon vainqueur, ${v.nom}` : v && v.rang_votants ? `Il attendait ${P[0].nom} ; le vainqueur, ${v.nom}, était prévu ${e(v.rang_votants)}` : `Il attendait ${P[0].nom} ; le vainqueur, ${R[0].nom}, n'est pas évalué`}, et ${n} des dix premiers.`;
+  duo($("faceVotes"), P.map(j => ({ nom: j.nom, id: j.id, sous: `${pct(j.part_votants)}, ${j.rang_officiel ? e(j.rang_officiel) + " en réalité" : "non nommé"}` })),
+    R.map(o => { const j = o.id != null && par(o.id); return { nom: o.nom, id: j ? o.id : null, sous: voix(o.points).replace(" points", " pts").replace(" des votes", "") + (j ? j.rang_votants ? `, prévu ${e(j.rang_votants)}` : "" : ", non évalué") }; }), ["Vote prévu", "Vote réel"], ["--gris", "--mOr"]);
+  $("votesLegende").textContent = statutVotants() + " Les gardiens et les joueurs d'autres championnats ne sont pas évalués.";
+}
 function face() {
   $("ecarts").hidden = !D.officiel.length;
   if (!D.officiel.length) return;
-  const g = D.joueurs.slice(0, 10), d = D.officiel.slice(0, 10), h = innerWidth <= 700 ? 52 : 46;
+  const g = D.joueurs.slice(0, 10), d = D.officiel.slice(0, 10);
   const cr = D.votants.correlation_merite;
   $("ecartsNote").textContent = `Joueurs présents dans les deux top 10 : ${g.filter(j => d.some(o => o.id === j.id)).length}. Un trait relie chacun d'eux ; touche un nom pour ouvrir sa fiche.`;
-  const l = (n, nom, sous, id) => id != null ? `<button class="rang" data-j="${ech(id)}"><span class="n">${n}</span><span class="t"><span>${ech(nom)}</span><small>${sous}</small></span></button>`
-    : `<div class="rang"><span class="n">${n}</span><span class="t"><span>${ech(nom)}</span><small>${sous}</small></span></div>`;
-  let traits = "";
-  g.forEach((j, i) => {
-    const k = d.findIndex(o => o.id === j.id), y = 30 + h * (i + .5);
-    if (k >= 0) { const z = 30 + h * (k + .5); traits += `<path data-l="${ech(j.id)}" d="M4 ${y}C50 ${y} 50 ${z} 96 ${z}" vector-effect="non-scaling-stroke"/>`; }
-  });
-  const pts = (x, cond, c) => Array.from({ length: 10 }, (_, i) => cond(i) ? `<circle cx="${x}" cy="${30 + h * (i + .5)}" r="5" fill="var(${c})"/>` : "").join("");
-  $("face").innerHTML = `<div class="g"><h3>Mérite</h3>${g.map((j, i) => l(i + 1, j.nom, D.officiel.length && !j.rang_officiel ? "non nommé" : e(j.rang_officiel) + " du vote", j.id)).join("")}</div>
-    <div class="lien"><svg viewBox="0 0 100 ${30 + h * 10}" preserveAspectRatio="none" aria-hidden="true">${traits}</svg>
-      <svg aria-hidden="true"><g>${pts("4%", i => g[i], "--mBleu")}${pts("96%", i => d[i], "--mOr")}</g></svg></div>
-    <div class="d"><h3>Ballon d'Or ${D.edition}</h3>${d.map((o, i) => { const j = o.id != null && par(o.id);
-      return l(i + 1, o.nom, j ? e(j.rang) + " au mérite" : D.niveau === "complet" || o.evalue === false ? "non évalué" : "hors de notre top 10", j ? o.id : null); }).join("")}</div>`;
-  $("face").querySelectorAll("[data-j]").forEach(b => {
-    const t = oui => { $("face").querySelectorAll("[data-j],[data-l]").forEach(x => x.classList.toggle("actif", oui && (x.dataset.j ?? x.dataset.l) === b.dataset.j)); };
-    b.onpointerenter = b.onfocus = () => t(true); b.onpointerleave = b.onblur = () => t(false);
-  });
+  duo($("face"), g.map(j => ({ nom: j.nom, id: j.id, sous: D.officiel.length && !j.rang_officiel ? "non nommé" : e(j.rang_officiel) + " du vote" })), d.map(o => { const j = o.id != null && par(o.id);
+    return { nom: o.nom, id: j ? o.id : null, sous: j ? e(j.rang) + " au mérite" : D.niveau === "complet" || o.evalue === false ? "non évalué" : "hors de notre top 10" }; }), ["Mérite", `Ballon d'Or ${D.edition}`], ["--mBleu", "--mOr"]);
   $("faceLegende").textContent = "Un milieu ou un défenseur bien plus haut au vote n'est pas forcément surcoté : notre modèle voit mal le travail défensif." +
     (cr != null ? ` Accord entre les deux classements, parmi les nommés : ${fr(cr, 2)} sur 1.` : "");
 }
@@ -315,22 +335,26 @@ function courbeNiveau(boite, n) {
 }
 
 /* ---------- par poste ---------- */
-const jauges = q => `<span class="jauges">${QUALITES.map((n, i) => `<span class="jauge"><span>${n}</span><span class="fond"><i style="width:${q[i]}%"></i></span><span>${q[i]}</span></span>`).join("")}</span>`;
+const jauges = (poste, q) => { const w = P6.poids[poste];       // les qualités qui comptent vraiment à ce poste, la plus lourde d'abord
+  return `<span class="jauges">${Object.entries(P6.qualites).map(([k, n], i) => [n, q[i], w[k]]).filter(x => x[2] >= 10 && x[1] != null).sort((a, b) => b[2] - a[2]).map(([n, v]) => `<span class="jauge"><span>${n}</span><span class="fond"><i style="width:${v}%"></i></span><span>${v}</span></span>`).join("")}</span>`; };
 function postes() {
-  const s = P6?.saisons[D.saison];
-  $("postesBloc").hidden = !P6;
-  if (!P6) return;
-  $("onglets").innerHTML = s ? Object.keys(PLURIEL).map(p => `<button data-p="${p}" aria-pressed="${p === posteVu}">${PLURIEL[p]}</button>`).join("") : "";
-  $("onglets").querySelectorAll("button").forEach(b => b.onclick = () => { posteVu = b.dataset.p; montresP = 10; postes(); });
-  if (!s) {
-    $("postesNote").textContent = "Pas encore disponible pour cette saison.";
-    $("postes").innerHTML = ""; $("plusPostes").hidden = true; return;
-  }
-  const g = s.postes[posteVu], L = g.joueurs;
-  $("postesNote").textContent = `${g.effectif} joueurs classés. Une note de 90 veut dire : mieux que 90 % d'entre eux.`;
+  const s = P6?.saisons[D.saison], cours = D.en_cours;
+  $("postesIntro").textContent = s ? `Le meilleur joueur de ${D.libelle} à chaque poste${cours ? ", à ce jour" : ""}, jugé sur les qualités de son poste et non sur le classement général. Touche un poste pour voir le classement.` : "Pas encore disponible pour cette saison.";
+  $("posteDetail").hidden = $("onze").hidden = !s;
+  if (!s) return;
+  $("onze").innerHTML = TERRAIN.map(([p, c]) => { const j = s.postes[p].joueurs[0];
+    return `<button class="${c}" data-p="${p}" aria-pressed="${p === posteVu}"><small>${p}</small><b>${ech(j.nom)}</b><small>${ech(CLUB[j.club] || j.club)}</small></button>`; }).join("");
+  $("onze").querySelectorAll("button").forEach(b => b.onclick = () => { posteVu = b.dataset.p; montresP = 10; postes(); if (innerWidth <= 700) $("posteDetail").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); else $("onze").querySelector(`[data-p="${posteVu}"]`).focus({ preventScroll: true }); });
+  const g = s.postes[posteVu], L = g.joueurs, a = L[0], w = Object.entries(P6.poids[posteVu]).filter(x => x[1] >= 10).sort((x, y) => y[1] - x[1]).map(([k, v]) => `${P6.qualites[k].toLowerCase()} ${v}\u00a0%`);
+  const o = D.officiel.find(o => o.id != null && s.profils[o.id]?.poste === posteVu), ro = o && s.profils[o.id];
+  $("posteNom").textContent = PLURIEL[posteVu];
+  $("postesNote").textContent = `${a.nom} ${cours ? "mène" : "l'emporte"} parmi ${g.effectif} joueurs. ${a.premier >= .995 ? "Il reste premier quels que soient les poids" : `Il est premier dans ${pct(a.premier)} des calculs quand on change les poids${L.some(j => j.premier > a.premier) ? ` ; ${L.reduce((x, y) => y.premier > x.premier ? y : x).nom} l'est plus souvent (${pct(Math.max(...L.map(j => j.premier)))}), donc rien n'est joué` : ""}`}.` +
+    (o ? ` Au vrai Ballon d'Or, le mieux voté de ce poste est ${o.nom}, ${e(o.rang)}${o.id === a.id ? "" : ro.rang ? ` : il est ${e(ro.rang)} ici` : ""}.` : D.officiel.length ? " Aucun joueur de ce poste n'était nommé au vrai Ballon d'Or." : "") +
+    ` Ce qui compte le plus : ${w.join(", ")}. Une note de 90 veut dire : mieux que 90 % des joueurs du poste.`;
   $("postes").innerHTML = L.slice(0, montresP).map(j => {
-    const t = `<span class="n">${j.rang}</span><span class="j">${ech(j.nom)}<small>${ech(j.club)}<br>${j.bas === j.haut ? `${e(j.bas)} quels que soient les poids` : `Entre ${e(j.bas)} et ${e(j.haut)} selon les poids`}</small></span>${jauges(j.qualites)}`;
-    return j.id && par(j.id) ? `<button class="ligneP" data-j="${ech(j.id)}">${t}</button>` : `<div class="ligneP">${t}</div>`;
+    const v = j.id && par(j.id), off = v && v.rang_officiel;
+    const t = `<span class="n">${j.rang}</span><span class="j">${ech(j.nom)}<small>${ech([CLUB[j.club] || j.club, j.minutes.toLocaleString("fr-FR") + " min"].join(", "))}<br>${j.bas === j.haut ? `${e(j.bas)} dans presque tous les calculs` : `Entre ${e(j.bas)} et ${e(j.haut)} selon les poids`}${off ? `<br>${e(off)} au Ballon d'Or` : ""}</small></span>${jauges(posteVu, j.qualites)}`;
+    return v ? `<button class="ligneP" data-j="${ech(j.id)}">${t}</button>` : `<div class="ligneP">${t}</div>`;
   }).join("");
   $("plusPostes").hidden = L.length <= montresP;
 }
@@ -341,10 +365,10 @@ function votants() {
   $("criteres").innerHTML = `<h3>Effet sur les votes</h3>` + M.map(([k, v]) => `<div class="barreR"><span>${CRITERES[k]}</span><span class="b"><i style="width:${v / mx * 72}%"></i>× ${fr(v)}</span></div>`).join("") +
     `<p><strong>Une saison sans titre, sans prix de meilleur buteur et sans record divise les votes par ${fr(1 / D.multiplicateurs.saison_vide, 0)} environ.</strong></p>` +
     `<p>Le triplé n'ajoute rien de visible une fois la Ligue des champions comptée.</p>`;
+  $("previsions").hidden = D.officiel.length > 0;           // vote connu : le face-à-face plus haut suffit
   const P = D.joueurs.filter(j => j.part_votants != null).sort((a, b) => a.rang_votants - b.rang_votants).slice(0, 6);
-  const st = { hors_edition: "Ce modèle a appris sur les autres éditions, sans voir celle-ci.", ancienne: `Ce modèle a appris sur les éditions 2018 à 2026, sans voir celle-ci.${D.vote === "fifa" ? " Le vote était alors celui de la FIFA : capitaines, sélectionneurs et journalistes jugeaient l'année civile." : ""}`, annulee: "L'édition a été annulée : voici le vote que le modèle imagine." }[D.votants.statut];
-  $("previsions").innerHTML = `<h3>Le vote prévu pour ${D.edition}</h3>` + (P.length ? P.map(j => `<div class="barreR"><span>${ech(j.nom)}</span><span class="b"><i style="width:${j.part_votants / P[0].part_votants * 40}%"></i>${pct(j.part_votants)}${j.rang_officiel ? `, ${e(j.rang_officiel)} en réalité` : ""}</span></div>`).join("") +
-    `<p>${st}${D.votants.mesures ? ` ${D.votants.mesures.top10_communs} joueurs trouvés dans le top 10.` : ""}</p>` : `<p>${D.en_cours ? "Les titres et les prix pèsent trop lourd dans les votes pour prévoir dès maintenant. La prévision viendra à la fin de la saison." : "La prévision de cette édition arrive avec le calcul détaillé."}</p>`);
+  $("previsions").innerHTML = `<h3>Le vote prévu pour ${D.edition}</h3>` + (P.length ? P.map(j => `<div class="barreR"><span>${ech(j.nom)}</span><span class="b"><i style="width:${j.part_votants / P[0].part_votants * 40}%"></i>${pct(j.part_votants)}</span></div>`).join("") +
+    `<p>${statutVotants()}</p>` : `<p>${D.en_cours ? "Les titres et les prix pèsent trop lourd dans les votes pour prévoir dès maintenant. La prévision viendra à la fin de la saison." : "La prévision de cette édition arrive avec le calcul détaillé."}</p>`);
 }
 
 /* ---------- fiche ---------- */
@@ -367,7 +391,7 @@ function fiche(id) {
   h += `<a class="bouton" href="#analyse/${encodeURIComponent(j.id)}//${D.saison}">Voir son analyse complète</a>`;
   h += palmares(j);
   const pr = P6?.saisons[D.saison]?.profils[j.id];
-  if (pr) h += `<div><h3>Son profil : ${pr.poste.toLowerCase()}</h3>${jauges(pr.qualites)}<p class="petit">${pr.rang ? `${e(pr.rang)} sur ${pr.effectif} à ce poste. ` : ""}Une note de 90 veut dire : mieux que 90 % des joueurs de ce poste.</p></div>`;
+  if (pr) h += `<div><h3>Son profil : ${pr.poste.toLowerCase()}</h3>${jauges(pr.poste, pr.qualites)}<p class="petit">${pr.rang ? `${e(pr.rang)} sur ${pr.effectif} à ce poste. ` : ""}Une note de 90 veut dire : mieux que 90 % des joueurs de ce poste.</p></div>`;
   if (j.progression) {
     const g = j.progression;
     h += `<div><h3>Faire avancer le ballon</h3><p><strong>${e(g.rang)} sur ${g.sur}</strong> joueurs, ${e(g.rang_poste)} sur ${g.sur_poste} parmi les ${POSTES[j.poste].toLowerCase()}s.</p>
@@ -395,12 +419,12 @@ function fiche(id) {
 }
 $("fiche").addEventListener("click", ev => { if (ev.target === $("fiche")) $("fiche").close(); });
 $("fiche").addEventListener("close", () => { $("bulle").hidden = true; });
-$("page").addEventListener("click", ev => { const b = ev.target.closest("[data-j]"); if (b && D) fiche(b.dataset.j); });
+for (const v of ["page", "vuePostes"]) $(v).addEventListener("click", ev => { const b = ev.target.closest("[data-j]"); if (b && D) fiche(b.dataset.j); });
 for (const [id, ev] of [["cherche", "input"], ["poste", "change"], ["championnat", "change"]]) $(id).addEventListener(ev, () => { montres = 15; if (D) classement(); });
 $("plusNiveaux").onclick = () => { montresN = 30; niveauListe(); };
 $("plusPostes").onclick = () => { montresP += 15; postes(); };
 $("plus").onclick = () => { montres += 20; classement(); };
 let largeur = innerWidth, attente = 0;
-addEventListener("resize", () => { if (innerWidth === largeur) return; largeur = innerWidth; clearTimeout(attente); attente = setTimeout(() => $("page").hidden ? window.Analyse?.redessine() : D && dessine(), 120); });
+addEventListener("resize", () => { if (innerWidth === largeur) return; largeur = innerWidth; clearTimeout(attente); attente = setTimeout(() => V === "analyse" ? window.Analyse?.redessine() : D && dessine(), 120); });
 demarre();
 }

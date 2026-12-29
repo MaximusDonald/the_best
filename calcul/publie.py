@@ -123,7 +123,7 @@ def tout(O, courante, oc, brut):
     etat, T, N, A = niveau.vide(), {}, {}, {}
     volet = lambda o, s: niveau.volet(etat, o["apports"], s, o["avancement"], json.loads(niveau.FICHIER.read_text(encoding="utf-8")))
     for s, o in O.items():
-        ident = S.exporte(o, s, S.DONNEES, etat, votes[s])
+        ident = S.exporte(o, s, S.DONNEES, etat, brut, votes[s])
         N[s] = volet(o, s)
         etat = niveau.avance(etat, o["apports"], s)
         tous = S.noms_usuels(o["jm"])[1]
@@ -131,6 +131,6 @@ def tout(O, courante, oc, brut):
         T[s] = {i: x for i, x in A[s].items() if i in set(ident.values())}
     (S.DONNEES / "trophees.json").write_text(json.dumps(T, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     niveau.ecrit_depart(etat, courante)
-    S.exporte(oc, courante, S.DONNEES, etat)
+    S.exporte(oc, courante, S.DONNEES, etat, brut)
     analyse.passe(O, N, votes, A, S.DONNEES)
     analyse.cours(oc, courante, volet(oc, courante), S.DONNEES)

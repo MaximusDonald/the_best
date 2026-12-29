@@ -168,6 +168,19 @@ def postes(brut, jm):
     jm["position"], jm["position_side"] = [f.split("|")[0] for f in fin], [f.split("|")[1] for f in fin]
     return jm
 
+def dribbles(brut, jm):
+    """Dribbles reussis par joueur et match : feuille de match, sinon evenements. Second resultat : la mesure existe-t-elle dans ce match ?"""
+    st = pq.read_table(stats(brut), columns=["match_id", "player_id", "wonContest"], filters=[("match_id", "in", list(set(jm.match_id)))]).to_pandas().drop_duplicates(["match_id", "player_id"]).set_index(["match_id", "player_id"]).wonContest
+    cle = pd.MultiIndex.from_frame(jm[["match_id", "player_id"]])
+    v = pd.Series(st.reindex(cle).fillna(0).to_numpy(float), index=jm.index)
+    total = v.groupby(jm.match_id).transform("sum")
+    for (cp, sa), x in jm[total < 5].groupby(["code", "season"]):
+        e = evenements(brut, cp, sa, set(x.match_id), [3])
+        e = e[e.outcome == 1].groupby(["match_id", "player_id"]).size()
+        q = jm.match_id.isin(set(e.index.get_level_values(0)) & set(x.match_id))
+        v[q] = e.reindex(cle[q]).fillna(0).to_numpy(float)
+    return v, v.groupby(jm.match_id).transform("sum") >= 5
+
 def fa_cup(st, ids):
     """Ajoute les joueurs de Premier League en FA Cup avant 2016/17 : minutes, buts et passes decisives seulement."""
     c = pd.read_csv(FA_CUP)

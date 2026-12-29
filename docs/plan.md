@@ -556,7 +556,7 @@ Opta n'a aucune feuille de match de FA Cup avant 2016/17. On prend minutes, buts
 - Plus fortes hausses : Alexis Sánchez 2014/15 (13,4 à 18,8), Mata 2012/13 (23,7 à 26,3), Payet 2015/16 (14,9 à 17,3).
 - Votants : inchangés (3,206).
 
-## V3.4-P — Le Ballon d'Or de chaque poste (règles écrites le 29/12/2026, avant calcul)
+## [x] V3.4-P — Le Ballon d'Or de chaque poste (règles écrites le 29/12/2026, avant calcul)
 
 Demande de Susanoo : un onglet à part, plus de postes, et dire qui mérite le Ballon d'Or à son poste. **Ce mérite est indépendant du mérite global** : autres qualités, autres poids, comparaison aux seuls joueurs du poste. Le score global ne change pas.
 
@@ -588,3 +588,17 @@ Demande de Susanoo : un onglet à part, plus de postes, et dire qui mérite le B
 **Contrôles** : les nommés au Ballon d'Or, jamais utilisés, doivent rester vers le 81e centile de leur poste ou au-dessus en médiane (valeur de l'ancien classement). On note aussi le rang, chez nous, du joueur le mieux voté de chaque poste. Les poids ne seront pas retouchés pour améliorer ces chiffres.
 
 **Ajout après le premier essai, avant le second : le temps de jeu.** L'ancien réglage, minutes / (minutes + 900), laissait gagner des joueurs peu utilisés (Muriel devant Messi en 2020/21). Règle de Susanoo : un joueur qui n'a pas joué, quelle qu'en soit la raison, doit être pénalisé. La note au-dessus de la moyenne du poste est donc multipliée par les minutes jouées, comme dans le mérite global. Ce choix est gardé quel que soit son effet sur les contrôles ; les poids des qualités ne bougent pas.
+
+### Résultats (29 décembre 2026)
+
+| Contrôle | Ancien (4 postes) | 1er essai | Retenu |
+|---|---|---|---|
+| Centile médian des nommés dans leur poste (348 cas) | 81 | 92 | **94** |
+| Joueur le mieux voté du poste (top 10 du vote) : premier chez nous | - | 23 % | **31 %** |
+| Le même, dans nos cinq premiers | - | 57 % | **60 %** |
+
+- Avants-centres, ailiers et milieux offensifs : le mieux voté est 1er à 3e chez nous, en médiane.
+- Point faible : milieux centraux (39e en médiane) et défenseurs centraux (20e, quatre cas). Iniesta, Modrić, De Bruyne et Bernardo Silva y sont bas : le vote y récompense surtout des titres et de grands matchs, que ce classement ne compte pas, et nos poids y favorisent le relanceur.
+- Cristiano Ronaldo est le meilleur ailier gauche de 2011/12 à 2014/15.
+- Le site a un onglet « Par poste » et un face-à-face entre vote prévu et vote réel pour chaque édition votée.
+- Écarté par Susanoo le 29/12/2026 : ramener les championnats à 34 journées sur 38.

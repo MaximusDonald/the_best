@@ -17,6 +17,7 @@
   </div>
   <nav class="cadre vues" aria-label="Choisir une vue">
     <a href="#saison-2026" id="versSaison" aria-current="page">Classements</a>
+    <a href="#postes-2026" id="versPostes">Par poste</a>
     <a href="#analyse" id="versAnalyse">Analyse d'un joueur</a>
   </nav>
   <nav class="cadre saisons" id="navSaisons" aria-label="Choisir une saison">
@@ -39,6 +40,13 @@
     <p class="note" id="ecartsNote"></p>
     <div class="face" id="face"></div>
     <p class="legende" id="faceLegende"></p>
+  </section>
+
+  <section class="cadre bloc" id="votesBloc">
+    <h2>Vote prévu et vote réel, face à face</h2>
+    <p class="note" id="votesNote"></p>
+    <div class="face or" id="faceVotes"></div>
+    <p class="legende" id="votesLegende"></p>
   </section>
 
   <section class="cadre bloc" id="parcoursBloc">
@@ -67,15 +75,6 @@
     <button class="plus" id="plusNiveaux" hidden>Afficher plus de joueurs</button>
   </section>
 
-  <section class="cadre bloc" id="postesBloc">
-    <h2>Les meilleurs à leur poste</h2>
-    <p class="note">Un second regard, pour les joueurs que le score offensif voit mal. Chacun est comparé aux joueurs de son poste, en championnat, en Ligue des champions et en sélection. Le poids de chaque qualité est notre choix : ce classement ne se lit pas en buts.</p>
-    <div class="onglets" id="onglets" role="group" aria-label="Choisir un poste"></div>
-    <p class="note" id="postesNote"></p>
-    <div id="postes"></div>
-    <button class="plus" id="plusPostes" hidden>Afficher plus de joueurs</button>
-  </section>
-
   <section class="cadre bloc" id="votantsBloc">
     <h2>Ce qui pèse dans les votes</h2>
     <p class="note">Par combien chaque critère multiplie les votes d'un joueur, à critères égaux par ailleurs. Appris sur les Ballons d'Or 2018 à 2026 : retiens l'ordre de grandeur.</p>
@@ -88,7 +87,7 @@
   <section class="cadre bloc limites">
     <h2>Avant de conclure</h2>
     <ul>
-      <li>Le score au mérite mesure surtout l'apport offensif. Pour un milieu ou un défenseur, regarde aussi le classement par poste et, dans sa fiche, son rang pour faire avancer le ballon. Cette mesure ne compte pas dans le score : dans nos tests, son effet propre sur le jeu de l'équipe n'est pas encore assez sûr.</li>
+      <li>Le score au mérite mesure surtout l'apport offensif. Pour un milieu ou un défenseur, regarde aussi <a href="#postes-2026" id="lienPostes">le Ballon d'Or de son poste</a> et, dans sa fiche, son rang pour faire avancer le ballon. Cette mesure ne compte pas dans le score : dans nos tests, son effet propre sur le jeu de l'équipe n'est pas encore assez sûr.</li>
       <li>Les données ne voient ni les appels sans ballon, ni le pressing, ni l'influence sur les coéquipiers.</li>
       <li>Sept championnats sont évalués : les cinq grands, le Portugal et les Pays-Bas. Dans ces deux derniers, l'apport en championnat est multiplié par 0,77 : c'est ce que montrent les joueurs partis ensuite vers les cinq grands. Leurs coupes nationales et leurs classements par poste manquent.</li>
       <li>Les gardiens et les joueurs des autres championnats ne sont pas évalués.</li>
@@ -98,6 +97,30 @@
       <li id="couverture" hidden></li>
     </ul>
     <p><a href="https://github.com/MaximusDonald/the_best">Méthode, code et résultats sur GitHub</a></p>
+  </section>
+</main>
+<main id="vuePostes" hidden>
+  <section class="cadre choix">
+    <h2>Le Ballon d'Or de chaque poste</h2>
+    <p class="note" id="postesIntro"></p>
+  </section>
+  <div class="terrain"><div class="cadre onze" id="onze" role="group" aria-label="Choisir un poste"></div></div>
+  <section class="cadre bloc" id="posteDetail">
+    <h2 id="posteNom"></h2>
+    <p class="note" id="postesNote"></p>
+    <div id="postes"></div>
+    <button class="plus" id="plusPostes" hidden>Afficher plus de joueurs</button>
+  </section>
+  <section class="cadre bloc limites">
+    <h2>Comment lire ce classement</h2>
+    <ul>
+      <li>Ce mérite ne dépend pas du classement général. Chaque joueur est comparé aux seuls joueurs de son poste, à celui où il a le plus joué.</li>
+      <li>Une qualité compte par rapport à la moyenne de la compétition et de l'équipe. Le tout est multiplié par les minutes jouées : une absence coûte, quelle qu'en soit la raison.</li>
+      <li>Le poids de chaque qualité est notre choix. Pour voir s'il change le résultat, nous refaisons le classement mille fois avec d'autres poids.</li>
+      <li>Le placement mesure la qualité des tirs qu'un joueur va chercher. Les appels qui libèrent un coéquipier restent invisibles.</li>
+      <li>Championnat, coupes d'Europe et sélections comptent. Les titres, les grands matchs et la force de l'adversaire n'y pèsent pas.</li>
+      <li>Cinq grands championnats seulement, et pas de gardiens.</li>
+    </ul>
   </section>
 </main>
 <main id="analyse" hidden>
