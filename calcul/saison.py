@@ -596,7 +596,7 @@ def apport_match(d):
 
 def prepare(jm, ctx, s, options):
     """Attendus de chaque joueur dans chaque match et colonnes du score."""
-    MOD = {k: lgb.Booster(model_file=str(MODELES / f"m2_{k}.txt")) for k in ("buts", "xg", "passes", "xa", "constr")}
+    MOD = {k: lgb.Booster(model_str=(MODELES / f"m2_{k}.txt").read_text(encoding="utf-8").replace("\r\n", "\n")) for k in ("buts", "xg", "passes", "xa", "constr")}
     cats = MOD["buts"].pandas_categorical[0]
     parts = sum(t * (jm[f] / jm.groupby(["match_id", "team_id"])[f].transform("sum").clip(lower=1)) for f, t in R["construction"].items())
     d = jm.assign(constr=parts * jm.sp.map(R["construction_poste"]).fillna(1) * ctx.lam_eq, enjeu=ctx.enjeu)

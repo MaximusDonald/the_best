@@ -175,3 +175,11 @@ def test_ag3_penalty_ajuste_tireur():
     ])
     res = gardiens._penaltys_gardien(tirs, jm_gk).set_index("player_id").gk_pen_tirs
     assert res["gk1"] > res["gk2"] > 0.75
+
+
+def test_modeles_lightgbm_chargent():
+    """Tous les modeles LightGBM m2_*.txt se chargent sans erreur meme sous Windows CRLF."""
+    import lightgbm as lgb
+    for k in ("buts", "xg", "passes", "xa", "constr"):
+        m = lgb.Booster(model_str=(saison.MODELES / f"m2_{k}.txt").read_text(encoding="utf-8").replace("\r\n", "\n"))
+        assert m.num_trees() > 100
