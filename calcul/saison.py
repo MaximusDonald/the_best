@@ -73,11 +73,16 @@ def telecharge(brut, nom, base):
     if f.exists():
         return f
     url, tmp = base if base.endswith("results.csv") else base + nom, f.with_suffix(".part")
-    for essai in range(5):                                   # un site peut refuser un instant : on insiste avant d'abandonner
+    for essai in range(8):                                   # reprise HTTP Range si .part existe deja
         try:
-            with urllib.request.urlopen(url, timeout=120) as r, open(tmp, "wb") as g:
-                attendu = int(r.headers.get("Content-Length") or 0)
-                shutil.copyfileobj(r, g, 1 << 20)
+            offset = tmp.stat().st_size if tmp.exists() else 0
+            req = urllib.request.Request(url, headers={"Range": f"bytes={offset}-"} if offset > 0 else {})
+            with urllib.request.urlopen(req, timeout=120) as r:
+                reprise = (r.status == 206) and offset > 0
+                cl = r.headers.get("Content-Length")
+                attendu = (offset + int(cl)) if (reprise and cl) else (int(cl) if cl else 0)
+                with open(tmp, "ab" if reprise else "wb") as g:
+                    shutil.copyfileobj(r, g, 1 << 20)
             if attendu and tmp.stat().st_size != attendu:
                 raise OSError(f"fichier incomplet : {tmp.stat().st_size} octets sur {attendu}")
             tmp.rename(f)
@@ -85,7 +90,7 @@ def telecharge(brut, nom, base):
         except OSError as e:
             erreur = e
             print(f"Telechargement de {nom}, essai {essai + 1} : {e}", flush=True)
-            time.sleep(15 * (essai + 1))
+            time.sleep(10 * min(essai + 1, 4))
     print(f"::error::Telechargement impossible de {nom} : {erreur}")
     sys.exit(1)
 
