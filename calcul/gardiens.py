@@ -173,6 +173,8 @@ def score_gardiens(gk, mini, tirages, rng, intervalles, centre):
         "creation": T[3],
         "construction": T[2],
         "penaltys_v": T[1],
+        "prevention": 0.0,
+        "controle_def": 0.0,
         "impact": 0.0,
         "impact_att": 0.0,
         "impact_def": 0.0,

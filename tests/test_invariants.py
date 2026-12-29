@@ -157,6 +157,7 @@ def test_ag3_gardiens_merite_unifie():
     assert list(t_gk.index) == ["gk1", "gk2"]
     assert t_gk.loc["gk1", "score"] > 0 > t_gk.loc["gk2", "score"]
     assert np.isclose(t_gk["score"].sum(), 0.0, atol=1e-9)
+    assert {"prevention", "controle_def", "impact_att", "impact_def"}.issubset(t_gk.columns)
 
 
 def test_ag3_penalty_ajuste_tireur():

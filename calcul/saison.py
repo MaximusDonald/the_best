@@ -727,7 +727,7 @@ def merite(jm, ctx, seg, s, avancement, tirages, rng, options=V1, tirs_df=None):
                       "r_bas": np.percentile(rangs, 5, axis=0, method="nearest"), "r_haut": np.percentile(rangs, 95, axis=0, method="nearest")}, index=ids)
     t["rang_poste"] = t.groupby("poste").score.rank(ascending=False).astype(int)
     if not t_gk.empty:
-        t = pd.concat([t, t_gk[t.columns]])
+        t = pd.concat([t, t_gk.reindex(columns=t.columns, fill_value=0.0)])
         d = pd.concat([d, d_gk[[c for c in d.columns if c in d_gk.columns]]], ignore_index=True)
     t = t.sort_values("score", ascending=False)
     t["rang"] = np.arange(1, len(t) + 1)
