@@ -1,67 +1,67 @@
 {
  "saisons": {
   "2007": {
-   "modele": "1d8471e9b6a4",
+   "modele": "2a0b4f7b502a",
    "calcule_le": "2026-12-30",
-   "collecte": "fb08a05ac45e",
+   "collecte": "0a3bd4bb9054",
    "matchs": {
     "championnats": {
-     "joues": 1825,
-     "avec_statistiques": 1800
+     "joues": 2139,
+     "avec_statistiques": 2114
     },
     "autres": {
-     "joues": 415,
-     "avec_statistiques": 378
+     "joues": 464,
+     "avec_statistiques": 427
     }
    }
   },
   "2008": {
-   "modele": "1d8471e9b6a4",
+   "modele": "2a0b4f7b502a",
    "calcule_le": "2026-12-30",
-   "collecte": "da4c4dc6e54d",
+   "collecte": "c6c23dc8a566",
    "matchs": {
     "championnats": {
-     "joues": 1828,
-     "avec_statistiques": 1828
+     "joues": 2128,
+     "avec_statistiques": 2128
     },
     "autres": {
-     "joues": 362,
-     "avec_statistiques": 349
+     "joues": 405,
+     "avec_statistiques": 392
     }
    }
   },
   "2009": {
-   "modele": "1d8471e9b6a4",
+   "modele": "2a0b4f7b502a",
    "calcule_le": "2026-12-30",
-   "collecte": "e4b1da8703b8",
+   "collecte": "3daae1a7078b",
    "matchs": {
     "championnats": {
-     "joues": 2185,
-     "avec_statistiques": 1831
+     "joues": 2486,
+     "avec_statistiques": 2132
     },
     "autres": {
-     "joues": 571,
-     "avec_statistiques": 566
+     "joues": 617,
+     "avec_statistiques": 612
     }
    }
   },
   "2010": {
-   "modele": "1d8471e9b6a4",
+   "modele": "2a0b4f7b502a",
    "calcule_le": "2026-12-30",
-   "collecte": "a46254e8acb8",
+   "collecte": "49993e1e588f",
    "matchs": {
     "championnats": {
-     "joues": 1828,
-     "avec_statistiques": 1828
+     "joues": 2163,
+     "avec_statistiques": 2163
     },
     "autres": {
-     "joues": 261,
-     "avec_statistiques": 256
+     "joues": 314,
+     "avec_statistiques": 309
     }
    }
   },
   "2011": {
-   "modele": "1d8471e9b6a4",
+   "modele": "2a0b4f7b502a",
    "calcule_le": "2026-12-30",
    "collecte": "74e169f9bb5d",
    "matchs": {
@@ -76,7 +76,7 @@
    }
   },
   "2012": {
-   "modele": "1d8471e9b6a4",
+   "modele": "2a0b4f7b502a",
    "calcule_le": "2026-12-30",
    "collecte": "d8075f73c54f",
    "matchs": {
@@ -91,7 +91,7 @@
    }
   },
   "2013": {
-   "modele": "1d8471e9b6a4",
+   "modele": "2a0b4f7b502a",
    "calcule_le": "2026-12-30",
    "collecte": "af10c9f29c02",
    "matchs": {
@@ -106,7 +106,7 @@
    }
   },
   "2014": {
-   "modele": "1d8471e9b6a4",
+   "modele": "2a0b4f7b502a",
    "calcule_le": "2026-12-30",
    "collecte": "a149b8395ff3",
    "matchs": {
@@ -121,7 +121,7 @@
    }
   },
   "2015": {
-   "modele": "1d8471e9b6a4",
+   "modele": "2a0b4f7b502a",
    "calcule_le": "2026-12-30",
    "collecte": "e37e32769523",
    "matchs": {
@@ -136,7 +136,7 @@
    }
   },
   "2016": {
-   "modele": "1d8471e9b6a4",
+   "modele": "2a0b4f7b502a",
    "calcule_le": "2026-12-30",
    "collecte": "f46cebff8660",
    "matchs": {
@@ -151,7 +151,7 @@
    }
   },
   "2017": {
-   "modele": "1d8471e9b6a4",
+   "modele": "2a0b4f7b502a",
    "calcule_le": "2026-12-30",
    "collecte": "829daf84e54f",
    "matchs": {
@@ -166,7 +166,7 @@
    }
   },
   "2018": {
-   "modele": "1d8471e9b6a4",
+   "modele": "2a0b4f7b502a",
    "calcule_le": "2026-12-30",
    "collecte": "f8b53844bbe5",
    "matchs": {
@@ -181,7 +181,7 @@
    }
   },
   "2019": {
-   "modele": "1d8471e9b6a4",
+   "modele": "2a0b4f7b502a",
    "calcule_le": "2026-12-30",
    "collecte": "bb47fc23339b",
    "matchs": {
@@ -196,7 +196,7 @@
    }
   },
   "2020": {
-   "modele": "1d8471e9b6a4",
+   "modele": "2a0b4f7b502a",
    "calcule_le": "2026-12-30",
    "collecte": "2119dea88b95",
    "matchs": {
@@ -211,7 +211,7 @@
    }
   },
   "2021": {
-   "modele": "1d8471e9b6a4",
+   "modele": "2a0b4f7b502a",
    "calcule_le": "2026-12-30",
    "collecte": "8230758f83a5",
    "matchs": {
@@ -226,7 +226,7 @@
    }
   },
   "2022": {
-   "modele": "1d8471e9b6a4",
+   "modele": "2a0b4f7b502a",
    "calcule_le": "2026-12-30",
    "collecte": "a08a8b076c9a",
    "matchs": {
@@ -241,7 +241,7 @@
    }
   },
   "2023": {
-   "modele": "1d8471e9b6a4",
+   "modele": "2a0b4f7b502a",
    "calcule_le": "2026-12-30",
    "collecte": "31cfe66cc2f9",
    "matchs": {
@@ -256,7 +256,7 @@
    }
   },
   "2024": {
-   "modele": "1d8471e9b6a4",
+   "modele": "2a0b4f7b502a",
    "calcule_le": "2026-12-30",
    "collecte": "973c9af484b7",
    "matchs": {
@@ -271,7 +271,7 @@
    }
   },
   "2025": {
-   "modele": "1d8471e9b6a4",
+   "modele": "2a0b4f7b502a",
    "calcule_le": "2026-12-30",
    "collecte": "dc5ba62b461f",
    "matchs": {
@@ -286,7 +286,7 @@
    }
   },
   "2026": {
-   "modele": "1d8471e9b6a4",
+   "modele": "2a0b4f7b502a",
    "calcule_le": "2026-12-30",
    "collecte": "9057ed95ace9",
    "matchs": {
@@ -302,439 +302,6 @@
   }
  },
  "collectes": {
-  "fb08a05ac45e": {
-   "EloRatings.csv": {
-    "octets": 11057235,
-    "sha256": "1bbd3f8b171407483cf6e0a5a37fa983b9e9bf53a62a92f537bbe40d7dbb36f1",
-    "collecte": "2026-12-30"
-   },
-   "Matches.csv": {
-    "octets": 45370018,
-    "sha256": "ef224cf2c252f07a842b3bcfd4ba5c718c25cedd8937ffa174a74b86b5ba4221",
-    "collecte": "2026-12-30"
-   },
-   "events_AFCON.parquet": {
-    "octets": 14701515,
-    "sha256": "a3b272eec73685750df5beadd35b3379eb69dce7362d017449d130592b83829d",
-    "collecte": "2026-12-30"
-   },
-   "events_Bundesliga.parquet": {
-    "octets": 262659343,
-    "sha256": "490141fbb1affcae5c27d294c96a2d1cdaf618d3e7750853585062b6b37cffce",
-    "collecte": "2026-12-30"
-   },
-   "events_Copa_del_Rey.parquet": {
-    "octets": 43696619,
-    "sha256": "8bf5450f71123083860d8c5e74a0682c2e38189f151fc0107022fe0589d14499",
-    "collecte": "2026-12-30"
-   },
-   "events_Coppa_Italia.parquet": {
-    "octets": 21039329,
-    "sha256": "b09605cd05ff776c6f3cbf0dfab69c9fb0efda3cb7f206013246d24f6692c06f",
-    "collecte": "2026-12-30"
-   },
-   "events_Coupe_de_France.parquet": {
-    "octets": 25162129,
-    "sha256": "7c6a0979da28e9614cd8ce4d6776828a7acefce4bca045cc10e66213100d2d78",
-    "collecte": "2026-12-30"
-   },
-   "events_DFB_Pokal.parquet": {
-    "octets": 35674759,
-    "sha256": "786847b888d5fe7e4b16474f4885a92ffc4652888d5946a4b1885a6408bea257",
-    "collecte": "2026-12-30"
-   },
-   "events_EPL.parquet": {
-    "octets": 316343408,
-    "sha256": "3c584db5e63dbf67f0b9d55456ccfa3871cdfd947580517cf07fb09d2938bb9a",
-    "collecte": "2026-12-30"
-   },
-   "events_FA_Cup.parquet": {
-    "octets": 39021276,
-    "sha256": "119174223cd37ef77a2dcd99819abce232bd9527e97dc585aeb8e7dcf42b884d",
-    "collecte": "2026-12-30"
-   },
-   "events_La_Liga.parquet": {
-    "octets": 302139734,
-    "sha256": "2635914778fd0848d50da3060ec1d0d1453677ac14bcc4e28f492be12e4b2927",
-    "collecte": "2026-12-30"
-   },
-   "events_Ligue_1.parquet": {
-    "octets": 288637658,
-    "sha256": "ac0521766a89eea542efc76bb5ecd064d16fdd3ea8c19354c9215198ad4d1dc0",
-    "collecte": "2026-12-30"
-   },
-   "events_Serie_A.parquet": {
-    "octets": 304880210,
-    "sha256": "ce92ce184d8c45b6eed77ac23e4995ea7d848385db9e8fe3ae3f3664d5619160",
-    "collecte": "2026-12-30"
-   },
-   "events_UCL.parquet": {
-    "octets": 100463237,
-    "sha256": "2dcb3f7d8141f8aadf6bd3abb6bc6fa44b29d910df8abc4ae442588fd99cd976",
-    "collecte": "2026-12-30"
-   },
-   "events_UEFA_Euros.parquet": {
-    "octets": 18629508,
-    "sha256": "258a5ea18bde04c62ed4139e653e390733e57e3689ca536d21c1766b827427e9",
-    "collecte": "2026-12-30"
-   },
-   "opta_events.parquet": {
-    "octets": 73119770,
-    "sha256": "93f0c189aa9f525b27ac113f4139b9fe53085f45f0c19b0a55a5311bf7c0b134",
-    "collecte": "2026-12-30"
-   },
-   "opta_fixtures.parquet": {
-    "octets": 14426442,
-    "sha256": "031483efaf3517f210236ff3dcf1ca4d0b6460ee877ea98edf6117a196cbac80",
-    "collecte": "2026-12-30"
-   },
-   "opta_player_stats.parquet": {
-    "octets": 350529587,
-    "sha256": "a93ed392e7125df89ec333a757fa5dd5bdaad28f9095d854bc7285e80118e9d3",
-    "collecte": "2026-12-30"
-   },
-   "opta_shot_events.parquet": {
-    "octets": 80837137,
-    "sha256": "48e789412c485a68378a49b1a034fe3c841b6bb7baed356ec6ba03f34ed72fbe",
-    "collecte": "2026-12-30"
-   },
-   "opta_xmetrics.parquet": {
-    "octets": 55311948,
-    "sha256": "a507d3c856ac758ac7d418e8b80ed6d34242f55f03a641204375d3cfbd172f5d",
-    "collecte": "2026-12-30"
-   },
-   "opta_xmetrics_bymatch.parquet": {
-    "octets": 355279244,
-    "sha256": "b3532c18d74eb7ea24bc9a7c93d7155ad204d34faab6c37ec1d890379e9d4c39",
-    "collecte": "2026-12-30"
-   },
-   "selections_results.csv": {
-    "octets": 3776581,
-    "sha256": "c1773d3e75629ceaa8215f09173f00a9053c04ecfb6bd1beb0b76080b1528dfb",
-    "collecte": "2026-12-30"
-   }
-  },
-  "da4c4dc6e54d": {
-   "EloRatings.csv": {
-    "octets": 11057235,
-    "sha256": "1bbd3f8b171407483cf6e0a5a37fa983b9e9bf53a62a92f537bbe40d7dbb36f1",
-    "collecte": "2026-12-30"
-   },
-   "Matches.csv": {
-    "octets": 45370018,
-    "sha256": "ef224cf2c252f07a842b3bcfd4ba5c718c25cedd8937ffa174a74b86b5ba4221",
-    "collecte": "2026-12-30"
-   },
-   "events_Bundesliga.parquet": {
-    "octets": 262659343,
-    "sha256": "490141fbb1affcae5c27d294c96a2d1cdaf618d3e7750853585062b6b37cffce",
-    "collecte": "2026-12-30"
-   },
-   "events_Copa_del_Rey.parquet": {
-    "octets": 43696619,
-    "sha256": "8bf5450f71123083860d8c5e74a0682c2e38189f151fc0107022fe0589d14499",
-    "collecte": "2026-12-30"
-   },
-   "events_Coppa_Italia.parquet": {
-    "octets": 21039329,
-    "sha256": "b09605cd05ff776c6f3cbf0dfab69c9fb0efda3cb7f206013246d24f6692c06f",
-    "collecte": "2026-12-30"
-   },
-   "events_Coupe_de_France.parquet": {
-    "octets": 25162129,
-    "sha256": "7c6a0979da28e9614cd8ce4d6776828a7acefce4bca045cc10e66213100d2d78",
-    "collecte": "2026-12-30"
-   },
-   "events_DFB_Pokal.parquet": {
-    "octets": 35674759,
-    "sha256": "786847b888d5fe7e4b16474f4885a92ffc4652888d5946a4b1885a6408bea257",
-    "collecte": "2026-12-30"
-   },
-   "events_EPL.parquet": {
-    "octets": 316343408,
-    "sha256": "3c584db5e63dbf67f0b9d55456ccfa3871cdfd947580517cf07fb09d2938bb9a",
-    "collecte": "2026-12-30"
-   },
-   "events_FA_Cup.parquet": {
-    "octets": 39021276,
-    "sha256": "119174223cd37ef77a2dcd99819abce232bd9527e97dc585aeb8e7dcf42b884d",
-    "collecte": "2026-12-30"
-   },
-   "events_La_Liga.parquet": {
-    "octets": 302139734,
-    "sha256": "2635914778fd0848d50da3060ec1d0d1453677ac14bcc4e28f492be12e4b2927",
-    "collecte": "2026-12-30"
-   },
-   "events_Ligue_1.parquet": {
-    "octets": 288637658,
-    "sha256": "ac0521766a89eea542efc76bb5ecd064d16fdd3ea8c19354c9215198ad4d1dc0",
-    "collecte": "2026-12-30"
-   },
-   "events_Serie_A.parquet": {
-    "octets": 304880210,
-    "sha256": "ce92ce184d8c45b6eed77ac23e4995ea7d848385db9e8fe3ae3f3664d5619160",
-    "collecte": "2026-12-30"
-   },
-   "events_UCL.parquet": {
-    "octets": 100463237,
-    "sha256": "2dcb3f7d8141f8aadf6bd3abb6bc6fa44b29d910df8abc4ae442588fd99cd976",
-    "collecte": "2026-12-30"
-   },
-   "opta_events.parquet": {
-    "octets": 73119770,
-    "sha256": "93f0c189aa9f525b27ac113f4139b9fe53085f45f0c19b0a55a5311bf7c0b134",
-    "collecte": "2026-12-30"
-   },
-   "opta_fixtures.parquet": {
-    "octets": 14426442,
-    "sha256": "031483efaf3517f210236ff3dcf1ca4d0b6460ee877ea98edf6117a196cbac80",
-    "collecte": "2026-12-30"
-   },
-   "opta_player_stats.parquet": {
-    "octets": 350529587,
-    "sha256": "a93ed392e7125df89ec333a757fa5dd5bdaad28f9095d854bc7285e80118e9d3",
-    "collecte": "2026-12-30"
-   },
-   "opta_shot_events.parquet": {
-    "octets": 80837137,
-    "sha256": "48e789412c485a68378a49b1a034fe3c841b6bb7baed356ec6ba03f34ed72fbe",
-    "collecte": "2026-12-30"
-   },
-   "opta_xmetrics.parquet": {
-    "octets": 55311948,
-    "sha256": "a507d3c856ac758ac7d418e8b80ed6d34242f55f03a641204375d3cfbd172f5d",
-    "collecte": "2026-12-30"
-   },
-   "opta_xmetrics_bymatch.parquet": {
-    "octets": 355279244,
-    "sha256": "b3532c18d74eb7ea24bc9a7c93d7155ad204d34faab6c37ec1d890379e9d4c39",
-    "collecte": "2026-12-30"
-   },
-   "selections_results.csv": {
-    "octets": 3776581,
-    "sha256": "c1773d3e75629ceaa8215f09173f00a9053c04ecfb6bd1beb0b76080b1528dfb",
-    "collecte": "2026-12-30"
-   }
-  },
-  "e4b1da8703b8": {
-   "EloRatings.csv": {
-    "octets": 11057235,
-    "sha256": "1bbd3f8b171407483cf6e0a5a37fa983b9e9bf53a62a92f537bbe40d7dbb36f1",
-    "collecte": "2026-12-30"
-   },
-   "Matches.csv": {
-    "octets": 45370018,
-    "sha256": "ef224cf2c252f07a842b3bcfd4ba5c718c25cedd8937ffa174a74b86b5ba4221",
-    "collecte": "2026-12-30"
-   },
-   "events_AFCON.parquet": {
-    "octets": 14701515,
-    "sha256": "a3b272eec73685750df5beadd35b3379eb69dce7362d017449d130592b83829d",
-    "collecte": "2026-12-30"
-   },
-   "events_Bundesliga.parquet": {
-    "octets": 262659343,
-    "sha256": "490141fbb1affcae5c27d294c96a2d1cdaf618d3e7750853585062b6b37cffce",
-    "collecte": "2026-12-30"
-   },
-   "events_Copa_del_Rey.parquet": {
-    "octets": 43696619,
-    "sha256": "8bf5450f71123083860d8c5e74a0682c2e38189f151fc0107022fe0589d14499",
-    "collecte": "2026-12-30"
-   },
-   "events_Coppa_Italia.parquet": {
-    "octets": 21039329,
-    "sha256": "b09605cd05ff776c6f3cbf0dfab69c9fb0efda3cb7f206013246d24f6692c06f",
-    "collecte": "2026-12-30"
-   },
-   "events_Coupe_de_France.parquet": {
-    "octets": 25162129,
-    "sha256": "7c6a0979da28e9614cd8ce4d6776828a7acefce4bca045cc10e66213100d2d78",
-    "collecte": "2026-12-30"
-   },
-   "events_DFB_Pokal.parquet": {
-    "octets": 35674759,
-    "sha256": "786847b888d5fe7e4b16474f4885a92ffc4652888d5946a4b1885a6408bea257",
-    "collecte": "2026-12-30"
-   },
-   "events_EPL.parquet": {
-    "octets": 316343408,
-    "sha256": "3c584db5e63dbf67f0b9d55456ccfa3871cdfd947580517cf07fb09d2938bb9a",
-    "collecte": "2026-12-30"
-   },
-   "events_FA_Cup.parquet": {
-    "octets": 39021276,
-    "sha256": "119174223cd37ef77a2dcd99819abce232bd9527e97dc585aeb8e7dcf42b884d",
-    "collecte": "2026-12-30"
-   },
-   "events_La_Liga.parquet": {
-    "octets": 302139734,
-    "sha256": "2635914778fd0848d50da3060ec1d0d1453677ac14bcc4e28f492be12e4b2927",
-    "collecte": "2026-12-30"
-   },
-   "events_Ligue_1.parquet": {
-    "octets": 288637658,
-    "sha256": "ac0521766a89eea542efc76bb5ecd064d16fdd3ea8c19354c9215198ad4d1dc0",
-    "collecte": "2026-12-30"
-   },
-   "events_Serie_A.parquet": {
-    "octets": 304880210,
-    "sha256": "ce92ce184d8c45b6eed77ac23e4995ea7d848385db9e8fe3ae3f3664d5619160",
-    "collecte": "2026-12-30"
-   },
-   "events_UCL.parquet": {
-    "octets": 100463237,
-    "sha256": "2dcb3f7d8141f8aadf6bd3abb6bc6fa44b29d910df8abc4ae442588fd99cd976",
-    "collecte": "2026-12-30"
-   },
-   "events_UEL.parquet": {
-    "octets": 179456197,
-    "sha256": "8511d2924f0c7c9420ecd0729f0065d2aca7d082e3cf31c9c07503f984315d64",
-    "collecte": "2026-12-30"
-   },
-   "events_World_Cup.parquet": {
-    "octets": 49687148,
-    "sha256": "58b74f047a9939aa442df81ad6986cf415d3f2d396fe57dfd5b6170938649503",
-    "collecte": "2026-12-30"
-   },
-   "opta_events.parquet": {
-    "octets": 73119770,
-    "sha256": "93f0c189aa9f525b27ac113f4139b9fe53085f45f0c19b0a55a5311bf7c0b134",
-    "collecte": "2026-12-30"
-   },
-   "opta_fixtures.parquet": {
-    "octets": 14426442,
-    "sha256": "031483efaf3517f210236ff3dcf1ca4d0b6460ee877ea98edf6117a196cbac80",
-    "collecte": "2026-12-30"
-   },
-   "opta_player_stats.parquet": {
-    "octets": 350529587,
-    "sha256": "a93ed392e7125df89ec333a757fa5dd5bdaad28f9095d854bc7285e80118e9d3",
-    "collecte": "2026-12-30"
-   },
-   "opta_shot_events.parquet": {
-    "octets": 80837137,
-    "sha256": "48e789412c485a68378a49b1a034fe3c841b6bb7baed356ec6ba03f34ed72fbe",
-    "collecte": "2026-12-30"
-   },
-   "opta_xmetrics.parquet": {
-    "octets": 55311948,
-    "sha256": "a507d3c856ac758ac7d418e8b80ed6d34242f55f03a641204375d3cfbd172f5d",
-    "collecte": "2026-12-30"
-   },
-   "opta_xmetrics_bymatch.parquet": {
-    "octets": 355279244,
-    "sha256": "b3532c18d74eb7ea24bc9a7c93d7155ad204d34faab6c37ec1d890379e9d4c39",
-    "collecte": "2026-12-30"
-   },
-   "selections_results.csv": {
-    "octets": 3776581,
-    "sha256": "c1773d3e75629ceaa8215f09173f00a9053c04ecfb6bd1beb0b76080b1528dfb",
-    "collecte": "2026-12-30"
-   }
-  },
-  "a46254e8acb8": {
-   "EloRatings.csv": {
-    "octets": 11057235,
-    "sha256": "1bbd3f8b171407483cf6e0a5a37fa983b9e9bf53a62a92f537bbe40d7dbb36f1",
-    "collecte": "2026-12-30"
-   },
-   "Matches.csv": {
-    "octets": 45370018,
-    "sha256": "ef224cf2c252f07a842b3bcfd4ba5c718c25cedd8937ffa174a74b86b5ba4221",
-    "collecte": "2026-12-30"
-   },
-   "events_Bundesliga.parquet": {
-    "octets": 262659343,
-    "sha256": "490141fbb1affcae5c27d294c96a2d1cdaf618d3e7750853585062b6b37cffce",
-    "collecte": "2026-12-30"
-   },
-   "events_Copa_America.parquet": {
-    "octets": 7418672,
-    "sha256": "e5f3f762f404eaeff2bc7fb08bee815262cee85f30feeb93e4a78583dd9f984e",
-    "collecte": "2026-12-30"
-   },
-   "events_Copa_del_Rey.parquet": {
-    "octets": 43696619,
-    "sha256": "8bf5450f71123083860d8c5e74a0682c2e38189f151fc0107022fe0589d14499",
-    "collecte": "2026-12-30"
-   },
-   "events_Coppa_Italia.parquet": {
-    "octets": 21039329,
-    "sha256": "b09605cd05ff776c6f3cbf0dfab69c9fb0efda3cb7f206013246d24f6692c06f",
-    "collecte": "2026-12-30"
-   },
-   "events_Coupe_de_France.parquet": {
-    "octets": 25162129,
-    "sha256": "7c6a0979da28e9614cd8ce4d6776828a7acefce4bca045cc10e66213100d2d78",
-    "collecte": "2026-12-30"
-   },
-   "events_DFB_Pokal.parquet": {
-    "octets": 35674759,
-    "sha256": "786847b888d5fe7e4b16474f4885a92ffc4652888d5946a4b1885a6408bea257",
-    "collecte": "2026-12-30"
-   },
-   "events_EPL.parquet": {
-    "octets": 316343408,
-    "sha256": "3c584db5e63dbf67f0b9d55456ccfa3871cdfd947580517cf07fb09d2938bb9a",
-    "collecte": "2026-12-30"
-   },
-   "events_FA_Cup.parquet": {
-    "octets": 39021276,
-    "sha256": "119174223cd37ef77a2dcd99819abce232bd9527e97dc585aeb8e7dcf42b884d",
-    "collecte": "2026-12-30"
-   },
-   "events_La_Liga.parquet": {
-    "octets": 302139734,
-    "sha256": "2635914778fd0848d50da3060ec1d0d1453677ac14bcc4e28f492be12e4b2927",
-    "collecte": "2026-12-30"
-   },
-   "events_Ligue_1.parquet": {
-    "octets": 288637658,
-    "sha256": "ac0521766a89eea542efc76bb5ecd064d16fdd3ea8c19354c9215198ad4d1dc0",
-    "collecte": "2026-12-30"
-   },
-   "events_Serie_A.parquet": {
-    "octets": 304880210,
-    "sha256": "ce92ce184d8c45b6eed77ac23e4995ea7d848385db9e8fe3ae3f3664d5619160",
-    "collecte": "2026-12-30"
-   },
-   "opta_events.parquet": {
-    "octets": 73119770,
-    "sha256": "93f0c189aa9f525b27ac113f4139b9fe53085f45f0c19b0a55a5311bf7c0b134",
-    "collecte": "2026-12-30"
-   },
-   "opta_fixtures.parquet": {
-    "octets": 14426442,
-    "sha256": "031483efaf3517f210236ff3dcf1ca4d0b6460ee877ea98edf6117a196cbac80",
-    "collecte": "2026-12-30"
-   },
-   "opta_player_stats.parquet": {
-    "octets": 350529587,
-    "sha256": "a93ed392e7125df89ec333a757fa5dd5bdaad28f9095d854bc7285e80118e9d3",
-    "collecte": "2026-12-30"
-   },
-   "opta_shot_events.parquet": {
-    "octets": 80837137,
-    "sha256": "48e789412c485a68378a49b1a034fe3c841b6bb7baed356ec6ba03f34ed72fbe",
-    "collecte": "2026-12-30"
-   },
-   "opta_xmetrics.parquet": {
-    "octets": 55311948,
-    "sha256": "a507d3c856ac758ac7d418e8b80ed6d34242f55f03a641204375d3cfbd172f5d",
-    "collecte": "2026-12-30"
-   },
-   "opta_xmetrics_bymatch.parquet": {
-    "octets": 355279244,
-    "sha256": "b3532c18d74eb7ea24bc9a7c93d7155ad204d34faab6c37ec1d890379e9d4c39",
-    "collecte": "2026-12-30"
-   },
-   "selections_results.csv": {
-    "octets": 3776581,
-    "sha256": "c1773d3e75629ceaa8215f09173f00a9053c04ecfb6bd1beb0b76080b1528dfb",
-    "collecte": "2026-12-30"
-   }
-  },
   "74e169f9bb5d": {
    "EloRatings.csv": {
     "octets": 11057235,
@@ -3584,6 +3151,479 @@
    "events_UEL.parquet": {
     "octets": 179456197,
     "sha256": "8511d2924f0c7c9420ecd0729f0065d2aca7d082e3cf31c9c07503f984315d64",
+    "collecte": "2026-12-30"
+   },
+   "opta_events.parquet": {
+    "octets": 73119770,
+    "sha256": "93f0c189aa9f525b27ac113f4139b9fe53085f45f0c19b0a55a5311bf7c0b134",
+    "collecte": "2026-12-30"
+   },
+   "opta_fixtures.parquet": {
+    "octets": 14426442,
+    "sha256": "031483efaf3517f210236ff3dcf1ca4d0b6460ee877ea98edf6117a196cbac80",
+    "collecte": "2026-12-30"
+   },
+   "opta_player_stats.parquet": {
+    "octets": 350529587,
+    "sha256": "a93ed392e7125df89ec333a757fa5dd5bdaad28f9095d854bc7285e80118e9d3",
+    "collecte": "2026-12-30"
+   },
+   "opta_shot_events.parquet": {
+    "octets": 80837137,
+    "sha256": "48e789412c485a68378a49b1a034fe3c841b6bb7baed356ec6ba03f34ed72fbe",
+    "collecte": "2026-12-30"
+   },
+   "opta_xmetrics.parquet": {
+    "octets": 55311948,
+    "sha256": "a507d3c856ac758ac7d418e8b80ed6d34242f55f03a641204375d3cfbd172f5d",
+    "collecte": "2026-12-30"
+   },
+   "opta_xmetrics_bymatch.parquet": {
+    "octets": 355279244,
+    "sha256": "b3532c18d74eb7ea24bc9a7c93d7155ad204d34faab6c37ec1d890379e9d4c39",
+    "collecte": "2026-12-30"
+   },
+   "selections_results.csv": {
+    "octets": 3776581,
+    "sha256": "c1773d3e75629ceaa8215f09173f00a9053c04ecfb6bd1beb0b76080b1528dfb",
+    "collecte": "2026-12-30"
+   }
+  },
+  "0a3bd4bb9054": {
+   "EloRatings.csv": {
+    "octets": 11057235,
+    "sha256": "1bbd3f8b171407483cf6e0a5a37fa983b9e9bf53a62a92f537bbe40d7dbb36f1",
+    "collecte": "2026-12-30"
+   },
+   "Matches.csv": {
+    "octets": 45370018,
+    "sha256": "ef224cf2c252f07a842b3bcfd4ba5c718c25cedd8937ffa174a74b86b5ba4221",
+    "collecte": "2026-12-30"
+   },
+   "events_AFCON.parquet": {
+    "octets": 14701515,
+    "sha256": "a3b272eec73685750df5beadd35b3379eb69dce7362d017449d130592b83829d",
+    "collecte": "2026-12-30"
+   },
+   "events_Brazilian_Serie_A.parquet": {
+    "octets": 273812128,
+    "sha256": "ffac7998ebf9987842cc3098cde2a9e81f9150ffbe3ac4446c3c3677a8b662d7",
+    "collecte": "2026-12-30"
+   },
+   "events_Bundesliga.parquet": {
+    "octets": 262659343,
+    "sha256": "490141fbb1affcae5c27d294c96a2d1cdaf618d3e7750853585062b6b37cffce",
+    "collecte": "2026-12-30"
+   },
+   "events_CONMEBOL_Libertadores.parquet": {
+    "octets": 95518215,
+    "sha256": "26f02d178958fcc983a0d8fa6bd5fd1dd76e7f06d12e8ae3cd2baafcae1156ea",
+    "collecte": "2026-12-30"
+   },
+   "events_Copa_del_Rey.parquet": {
+    "octets": 43696619,
+    "sha256": "8bf5450f71123083860d8c5e74a0682c2e38189f151fc0107022fe0589d14499",
+    "collecte": "2026-12-30"
+   },
+   "events_Coppa_Italia.parquet": {
+    "octets": 21039329,
+    "sha256": "b09605cd05ff776c6f3cbf0dfab69c9fb0efda3cb7f206013246d24f6692c06f",
+    "collecte": "2026-12-30"
+   },
+   "events_Coupe_de_France.parquet": {
+    "octets": 25162129,
+    "sha256": "7c6a0979da28e9614cd8ce4d6776828a7acefce4bca045cc10e66213100d2d78",
+    "collecte": "2026-12-30"
+   },
+   "events_DFB_Pokal.parquet": {
+    "octets": 35674759,
+    "sha256": "786847b888d5fe7e4b16474f4885a92ffc4652888d5946a4b1885a6408bea257",
+    "collecte": "2026-12-30"
+   },
+   "events_EPL.parquet": {
+    "octets": 316343408,
+    "sha256": "3c584db5e63dbf67f0b9d55456ccfa3871cdfd947580517cf07fb09d2938bb9a",
+    "collecte": "2026-12-30"
+   },
+   "events_FA_Cup.parquet": {
+    "octets": 39021276,
+    "sha256": "119174223cd37ef77a2dcd99819abce232bd9527e97dc585aeb8e7dcf42b884d",
+    "collecte": "2026-12-30"
+   },
+   "events_La_Liga.parquet": {
+    "octets": 302139734,
+    "sha256": "2635914778fd0848d50da3060ec1d0d1453677ac14bcc4e28f492be12e4b2927",
+    "collecte": "2026-12-30"
+   },
+   "events_Ligue_1.parquet": {
+    "octets": 288637658,
+    "sha256": "ac0521766a89eea542efc76bb5ecd064d16fdd3ea8c19354c9215198ad4d1dc0",
+    "collecte": "2026-12-30"
+   },
+   "events_Serie_A.parquet": {
+    "octets": 304880210,
+    "sha256": "ce92ce184d8c45b6eed77ac23e4995ea7d848385db9e8fe3ae3f3664d5619160",
+    "collecte": "2026-12-30"
+   },
+   "events_UCL.parquet": {
+    "octets": 100463237,
+    "sha256": "2dcb3f7d8141f8aadf6bd3abb6bc6fa44b29d910df8abc4ae442588fd99cd976",
+    "collecte": "2026-12-30"
+   },
+   "events_UEFA_Euros.parquet": {
+    "octets": 18629508,
+    "sha256": "258a5ea18bde04c62ed4139e653e390733e57e3689ca536d21c1766b827427e9",
+    "collecte": "2026-12-30"
+   },
+   "opta_events.parquet": {
+    "octets": 73119770,
+    "sha256": "93f0c189aa9f525b27ac113f4139b9fe53085f45f0c19b0a55a5311bf7c0b134",
+    "collecte": "2026-12-30"
+   },
+   "opta_fixtures.parquet": {
+    "octets": 14426442,
+    "sha256": "031483efaf3517f210236ff3dcf1ca4d0b6460ee877ea98edf6117a196cbac80",
+    "collecte": "2026-12-30"
+   },
+   "opta_player_stats.parquet": {
+    "octets": 350529587,
+    "sha256": "a93ed392e7125df89ec333a757fa5dd5bdaad28f9095d854bc7285e80118e9d3",
+    "collecte": "2026-12-30"
+   },
+   "opta_shot_events.parquet": {
+    "octets": 80837137,
+    "sha256": "48e789412c485a68378a49b1a034fe3c841b6bb7baed356ec6ba03f34ed72fbe",
+    "collecte": "2026-12-30"
+   },
+   "opta_xmetrics.parquet": {
+    "octets": 55311948,
+    "sha256": "a507d3c856ac758ac7d418e8b80ed6d34242f55f03a641204375d3cfbd172f5d",
+    "collecte": "2026-12-30"
+   },
+   "opta_xmetrics_bymatch.parquet": {
+    "octets": 355279244,
+    "sha256": "b3532c18d74eb7ea24bc9a7c93d7155ad204d34faab6c37ec1d890379e9d4c39",
+    "collecte": "2026-12-30"
+   },
+   "selections_results.csv": {
+    "octets": 3776581,
+    "sha256": "c1773d3e75629ceaa8215f09173f00a9053c04ecfb6bd1beb0b76080b1528dfb",
+    "collecte": "2026-12-30"
+   }
+  },
+  "c6c23dc8a566": {
+   "EloRatings.csv": {
+    "octets": 11057235,
+    "sha256": "1bbd3f8b171407483cf6e0a5a37fa983b9e9bf53a62a92f537bbe40d7dbb36f1",
+    "collecte": "2026-12-30"
+   },
+   "Matches.csv": {
+    "octets": 45370018,
+    "sha256": "ef224cf2c252f07a842b3bcfd4ba5c718c25cedd8937ffa174a74b86b5ba4221",
+    "collecte": "2026-12-30"
+   },
+   "events_Brazilian_Serie_A.parquet": {
+    "octets": 273812128,
+    "sha256": "ffac7998ebf9987842cc3098cde2a9e81f9150ffbe3ac4446c3c3677a8b662d7",
+    "collecte": "2026-12-30"
+   },
+   "events_Bundesliga.parquet": {
+    "octets": 262659343,
+    "sha256": "490141fbb1affcae5c27d294c96a2d1cdaf618d3e7750853585062b6b37cffce",
+    "collecte": "2026-12-30"
+   },
+   "events_CONMEBOL_Libertadores.parquet": {
+    "octets": 95518215,
+    "sha256": "26f02d178958fcc983a0d8fa6bd5fd1dd76e7f06d12e8ae3cd2baafcae1156ea",
+    "collecte": "2026-12-30"
+   },
+   "events_Copa_del_Rey.parquet": {
+    "octets": 43696619,
+    "sha256": "8bf5450f71123083860d8c5e74a0682c2e38189f151fc0107022fe0589d14499",
+    "collecte": "2026-12-30"
+   },
+   "events_Coppa_Italia.parquet": {
+    "octets": 21039329,
+    "sha256": "b09605cd05ff776c6f3cbf0dfab69c9fb0efda3cb7f206013246d24f6692c06f",
+    "collecte": "2026-12-30"
+   },
+   "events_Coupe_de_France.parquet": {
+    "octets": 25162129,
+    "sha256": "7c6a0979da28e9614cd8ce4d6776828a7acefce4bca045cc10e66213100d2d78",
+    "collecte": "2026-12-30"
+   },
+   "events_DFB_Pokal.parquet": {
+    "octets": 35674759,
+    "sha256": "786847b888d5fe7e4b16474f4885a92ffc4652888d5946a4b1885a6408bea257",
+    "collecte": "2026-12-30"
+   },
+   "events_EPL.parquet": {
+    "octets": 316343408,
+    "sha256": "3c584db5e63dbf67f0b9d55456ccfa3871cdfd947580517cf07fb09d2938bb9a",
+    "collecte": "2026-12-30"
+   },
+   "events_FA_Cup.parquet": {
+    "octets": 39021276,
+    "sha256": "119174223cd37ef77a2dcd99819abce232bd9527e97dc585aeb8e7dcf42b884d",
+    "collecte": "2026-12-30"
+   },
+   "events_La_Liga.parquet": {
+    "octets": 302139734,
+    "sha256": "2635914778fd0848d50da3060ec1d0d1453677ac14bcc4e28f492be12e4b2927",
+    "collecte": "2026-12-30"
+   },
+   "events_Ligue_1.parquet": {
+    "octets": 288637658,
+    "sha256": "ac0521766a89eea542efc76bb5ecd064d16fdd3ea8c19354c9215198ad4d1dc0",
+    "collecte": "2026-12-30"
+   },
+   "events_Serie_A.parquet": {
+    "octets": 304880210,
+    "sha256": "ce92ce184d8c45b6eed77ac23e4995ea7d848385db9e8fe3ae3f3664d5619160",
+    "collecte": "2026-12-30"
+   },
+   "events_UCL.parquet": {
+    "octets": 100463237,
+    "sha256": "2dcb3f7d8141f8aadf6bd3abb6bc6fa44b29d910df8abc4ae442588fd99cd976",
+    "collecte": "2026-12-30"
+   },
+   "opta_events.parquet": {
+    "octets": 73119770,
+    "sha256": "93f0c189aa9f525b27ac113f4139b9fe53085f45f0c19b0a55a5311bf7c0b134",
+    "collecte": "2026-12-30"
+   },
+   "opta_fixtures.parquet": {
+    "octets": 14426442,
+    "sha256": "031483efaf3517f210236ff3dcf1ca4d0b6460ee877ea98edf6117a196cbac80",
+    "collecte": "2026-12-30"
+   },
+   "opta_player_stats.parquet": {
+    "octets": 350529587,
+    "sha256": "a93ed392e7125df89ec333a757fa5dd5bdaad28f9095d854bc7285e80118e9d3",
+    "collecte": "2026-12-30"
+   },
+   "opta_shot_events.parquet": {
+    "octets": 80837137,
+    "sha256": "48e789412c485a68378a49b1a034fe3c841b6bb7baed356ec6ba03f34ed72fbe",
+    "collecte": "2026-12-30"
+   },
+   "opta_xmetrics.parquet": {
+    "octets": 55311948,
+    "sha256": "a507d3c856ac758ac7d418e8b80ed6d34242f55f03a641204375d3cfbd172f5d",
+    "collecte": "2026-12-30"
+   },
+   "opta_xmetrics_bymatch.parquet": {
+    "octets": 355279244,
+    "sha256": "b3532c18d74eb7ea24bc9a7c93d7155ad204d34faab6c37ec1d890379e9d4c39",
+    "collecte": "2026-12-30"
+   },
+   "selections_results.csv": {
+    "octets": 3776581,
+    "sha256": "c1773d3e75629ceaa8215f09173f00a9053c04ecfb6bd1beb0b76080b1528dfb",
+    "collecte": "2026-12-30"
+   }
+  },
+  "3daae1a7078b": {
+   "EloRatings.csv": {
+    "octets": 11057235,
+    "sha256": "1bbd3f8b171407483cf6e0a5a37fa983b9e9bf53a62a92f537bbe40d7dbb36f1",
+    "collecte": "2026-12-30"
+   },
+   "Matches.csv": {
+    "octets": 45370018,
+    "sha256": "ef224cf2c252f07a842b3bcfd4ba5c718c25cedd8937ffa174a74b86b5ba4221",
+    "collecte": "2026-12-30"
+   },
+   "events_AFCON.parquet": {
+    "octets": 14701515,
+    "sha256": "a3b272eec73685750df5beadd35b3379eb69dce7362d017449d130592b83829d",
+    "collecte": "2026-12-30"
+   },
+   "events_Brazilian_Serie_A.parquet": {
+    "octets": 273812128,
+    "sha256": "ffac7998ebf9987842cc3098cde2a9e81f9150ffbe3ac4446c3c3677a8b662d7",
+    "collecte": "2026-12-30"
+   },
+   "events_Bundesliga.parquet": {
+    "octets": 262659343,
+    "sha256": "490141fbb1affcae5c27d294c96a2d1cdaf618d3e7750853585062b6b37cffce",
+    "collecte": "2026-12-30"
+   },
+   "events_CONMEBOL_Libertadores.parquet": {
+    "octets": 95518215,
+    "sha256": "26f02d178958fcc983a0d8fa6bd5fd1dd76e7f06d12e8ae3cd2baafcae1156ea",
+    "collecte": "2026-12-30"
+   },
+   "events_Copa_del_Rey.parquet": {
+    "octets": 43696619,
+    "sha256": "8bf5450f71123083860d8c5e74a0682c2e38189f151fc0107022fe0589d14499",
+    "collecte": "2026-12-30"
+   },
+   "events_Coppa_Italia.parquet": {
+    "octets": 21039329,
+    "sha256": "b09605cd05ff776c6f3cbf0dfab69c9fb0efda3cb7f206013246d24f6692c06f",
+    "collecte": "2026-12-30"
+   },
+   "events_Coupe_de_France.parquet": {
+    "octets": 25162129,
+    "sha256": "7c6a0979da28e9614cd8ce4d6776828a7acefce4bca045cc10e66213100d2d78",
+    "collecte": "2026-12-30"
+   },
+   "events_DFB_Pokal.parquet": {
+    "octets": 35674759,
+    "sha256": "786847b888d5fe7e4b16474f4885a92ffc4652888d5946a4b1885a6408bea257",
+    "collecte": "2026-12-30"
+   },
+   "events_EPL.parquet": {
+    "octets": 316343408,
+    "sha256": "3c584db5e63dbf67f0b9d55456ccfa3871cdfd947580517cf07fb09d2938bb9a",
+    "collecte": "2026-12-30"
+   },
+   "events_FA_Cup.parquet": {
+    "octets": 39021276,
+    "sha256": "119174223cd37ef77a2dcd99819abce232bd9527e97dc585aeb8e7dcf42b884d",
+    "collecte": "2026-12-30"
+   },
+   "events_La_Liga.parquet": {
+    "octets": 302139734,
+    "sha256": "2635914778fd0848d50da3060ec1d0d1453677ac14bcc4e28f492be12e4b2927",
+    "collecte": "2026-12-30"
+   },
+   "events_Ligue_1.parquet": {
+    "octets": 288637658,
+    "sha256": "ac0521766a89eea542efc76bb5ecd064d16fdd3ea8c19354c9215198ad4d1dc0",
+    "collecte": "2026-12-30"
+   },
+   "events_Serie_A.parquet": {
+    "octets": 304880210,
+    "sha256": "ce92ce184d8c45b6eed77ac23e4995ea7d848385db9e8fe3ae3f3664d5619160",
+    "collecte": "2026-12-30"
+   },
+   "events_UCL.parquet": {
+    "octets": 100463237,
+    "sha256": "2dcb3f7d8141f8aadf6bd3abb6bc6fa44b29d910df8abc4ae442588fd99cd976",
+    "collecte": "2026-12-30"
+   },
+   "events_UEL.parquet": {
+    "octets": 179456197,
+    "sha256": "8511d2924f0c7c9420ecd0729f0065d2aca7d082e3cf31c9c07503f984315d64",
+    "collecte": "2026-12-30"
+   },
+   "events_World_Cup.parquet": {
+    "octets": 49687148,
+    "sha256": "58b74f047a9939aa442df81ad6986cf415d3f2d396fe57dfd5b6170938649503",
+    "collecte": "2026-12-30"
+   },
+   "opta_events.parquet": {
+    "octets": 73119770,
+    "sha256": "93f0c189aa9f525b27ac113f4139b9fe53085f45f0c19b0a55a5311bf7c0b134",
+    "collecte": "2026-12-30"
+   },
+   "opta_fixtures.parquet": {
+    "octets": 14426442,
+    "sha256": "031483efaf3517f210236ff3dcf1ca4d0b6460ee877ea98edf6117a196cbac80",
+    "collecte": "2026-12-30"
+   },
+   "opta_player_stats.parquet": {
+    "octets": 350529587,
+    "sha256": "a93ed392e7125df89ec333a757fa5dd5bdaad28f9095d854bc7285e80118e9d3",
+    "collecte": "2026-12-30"
+   },
+   "opta_shot_events.parquet": {
+    "octets": 80837137,
+    "sha256": "48e789412c485a68378a49b1a034fe3c841b6bb7baed356ec6ba03f34ed72fbe",
+    "collecte": "2026-12-30"
+   },
+   "opta_xmetrics.parquet": {
+    "octets": 55311948,
+    "sha256": "a507d3c856ac758ac7d418e8b80ed6d34242f55f03a641204375d3cfbd172f5d",
+    "collecte": "2026-12-30"
+   },
+   "opta_xmetrics_bymatch.parquet": {
+    "octets": 355279244,
+    "sha256": "b3532c18d74eb7ea24bc9a7c93d7155ad204d34faab6c37ec1d890379e9d4c39",
+    "collecte": "2026-12-30"
+   },
+   "selections_results.csv": {
+    "octets": 3776581,
+    "sha256": "c1773d3e75629ceaa8215f09173f00a9053c04ecfb6bd1beb0b76080b1528dfb",
+    "collecte": "2026-12-30"
+   }
+  },
+  "49993e1e588f": {
+   "EloRatings.csv": {
+    "octets": 11057235,
+    "sha256": "1bbd3f8b171407483cf6e0a5a37fa983b9e9bf53a62a92f537bbe40d7dbb36f1",
+    "collecte": "2026-12-30"
+   },
+   "Matches.csv": {
+    "octets": 45370018,
+    "sha256": "ef224cf2c252f07a842b3bcfd4ba5c718c25cedd8937ffa174a74b86b5ba4221",
+    "collecte": "2026-12-30"
+   },
+   "events_Brazilian_Serie_A.parquet": {
+    "octets": 273812128,
+    "sha256": "ffac7998ebf9987842cc3098cde2a9e81f9150ffbe3ac4446c3c3677a8b662d7",
+    "collecte": "2026-12-30"
+   },
+   "events_Bundesliga.parquet": {
+    "octets": 262659343,
+    "sha256": "490141fbb1affcae5c27d294c96a2d1cdaf618d3e7750853585062b6b37cffce",
+    "collecte": "2026-12-30"
+   },
+   "events_CONMEBOL_Libertadores.parquet": {
+    "octets": 95518215,
+    "sha256": "26f02d178958fcc983a0d8fa6bd5fd1dd76e7f06d12e8ae3cd2baafcae1156ea",
+    "collecte": "2026-12-30"
+   },
+   "events_Copa_America.parquet": {
+    "octets": 7418672,
+    "sha256": "e5f3f762f404eaeff2bc7fb08bee815262cee85f30feeb93e4a78583dd9f984e",
+    "collecte": "2026-12-30"
+   },
+   "events_Copa_del_Rey.parquet": {
+    "octets": 43696619,
+    "sha256": "8bf5450f71123083860d8c5e74a0682c2e38189f151fc0107022fe0589d14499",
+    "collecte": "2026-12-30"
+   },
+   "events_Coppa_Italia.parquet": {
+    "octets": 21039329,
+    "sha256": "b09605cd05ff776c6f3cbf0dfab69c9fb0efda3cb7f206013246d24f6692c06f",
+    "collecte": "2026-12-30"
+   },
+   "events_Coupe_de_France.parquet": {
+    "octets": 25162129,
+    "sha256": "7c6a0979da28e9614cd8ce4d6776828a7acefce4bca045cc10e66213100d2d78",
+    "collecte": "2026-12-30"
+   },
+   "events_DFB_Pokal.parquet": {
+    "octets": 35674759,
+    "sha256": "786847b888d5fe7e4b16474f4885a92ffc4652888d5946a4b1885a6408bea257",
+    "collecte": "2026-12-30"
+   },
+   "events_EPL.parquet": {
+    "octets": 316343408,
+    "sha256": "3c584db5e63dbf67f0b9d55456ccfa3871cdfd947580517cf07fb09d2938bb9a",
+    "collecte": "2026-12-30"
+   },
+   "events_FA_Cup.parquet": {
+    "octets": 39021276,
+    "sha256": "119174223cd37ef77a2dcd99819abce232bd9527e97dc585aeb8e7dcf42b884d",
+    "collecte": "2026-12-30"
+   },
+   "events_La_Liga.parquet": {
+    "octets": 302139734,
+    "sha256": "2635914778fd0848d50da3060ec1d0d1453677ac14bcc4e28f492be12e4b2927",
+    "collecte": "2026-12-30"
+   },
+   "events_Ligue_1.parquet": {
+    "octets": 288637658,
+    "sha256": "ac0521766a89eea542efc76bb5ecd064d16fdd3ea8c19354c9215198ad4d1dc0",
+    "collecte": "2026-12-30"
+   },
+   "events_Serie_A.parquet": {
+    "octets": 304880210,
+    "sha256": "ce92ce184d8c45b6eed77ac23e4995ea7d848385db9e8fe3ae3f3664d5619160",
     "collecte": "2026-12-30"
    },
    "opta_events.parquet": {
