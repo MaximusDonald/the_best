@@ -1,12 +1,12 @@
 """Palmares utilises par le modele des votants. Clubs et selections : expressions cherchees dans les noms Opta normalises.
 Memes sources que application/trophees.py. Seuls figurent les prix connus avant le vote."""
 S = range(2007, 2026)
-C1 = dict(zip(S, ["manchester united", "fc barcelona", "internazionale", "fc barcelona", "chelsea", "bayern", "real madrid", "fc barcelona", "real madrid", "real madrid", "real madrid", "liverpool", "bayern", "chelsea", "real madrid", "manchester city", "real madrid", "paris saint germain", "paris saint germain"]))
+C1 = dict(zip(S, ["manchester united", "barcelona", "internazionale|inter milan", "barcelona", "chelsea", "bayern", "real madrid", "fc barcelona", "real madrid", "real madrid", "real madrid", "liverpool", "bayern", "chelsea", "real madrid", "manchester city", "real madrid", "paris saint germain", "paris saint germain"]))
 EUROPE = {2007: ["zenit"], 2008: ["shakhtar"], 2009: ["atletico de madrid"], 2010: ["porto"], 2011: ["atletico de madrid"], 2012: ["chelsea"], 2013: ["sevilla"], 2014: ["sevilla"], 2015: ["sevilla"], 2016: ["manchester united"], 2017: ["atletico de madrid"], 2018: ["chelsea"], 2019: ["sevilla"], 2020: ["villarreal"], 2021: ["eintracht frankfurt", "^as roma|associazione sportiva roma"], 2022: ["sevilla", "west ham"],
           2023: ["atalanta"], 2024: ["tottenham", "chelsea"], 2025: ["aston villa", "crystal palace"]}
 COUPES = {   # coupe nationale principale de chaque pays, comme la v1
-    2007: ["portsmouth", "valencia", "bayern", "roma", "lyonnais"], 2008: ["chelsea", "fc barcelona", "werder bremen", "lazio", "guingamp"],
-    2009: ["chelsea", "sevilla", "bayern", "internazionale", "paris saint germain"], 2010: ["manchester city", "real madrid", "schalke", "internazionale", "lille"],
+    2007: ["portsmouth", "valencia", "bayern", "roma", "lyon"], 2008: ["chelsea", "barcelona", "werder bremen", "lazio", "guingamp"],
+    2009: ["chelsea", "sevilla", "bayern", "internazionale|inter milan", "paris saint germain"], 2010: ["manchester city", "real madrid", "schalke", "internazionale|inter milan", "lille"],
     2011: ["chelsea", "fc barcelona", "dortmund", "napoli", "lyonnais"], 2012: ["wigan", "atletico de madrid", "bayern", "lazio", "bordeaux"],
     2013: ["arsenal", "real madrid", "bayern", "napoli", "guingamp"], 2014: ["arsenal", "fc barcelona", "wolfsburg", "juventus", "paris saint germain"],
     2015: ["manchester united", "fc barcelona", "bayern", "juventus", "paris saint germain"], 2016: ["arsenal", "fc barcelona", "dortmund", "juventus", "paris saint germain"],

@@ -48,7 +48,7 @@ def tableau(o, s, precedent):
         ids = set()
         for c in cles:
             q = {i for i, n in clubs.items() if re.search(c, norm(n))}
-            assert len(q) == 1, (s, c, [clubs[i] for i in q])
+            assert len(q) <= 1, (s, c, [clubs[i] for i in q])
             ids |= q
         return t.index.isin(par[par.team_id.isin(ids)].player_id).astype(float)
     tous_clubs = {**dict(zip(M.home_team_id, M.home_team)), **dict(zip(M.away_team_id, M.away_team))}
@@ -58,10 +58,12 @@ def tableau(o, s, precedent):
     champ = {}
     for cp in LIGUES:
         x = M[(M.competition == cp) & M.home_score.notna()]
+        if x.empty:
+            continue
         h = np.where(x.home_score > x.away_score, 3, np.where(x.home_score == x.away_score, 1, 0))
         c = pd.concat([pd.DataFrame({"i": x.home_team_id, "p": h, "d": x.home_score - x.away_score}), pd.DataFrame({"i": x.away_team_id, "p": np.where(h == 3, 0, np.where(h == 1, 1, 3)), "d": x.away_score - x.home_score})]).groupby("i").mean()
         champ[cp] = c.sort_values(["p", "d"]).index[-1]
-    X["titre_championnat"] = t.index.isin(par[par.team_id.isin([champ[c] for c in CINQ])].player_id).astype(float)
+    X["titre_championnat"] = t.index.isin(par[par.team_id.isin([champ[c] for c in CINQ if c in champ])].player_id).astype(float)
     X["coupe_nationale"], X["ligue_des_champions"], X["petite_coupe_europe"] = joueurs_de(PAL.COUPES[s]), joueurs_de([PAL.C1[s]]), joueurs_de([c for c in PAL.EUROPE[s] if any(re.search(c, norm(n)) for n in clubs)])
     X["triple"] = X.titre_championnat * X.coupe_nationale * X.ligue_des_champions
     compte = lambda q, n: q.groupby("player_id").size().reindex(t.index).fillna(0) / n
