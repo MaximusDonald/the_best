@@ -36,6 +36,7 @@ if __name__ == "__main__":
     a.add_argument("--jusqu-a", default=None, help="date d'arret de la saison en cours (AAAA-MM-JJ)")
     a.add_argument("--calcul-seul", action="store_true")
     x = a.parse_args()
+    x.brut.mkdir(parents=True, exist_ok=True)
     x.cache.mkdir(parents=True, exist_ok=True)
     jour = pd.Timestamp(x.jusqu_a) if x.jusqu_a else pd.Timestamp.today().normalize()
     courante = jour.year - (jour.month < 8)
