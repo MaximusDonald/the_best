@@ -180,7 +180,7 @@ def volet_application(r, xi, buts_evites, noms, ident, avancement):
               "premier": round(float(x.premier), 3), "qualites": notes(x)} for i, x in r[(r.groupe == g) & (r["rang"] <= 25)].sort_values("rang").iterrows()]} for g in POIDS}
     profils = {ident[i]: {"poste": x.groupe, "rang": ent(x["rang"]), "effectif": int(x.effectif), "qualites": notes(x)} for i, x in r[r.index.isin(ident)].iterrows() if pd.notna(x.c_recuperation)}
     club, gr, no = r.club.to_dict(), r.groupe.to_dict(), r.numero.to_dict()
-    G = [{"id": ident.get(i), "nom": noms[i], "club": x.club, "numero": ent(x.numero), "poste": "Gardien", "evites": round(float(x.evites), 1), "buts": int(x.buts)} for i, x in buts_evites.head(3).iterrows()]
-    formations = {f: {"total": round(x["total"], 1), "joueurs": [{"id": ident.get(i), "nom": noms[i], "club": club[i], "numero": ent(no[i]), "poste": p, "habituel": gr[i], "valeur": round(v, 2)} for i, p, v in x["joueurs"]]} for f, x in xi.items()}
-    onze_ = {"retenue": max(formations, key=lambda f: xi[f]["total"]), "gardiens": G, "formations": formations}
+    G = [{"id": ident.get(i), "nom": noms.get(i, i), "club": x.club, "numero": ent(x.numero), "poste": "Gardien", "evites": round(float(x.evites), 1), "buts": int(x.buts)} for i, x in buts_evites.head(3).iterrows()]
+    formations = {f: {"total": round(x["total"], 1), "joueurs": [{"id": ident.get(i), "nom": noms.get(i, i), "club": club.get(i), "numero": ent(no.get(i)), "poste": p, "habituel": gr.get(i, p), "valeur": round(v, 2)} for i, p, v in x["joueurs"]]} for f, x in xi.items()}
+    onze_ = {"retenue": max(formations, key=lambda f: xi[f]["total"]) if formations else None, "gardiens": G, "formations": formations}
     return {"onze": onze_, "etat": "complete" if avancement == 1 else "en_cours", "part": round(avancement, 3), "postes": postes, "profils": profils}
