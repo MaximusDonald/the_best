@@ -5,7 +5,7 @@
 
 Ecrit application/web/donnees/saison_{s}.json et complete postes.json. Les fichiers bruts restent dans --brut et ne sont jamais publies.
 """
-import argparse, json, re, shutil, sys, time, unicodedata, urllib.request, warnings
+import argparse, json, os, re, shutil, sys, time, unicodedata, urllib.request, warnings
 from pathlib import Path
 
 import lightgbm as lgb
@@ -83,7 +83,7 @@ def telecharge(brut, nom, base):
     UTILISES.add(f)
     if f.exists():
         return f
-    url, tmp = base if base.endswith("results.csv") else base + nom, f.with_suffix(".part")
+    url, tmp = base if base.endswith("results.csv") else base + nom, f.with_name(f"{f.name}.{os.getpid()}.part")
     for essai in range(8):                                   # reprise HTTP Range si .part existe deja
         try:
             offset = tmp.stat().st_size if tmp.exists() else 0
