@@ -11,8 +11,7 @@ import saison as S
 import votants as V
 from prix import PRIX, RECORDS
 
-AVANT_2012 = {"Lionel Messi": 47.88, "Cristiano Ronaldo": 21.60, "Xavi": 9.23, "Andrés Iniesta": 6.01, "Wayne Rooney": 2.31, "Luis Suárez": 1.48, "Diego Forlán": 1.43, "Samuel Eto'o": 1.34, "Iker Casillas": 1.29, "Neymar": 1.12, "Mesut Özil": 0.76, "Wesley Sneijder": 0.72, "Thomas Müller": 0.64,
-              "David Villa": 0.53, "Bastian Schweinsteiger": 0.50, "Xabi Alonso": 0.48, "Sergio Agüero": 0.48, "Eric Abidal": 0.36, "Dani Alves": 0.34, "Karim Benzema": 0.34, "Cesc Fàbregas": 0.29, "Nani": 0.26, "Gerard Piqué": 0.22}      # FIFA Ballon d'Or 2011, en %
+AVANT_2008 = {"Kaká": 444, "Cristiano Ronaldo": 277, "Lionel Messi": 255, "Didier Drogba": 108, "Andrea Pirlo": 41, "Ruud van Nistelrooy": 39, "Zlatan Ibrahimović": 31, "Cesc Fàbregas": 27, "Robinho": 24, "Francesco Totti": 20, "Frédéric Kanouté": 19, "Ronaldinho": 18, "Steven Gerrard": 17, "Juan Román Riquelme": 15, "Dani Alves": 14, "Filippo Inzaghi": 12, "Franck Ribéry": 10, "Paolo Maldini": 8, "Gianluigi Buffon": 7, "Petr Čech": 7, "Gennaro Gattuso": 7, "Thierry Henry": 7, "Clarence Seedorf": 7}      # Ballon d'Or 2007
 COLONNES = ["merite", "buts_10", "passes_10", "titre_championnat", "ligue_des_champions", "matchs_elim_C1", "matchs_elim_selection", "coupe_du_monde", "titre_continental",
             "prix_meilleur_joueur", "meilleur_passeur", "renommee", "elo_club", "defenseur", "milieu", "saison_vide"]      # choisies a l'etape 4
 COUPE_LIGUE = {"Coupe de la Ligue anglaise": dict(zip(range(2011, 2026), ["liverpool", "swansea", "manchester city", "chelsea", "manchester city", "manchester united"] + ["manchester city"] * 4 + ["liverpool", "manchester united", "liverpool", "newcastle", "manchester city"])),
@@ -33,7 +32,7 @@ def modele(D, eds, cols=COLONNES):
     return r, V.apprend(D, eds, cols, r)
 
 def votes_prevus(O):
-    officiels, D, precedent = V.votes(), {}, AVANT_2012
+    officiels, D, precedent = V.votes(), {}, AVANT_2008
     for s in sorted(O):
         if s == 2019:                                        # pas de vote : renommee tiree de l'edition 2019
             D[s] = {**dict(zip(("X", "noms", "trouve", "info"), V.tableau(O[s], s, officiels[2018]))), "y": None}

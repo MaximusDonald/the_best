@@ -13,7 +13,7 @@ const CRITERES = { matchs_elim_selection: "4 matchs à élimination directe en s
   elo_club: "Club plus fort de 100 points Elo", coupe_du_monde: "Coupe du monde gagnée", titre_continental: "Titre continental", buts_10: "10 buts de plus", renommee: "Renommée (votes précédents)",
   matchs_elim_C1: "7 matchs à élimination directe en C1", merite: "Meilleur score au mérite", meilleur_passeur: "Meilleur passeur du championnat", passes_10: "10 passes décisives de plus" };
 const COMP = { C1: "Ligue des champions", CM: "Coupe du monde", CH: "Championnat", SE: "Sélection", CN: "Coupe nationale", SU: "Supercoupe", EU: "Autre coupe d'Europe" };
-let PREMIERE = 2011, DERNIERE = 2026;
+let PREMIERE = 2007, DERNIERE = 2026;
 
 const CLUB = { "Società Sportiva Lazio S.p.A.": "Lazio", "Associazione Sportiva Roma": "AS Roma" };
 
@@ -121,7 +121,7 @@ function couverture() {
 }
 function partiel() {
   $("partiel").hidden = D.detail !== "partiel";
-  $("partiel").innerHTML = `<h2>Saison moins détaillée</h2><p class="note">Le calcul est le même que pour les autres saisons, avec moins d'informations. En championnat, tout y est${D.saison < 2015 ? ", sauf au Portugal" : ""}. ${D.saison < 2015 ? "En Ligue des champions, seuls les buts, les passes décisives et une partie des tirs sont connus. " : ""}${D.saison === 2011 ? "La FA Cup manque, et les passes décisives manquent dans les autres coupes nationales et au Portugal" : "En coupe nationale et au Portugal, les passes décisives viennent d'une seconde source ; elles manquent encore en Coupe de France"} : une passe inconnue ne compte ni pour ni contre un joueur.${D.saison === 2011 ? " L'impact sur l'équipe est moins sûr, faute de saisons précédentes." : ""}</p>`;
+  $("partiel").innerHTML = `<h2>Saison moins détaillée</h2><p class="note">Le calcul est le même que pour les autres saisons, avec moins d'informations. En championnat, tout y est${D.saison < 2015 && D.saison >= 2011 ? ", sauf au Portugal" : ""}. ${D.saison < 2015 ? "En Ligue des champions, seuls les buts, les passes décisives et une partie des tirs sont connus. " : ""}${D.saison < 2011 ? "Les données 2007/08–2010/11 proviennent d'ESPN (buts, passes décisives, minutes, arrêts de gardiens) et des tournois majeurs." : D.saison === 2011 ? "La FA Cup manque, et les passes décisives manquent dans les autres coupes nationales et au Portugal" : "En coupe nationale et au Portugal, les passes décisives viennent d'une seconde source ; elles manquent encore en Coupe de France"} : une passe inconnue ne compte ni pour ni contre un joueur.${D.saison === 2007 ? " L'impact sur l'équipe est moins sûr, faute de saisons précédentes." : ""}</p>`;
 }
 function enCours() {
   const c = D.en_cours;

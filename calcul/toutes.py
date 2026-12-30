@@ -10,7 +10,7 @@ import pandas as pd
 import empreinte
 import saison as S
 
-PREMIERE = 2011                                              # 2010/11 est trop incomplet dans la source
+PREMIERE = 2007                                              # 2007/08 : Ballon d'Or 2008 via ESPN + Opta/pannadata
 
 def garde(nom, brut, cache, calcul):
     """Resultat garde en cache, sauf si le code, un reglage ou un fichier source a change."""

@@ -67,7 +67,7 @@ function trouveId(nom, clubNom, saison) {
 }
 
 /* ---------- période ---------- */
-const libelle = p => p === "c" ? "depuis août 2011" : p[0] === "a" ? "en " + p.slice(1) : `en ${p}/${+p - 1999}`;
+const libelle = p => p === "c" ? "depuis août 2007" : p[0] === "a" ? "en " + p.slice(1) : `en ${p}/${+p - 1999}`;
 function dans(j, p) {
   const saisons = Object.keys(j.S).map(Number).sort((a, b) => a - b), an = p[0] === "a" ? +p.slice(1) : null;
   const S = p === "c" ? saisons : an ? saisons.filter(s => s === an || s === an - 1) : saisons.filter(s => s === +p);
@@ -163,7 +163,7 @@ function profil() {
     const c = x.C[k], v = x.T.q[k];
     return `<span class="barreQ" style="--c:var(--j${i})"><span class="fondQ"><i style="width:${c ?? 0}%"></i></span><b>${c ?? VIDE}</b><small>${v == null || c == null ? "pas assez de données" : u === "%" ? fr(v, d) + " %" : `${fr(v, d)} par match`}</small></span>`; }).join("")}</div>`).join("")}</div>`).join("");
   const g = [...new Set(J.filter((x, i) => ok[i]).map(x => x.g))];
-  return bloc(DUO() ? "Leurs qualités" : "Ses qualités", `Une note de 90 veut dire : mieux que 90 % des ${liste(g.map(q => PLURIEL[q]))} des cinq grands championnats depuis 2011${g.length > 1 ? ". Chacun est comparé à son propre poste" : ""}. « Par match » veut dire pour 90 minutes.`, DUO() ? `<p class="cle">${J.map((x, k) => `<span>${pastille(k)}${ech(x.j.nom)}</span>`).join("")}</p><div class="profil">${corps}</div>` : `<div class="profil">${corps}</div>`);
+  return bloc(DUO() ? "Leurs qualités" : "Ses qualités", `Une note de 90 veut dire : mieux que 90 % des ${liste(g.map(q => PLURIEL[q]))} des cinq grands championnats depuis 2007${g.length > 1 ? ". Chacun est comparé à son propre poste" : ""}. « Par match » veut dire pour 90 minutes.`, DUO() ? `<p class="cle">${J.map((x, k) => `<span>${pastille(k)}${ech(x.j.nom)}</span>`).join("")}</p><div class="profil">${corps}</div>` : `<div class="profil">${corps}</div>`);
 }
 function competitions() {
   return bloc("Par compétition", "", chacun(x => {
@@ -172,7 +172,7 @@ function competitions() {
   }) + `<p class="legende">Apport pour 10 matchs, à partir de 270 minutes. « Pen. » : penaltys. « Att. » : attendu selon la qualité des occasions, sans les penaltys. Les compétitions sans cette mesure n'ont pas de valeur attendue.</p>`);
 }
 function film() {
-  return bloc(J[0].p === "c" ? `${DUO() ? "Leur" : "Son"} apport depuis 2011` : "Match après match", "Apport cumulé, en buts au-dessus de l'attendu. Quand la courbe monte, il fait mieux que ce qu'on attend de lui.", `${DUO() ? `<p class="cle">${J.map((x, k) => `<span>${pastille(k)}${ech(x.j.nom)}</span>`).join("")}</p>` : ""}<div class="graphe" id="aFilm"></div>`);
+  return bloc(J[0].p === "c" ? `${DUO() ? "Leur" : "Son"} apport depuis 2007` : "Match après match", "Apport cumulé, en buts au-dessus de l'attendu. Quand la courbe monte, il fait mieux que ce qu'on attend de lui.", `${DUO() ? `<p class="cle">${J.map((x, k) => `<span>${pastille(k)}${ech(x.j.nom)}</span>`).join("")}</p>` : ""}<div class="graphe" id="aFilm"></div>`);
 }
 function carriere() {
   return bloc("Le parcours, saison par saison", "", chacun(x => {
@@ -232,7 +232,7 @@ function courbes() {
 function dessine() {
   const autres = J.some(x => x.m.some(m => ["Liga Portugal", "Eredivisie"].includes(I.competitions[m.comp][0])));
   $("aResultat").innerHTML = tete() + chiffres() + profil() + competitions() + film() + carriere() + matchs() +
-    `<section class="cadre bloc limites"><h2>Ce que cette fiche ne voit pas</h2><ul><li>Les données commencent en août 2011 : l'année civile 2011 n'a que cinq mois, et le début de carrière des plus anciens manque.</li><li>Jusqu'en 2016/17, la source est moins détaillée : en 2011/12, les passes décisives manquent en coupe nationale et au Portugal, et en Coupe de France elles manquent encore souvent ; en Ligue des champions jusqu'en 2015, seuls les buts, les passes décisives et une partie des tirs sont connus.</li><li>Sont suivis : sept championnats, les coupes nationales des cinq grands pays, les coupes d'Europe et les grands tournois. Les qualifications, la Ligue des nations et les matchs amicaux manquent.</li><li>Ni les appels, ni le pressing, ni le placement défensif ne sont mesurés. La note « Défense » compte des actions, pas la qualité de la défense.</li>${autres ? "<li>Au Portugal et aux Pays-Bas, les notes de qualités sont flattées par un championnat plus faible. L'apport, lui, en tient compte.</li>" : ""}</ul></section>`;
+    `<section class="cadre bloc limites"><h2>Ce que cette fiche ne voit pas</h2><ul><li>Les données commencent en août 2007 : l'année civile 2007 n'a que cinq mois, et le début de carrière des plus anciens manque.</li><li>Jusqu'en 2016/17, la source est moins détaillée : en 2011/12, les passes décisives manquent en coupe nationale et au Portugal, et en Coupe de France elles manquent encore souvent ; en Ligue des champions jusqu'en 2015, seuls les buts, les passes décisives et une partie des tirs sont connus.</li><li>Sont suivis : sept championnats, les coupes nationales des cinq grands pays, les coupes d'Europe et les grands tournois. Les qualifications, la Ligue des nations et les matchs amicaux manquent.</li><li>Ni les appels, ni le pressing, ni le placement défensif ne sont mesurés. La note « Défense » compte des actions, pas la qualité de la défense.</li>${autres ? "<li>Au Portugal et aux Pays-Bas, les notes de qualités sont flattées par un championnat plus faible. L'apport, lui, en tient compte.</li>" : ""}</ul></section>`;
   courbes();
 }
 function periodes(L) {
@@ -240,7 +240,7 @@ function periodes(L) {
   const tout = ["c", ...S.map(String), ...A.map(a => "a" + a)];
   if (!tout.includes(etat.per)) etat.per = String(S[0]);
   $("aPeriode").disabled = false;
-  $("aPeriode").innerHTML = `<option value="c">Tout, depuis 2011</option><optgroup label="Saisons">${S.map(s => `<option value="${s}">${s}/${s - 1999}</option>`).join("")}</optgroup><optgroup label="Années civiles">${A.map(a => `<option value="a${a}">${a}</option>`).join("")}</optgroup>`;
+  $("aPeriode").innerHTML = `<option value="c">Tout, depuis 2007</option><optgroup label="Saisons">${S.map(s => `<option value="${s}">${s}/${s - 1999}</option>`).join("")}</optgroup><optgroup label="Années civiles">${A.map(a => `<option value="a${a}">${a}</option>`).join("")}</optgroup>`;
   $("aPeriode").value = etat.per;
 }
 async function montre() {
@@ -265,7 +265,7 @@ async function montre() {
 const EXEMPLES = [["Luka Modri", "Toni Kroos", "2017"], ["Kylian Mbapp", "Erling Haaland", "a2023"], ["Lamine Yamal", "", "2025"]];
 function accueil() {
   const L = EXEMPLES.map(([a, b, p]) => { const q = n => n && I.joueurs.find(j => j.nom.startsWith(n)); const x = q(a), y = q(b); return x && (!b || y) ? `<a class="bouton" href="#analyse/${encodeURIComponent(x.id)}/${y ? encodeURIComponent(y.id) : ""}/${p}">${ech(x.nom)}${y ? " et " + ech(y.nom) : ""}, ${p[0] === "a" ? p.slice(1) : `${p}/${+p - 1999}`}</a>` : ""; }).join(" ");
-  return `<div class="cadre bloc"><p class="note">${I.joueurs.length.toLocaleString("fr-FR")} joueurs de champ sont suivis : tous ceux qui ont joué au moins 900 minutes dans une saison depuis 2011/12. Quelques idées pour commencer :</p><div class="idees">${L}</div></div>`;
+  return `<div class="cadre bloc"><p class="note">${I.joueurs.length.toLocaleString("fr-FR")} joueurs (dont gardiens) sont suivis : tous ceux qui ont joué au moins 900 minutes dans une saison depuis 2007/08. Quelques idées pour commencer :</p><div class="idees">${L}</div></div>`;
 }
 
 /* ---------- recherche ---------- */

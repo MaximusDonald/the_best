@@ -10,7 +10,7 @@ on:
   schedule:
     - cron: "17 17 * * 1"        # lundi, 17 h 17 UTC : la source a eu le temps d'integrer le week-end
   push:
-    branches: [main]
+    branches: [main, best-antigravity]
     paths: ["calcul/**", "modeles/**", "donnees/**", ".github/workflows/saison.yml"]
 concurrency:
   group: saison
@@ -25,7 +25,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.ref_name }}
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
@@ -53,10 +53,11 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git commit -m "Mise a jour des resultats (modele $(python calcul/empreinte.py | cut -d" " -f4 | tr -d .))"
-          git pull --rebase origin main
-          git push origin HEAD:main
+          git pull --rebase origin ${{ github.ref_name }}
+          git push origin HEAD:${{ github.ref_name }}
   site:
     needs: calcul
+    if: github.ref == 'refs/heads/main'
     permissions:
       contents: read
       pages: write

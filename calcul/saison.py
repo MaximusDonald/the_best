@@ -155,7 +155,7 @@ def calendrier(brut, s, jusqu_a, options=V1):
     espn_fx = historique_2008.fixtures(brut, range(s - 3, s + 1))
     if not espn_fx.empty:
         remplace = set(zip(espn_fx.competition, espn_fx.season)) - {("UCL", "2010-2011"), ("UEL", "2010-2011")}
-        fx = fx[[k not in remplace for k in zip(fx.competition, fx.season)]]
+        fx = fx[[(k not in remplace) and ((se >= "2010-2011") or cp not in ("Eredivisie", "Primeira_Liga")) for cp, se in zip(fx.competition, fx.season) for k in [(cp, se)]]]
         espn_fx = espn_fx[[k in remplace for k in zip(espn_fx.competition, espn_fx.season)]]
         if not espn_fx.empty:
             fx = pd.concat([fx, espn_fx], ignore_index=True)
