@@ -154,8 +154,9 @@ def calendrier(brut, s, jusqu_a, options=V1):
     fx = complements.calendrier(brut, fx)
     espn_fx = historique_2008.fixtures(brut, range(s - 3, s + 1))
     if not espn_fx.empty:
-        deja = set(zip(fx.competition, fx.season))
-        espn_fx = espn_fx[[k not in deja for k in zip(espn_fx.competition, espn_fx.season)]]
+        remplace = set(zip(espn_fx.competition, espn_fx.season)) - {("UCL", "2010-2011"), ("UEL", "2010-2011")}
+        fx = fx[[k not in remplace for k in zip(fx.competition, fx.season)]]
+        espn_fx = espn_fx[[k in remplace for k in zip(espn_fx.competition, espn_fx.season)]]
         if not espn_fx.empty:
             fx = pd.concat([fx, espn_fx], ignore_index=True)
     fx["date"] = pd.to_datetime(fx.match_date.astype(str).str[:10])
@@ -452,7 +453,7 @@ def joueurs(brut, mt, s):
     jm, xa, jm["actions"] = complements.totaux(brut, jm, set(zip(jm.code, jm.season)) - connues)      # actions : passes du match connues
     cles = jm.totalAttAssist + 2 * jm.bigChanceCreated + 1e-3 * jm.minutes / 90
     jm["xa"] = jm.join(xm.rename("xa_s"), on=cle).xa_s.fillna(0).to_numpy() * cles / cles.groupby([jm[k] for k in cle]).transform("sum") * R["echelle_xa"]
-    sans = np.array([k not in connues for k in zip(jm.code, jm.season)])
+    sans = np.array([k not in connues for k in zip(jm.code, jm.season)], dtype=bool)
     jm.loc[sans, "xa"] = cles[sans] * jm.xa[~sans].sum() / max(cles[~sans].sum(), 1) if (~sans).any() else 0.0      # sans les evenements du match : valeur moyenne d'une passe cle
     jm["xa"] = (xa * R["echelle_xa"]).fillna(jm.xa)          # xA absente de la source : recalculee match par match
     jm["xa"] = (jm["xa_match"] * R["echelle_xa"]).fillna(jm.xa)      # priorite a la xA exacte par match (opta_xmetrics_bymatch)

@@ -2,6 +2,7 @@
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
 import re
+import time
 import urllib.error
 import urllib.request
 
@@ -62,13 +63,16 @@ def parse_minute(clock_str):
     return int(m.group(1)) if m else None
 
 
-def _get_json(url, timeout=20):
-    req = urllib.request.Request(url, headers=_HEADERS)
-    try:
-        with urllib.request.urlopen(req, timeout=timeout) as r:
-            return json.loads(r.read().decode("utf-8"))
-    except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError, OSError):
-        return None
+def _get_json(url, timeout=20, retries=3):
+    for essai in range(retries):
+        req = urllib.request.Request(url, headers=_HEADERS)
+        try:
+            with urllib.request.urlopen(req, timeout=timeout) as r:
+                return json.loads(r.read().decode("utf-8"))
+        except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError, OSError):
+            if essai + 1 < retries:
+                time.sleep(0.4 * (essai + 1))
+    return None
 
 
 def _decoupe_nom(nom_complet):
@@ -248,7 +252,7 @@ def _parse_fx(data, mid, comp, season_str):
     }, completed, hid, aid
 
 
-def collecte_saison(brut, s, workers=24):
+def collecte_saison(brut, s, workers=12):
     """Telecharge (si absent du cache) et retourne les 4 tables ESPN de la saison s."""
     chemins = _chemins(brut, s)
     if all(p.exists() for p in chemins.values()):
@@ -305,9 +309,10 @@ def collecte_saison(brut, s, workers=24):
         "ev": pd.DataFrame(ev_all, columns=["match_id", "event_type", "minute", "team_id", "player_id", "player_on_id", "player_off_id"]),
         "pen": pd.DataFrame(tir_all, columns=["match_id", "player_id", "team_id", "minute", "is_goal", "situation", "xg", "xgot", "is_own_goal"]),
     }
-    brut.mkdir(parents=True, exist_ok=True)
-    for k, df in tables.items():
-        df.to_parquet(chemins[k], index=False)
+    if fx_rows:
+        brut.mkdir(parents=True, exist_ok=True)
+        for k, df in tables.items():
+            df.to_parquet(chemins[k], index=False)
     return tables
 
 
