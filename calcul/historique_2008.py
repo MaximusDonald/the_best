@@ -1,6 +1,7 @@
 """Collecte et mise en cache des saisons 2007/08 a 2010/11 depuis l'API publique ESPN."""
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import json
+from pathlib import Path
 import re
 import time
 import urllib.error
@@ -63,7 +64,7 @@ def parse_minute(clock_str):
     return int(m.group(1)) if m else None
 
 
-def _get_json(url, timeout=20, retries=3):
+def _get_json(url, timeout=20, retries=5):
     for essai in range(retries):
         req = urllib.request.Request(url, headers=_HEADERS)
         try:
@@ -71,7 +72,7 @@ def _get_json(url, timeout=20, retries=3):
                 return json.loads(r.read().decode("utf-8"))
         except (urllib.error.URLError, urllib.error.HTTPError, TimeoutError, json.JSONDecodeError, OSError):
             if essai + 1 < retries:
-                time.sleep(0.4 * (essai + 1))
+                time.sleep(0.5 * (2 ** essai))
     return None
 
 
@@ -212,12 +213,13 @@ def _parse_summary(data, match_id, comp, season_str, home_id, away_id):
     return jm_rows, ev_rows, tir_rows
 
 
+_ESPN_REPO = Path(__file__).resolve().parent.parent / "donnees" / "espn"
+
+
 def _chemins(brut, s):
     return {
-        "fx": brut / f"espn_fx_{s}.parquet",
-        "jm": brut / f"espn_jm_{s}.parquet",
-        "ev": brut / f"espn_ev_{s}.parquet",
-        "pen": brut / f"espn_pen_{s}.parquet",
+        k: (_ESPN_REPO / f"espn_{k}_{s}.parquet" if (_ESPN_REPO / f"espn_{k}_{s}.parquet").exists() else brut / f"espn_{k}_{s}.parquet")
+        for k in ("fx", "jm", "ev", "pen")
     }
 
 
@@ -252,7 +254,7 @@ def _parse_fx(data, mid, comp, season_str):
     }, completed, hid, aid
 
 
-def collecte_saison(brut, s, workers=12):
+def collecte_saison(brut, s, workers=8):
     """Telecharge (si absent du cache) et retourne les 4 tables ESPN de la saison s."""
     chemins = _chemins(brut, s)
     if all(p.exists() for p in chemins.values()):
@@ -309,7 +311,7 @@ def collecte_saison(brut, s, workers=12):
         "ev": pd.DataFrame(ev_all, columns=["match_id", "event_type", "minute", "team_id", "player_id", "player_on_id", "player_off_id"]),
         "pen": pd.DataFrame(tir_all, columns=["match_id", "player_id", "team_id", "minute", "is_goal", "situation", "xg", "xgot", "is_own_goal"]),
     }
-    if fx_rows:
+    if len(fx_rows) >= 1500:
         brut.mkdir(parents=True, exist_ok=True)
         for k, df in tables.items():
             df.to_parquet(chemins[k], index=False)
