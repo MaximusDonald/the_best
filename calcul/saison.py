@@ -855,13 +855,13 @@ def exporte(o, s, dossier, etat, brut, vote=None):
     J = []
     for i in choix:
         x, m = t.loc[i], d[d.player_id == i]
-        g, h = m[m.a_xg], m[m.a_actions]
-        J.append({"id": ident[i], "nom": noms[i], "club": club.get(i), "championnat": x.championnat, "poste": x.poste, "rang": int(x["rang"]), "rang_poste": int(x.rang_poste), "score": r(x.score), "p1": r(x.p1, 3), "p3": r(x.p3, 3), "p10": r(x.p10, 3), "fourchette": [int(x.r_bas), int(x.r_haut)],
-                  "minutes": int(x.minutes), "matchs": len(m), "buts": int(x.buts), "passes": int(x.passes), "penaltys": int(m.penaltys.sum()), "buts_xg": int(g.npg.sum()), "xg": r(g.npxg.sum()), "passes_xg": int(h.passes_d.sum()), "xa": r(h.xa.sum()),
+        g, h = m[m.a_xg.fillna(False).astype(bool)], m[m.a_actions.fillna(False).astype(bool)]
+        J.append({"id": ident[i], "nom": noms[i], "club": None if pd.isna(club.get(i)) else str(club.get(i)), "championnat": None if pd.isna(x.championnat) else str(x.championnat), "poste": x.poste, "rang": int(x["rang"]), "rang_poste": int(x.rang_poste), "score": r(x.score), "p1": r(x.p1, 3), "p3": r(x.p3, 3), "p10": r(x.p10, 3), "fourchette": [int(x.r_bas), int(x.r_haut)],
+                  "minutes": int(x.minutes), "matchs": len(m), "buts": int(x.buts), "passes": int(x.passes), "penaltys": int(m.penaltys.fillna(0).sum()), "buts_xg": int(g.npg.fillna(0).sum()), "xg": r(g.npxg.fillna(0).sum()), "passes_xg": int(h.passes_d.fillna(0).sum()), "xa": r(h.xa.fillna(0).sum()),
                   "volets": {"finition": r(x.finition, 2), "creation": r(x.creation, 2), "construction": r(x.construction, 2), "penaltys": r(x.penaltys_v, 2), "prevention": r(x.prevention, 2), "controle_def": r(x.controle_def, 2), "impact": r(x.impact, 2), "impact_att": r(x.impact_att, 2), "impact_def": r(x.impact_def, 2)}, "rang_officiel": rang_off.get(i), "points": points.get(i, 0), "rang_votants": int(rv[i]) if vote else None, "part_votants": r(vote["part"][i], 4) if vote else None,
                   "progression": {"valeur": r(prog[i]), "rang": int(rang_prog[i]), "sur": len(prog), "rang_poste": int(rang_prog_p[i]), "sur_poste": int(taille_p[i])} if i in prog.index else None,
                   "niveau": fiches.get(i),
-                  "parcours": [[str(a)[:10], r(b, 2), int(c), int(e), CODE.get(k, "SE")] for a, b, c, e, k in zip(m.date, m.apport, m.buts, m.passes_d, m.competition)]})
+                  "parcours": [[str(a)[:10], r(b, 2), 0 if pd.isna(c) else int(c), 0 if pd.isna(e) else int(e), CODE.get(k, "SE")] for a, b, c, e, k in zip(m.date, m.apport, m.buts, m.passes_d, m.competition)]})
     lg = o["matchs"][o["matchs"].competition.isin(LIGUES)]
     mult = json.loads((MODELES / "m3_v2.json").read_text(encoding="utf-8"))["multiplicateurs"]
     sortie = {"modele": empreinte.modele(), "couverture": o["couverture"], "saison": s, "libelle": f"{s}/{s + 1 - 2000}", "edition": s + 1, "vote": "fifa" if 2009 <= s <= 2014 else "france_football", "detail": "partiel" if s < 2017 else "complet", "niveau": "complet", "candidats": len(t), "moyenne": r(o["moyenne"], 3),
