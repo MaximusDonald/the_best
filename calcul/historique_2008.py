@@ -23,6 +23,7 @@ LIGUES_ESPN = {
     "ita.coppa_italia": "Coppa_Italia",
     "fra.coupe_de_france": "Coupe_de_France",
 }
+_CORE = "https://sports.core.api.espn.com/v2/sports/soccer/leagues"
 _BASE = "https://site.api.espn.com/apis/site/v2/sports/soccer"
 _HEADERS = {"User-Agent": "the_best/1.0"}
 
@@ -216,6 +217,37 @@ def _chemins(brut, s):
     }
 
 
+def _parse_fx(data, mid, comp, season_str):
+    """Extrait la ligne calendrier d'un summary ESPN (header.competitions[0])."""
+    comps = (data.get("header") or {}).get("competitions") or []
+    if not comps:
+        return None
+    c0 = comps[0]
+    competitors = c0.get("competitors") or []
+    home = next((c for c in competitors if c.get("homeAway") == "home"), None)
+    away = next((c for c in competitors if c.get("homeAway") == "away"), None)
+    if not home or not away:
+        return None
+    completed = bool(((c0.get("status") or {}).get("type") or {}).get("completed"))
+    hid = f"espn_t_{(home.get('team') or {}).get('id')}"
+    aid = f"espn_t_{(away.get('team') or {}).get('id')}"
+    hs = str(home.get("score", ""))
+    as_ = str(away.get("score", ""))
+    return {
+        "match_id": mid,
+        "match_date": str(c0.get("date") or "")[:10],
+        "match_status": "Played" if completed else "Fixture",
+        "home_team": str((home.get("team") or {}).get("displayName") or ""),
+        "away_team": str((away.get("team") or {}).get("displayName") or ""),
+        "home_team_id": hid,
+        "away_team_id": aid,
+        "home_score": float(hs) if completed and hs.isdigit() else np.nan,
+        "away_score": float(as_) if completed and as_.isdigit() else np.nan,
+        "competition": comp,
+        "season": season_str,
+    }, completed, hid, aid
+
+
 def collecte_saison(brut, s, workers=24):
     """Telecharge (si absent du cache) et retourne les 4 tables ESPN de la saison s."""
     chemins = _chemins(brut, s)
@@ -224,57 +256,45 @@ def collecte_saison(brut, s, workers=24):
 
     debut, fin = f"{s}0701", f"{s + 1}0630"
     season_str = f"{s}-{s + 1}"
-    fx_rows = []
     taches = []
 
     for slug, comp in LIGUES_ESPN.items():
-        url = f"{_BASE}/{slug}/scoreboard?dates={debut}-{fin}&limit=1000"
-        data = _get_json(url, timeout=25)
-        if not data:
-            continue
-        for ev in data.get("events") or []:
-            eid = str(ev.get("id") or "")
-            comps = ev.get("competitions") or []
-            if not eid or not comps:
-                continue
-            c0 = comps[0]
-            competitors = c0.get("competitors") or []
-            home = next((c for c in competitors if c.get("homeAway") == "home"), None)
-            away = next((c for c in competitors if c.get("homeAway") == "away"), None)
-            if not home or not away:
-                continue
-            completed = bool(((c0.get("status") or {}).get("type") or {}).get("completed"))
-            mid = f"espn_{eid}"
-            hid = f"espn_t_{(home.get('team') or {}).get('id')}"
-            aid = f"espn_t_{(away.get('team') or {}).get('id')}"
-            fx_rows.append({
-                "match_id": mid,
-                "match_date": str(ev.get("date") or "")[:10],
-                "match_status": "Played" if completed else "Fixture",
-                "home_team": str((home.get("team") or {}).get("displayName") or ""),
-                "away_team": str((away.get("team") or {}).get("displayName") or ""),
-                "home_team_id": hid,
-                "away_team_id": aid,
-                "home_score": float(home["score"]) if completed and str(home.get("score", "")).isdigit() else np.nan,
-                "away_score": float(away["score"]) if completed and str(away.get("score", "")).isdigit() else np.nan,
-                "competition": comp,
-                "season": season_str,
-            })
-            if completed:
-                taches.append((slug, eid, mid, comp, season_str, hid, aid))
+        page = 1
+        while True:
+            url = f"{_CORE}/{slug}/events?dates={debut}-{fin}&limit=1000&page={page}"
+            data = _get_json(url, timeout=25)
+            if not data:
+                break
+            for item in data.get("items") or []:
+                ref = item.get("$ref") or ""
+                eid = ref.rsplit("/", 1)[-1].split("?")[0]
+                if eid:
+                    taches.append((slug, eid, f"espn_{eid}", comp, season_str))
+            if page >= int(data.get("pageCount") or 1):
+                break
+            page += 1
 
-    jm_all, ev_all, tir_all = [], [], []
+    fx_rows, jm_all, ev_all, tir_all = [], [], [], []
     if taches:
         def _fetch(item):
-            slug, eid, mid, comp, s_str, hid, aid = item
+            slug, eid, mid, comp, s_str = item
             d = _get_json(f"{_BASE}/{slug}/summary?event={eid}", timeout=20)
             if not d:
-                return [], [], []
-            return _parse_summary(d, mid, comp, s_str, hid, aid)
+                return None, [], [], []
+            parsed = _parse_fx(d, mid, comp, s_str)
+            if not parsed:
+                return None, [], [], []
+            fx_r, completed, hid, aid = parsed
+            if not completed:
+                return fx_r, [], [], []
+            jm_r, ev_r, tir_r = _parse_summary(d, mid, comp, s_str, hid, aid)
+            return fx_r, jm_r, ev_r, tir_r
 
         with ThreadPoolExecutor(max_workers=workers) as ex:
             for fut in as_completed([ex.submit(_fetch, t) for t in taches]):
-                jm_r, ev_r, tir_r = fut.result()
+                fx_r, jm_r, ev_r, tir_r = fut.result()
+                if fx_r is not None:
+                    fx_rows.append(fx_r)
                 jm_all.extend(jm_r)
                 ev_all.extend(ev_r)
                 tir_all.extend(tir_r)

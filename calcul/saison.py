@@ -471,7 +471,10 @@ def joueurs(brut, mt, s):
     return jm
 
 def tirs(brut, ids):
-    t = pq.read_table(telecharge(brut, "opta_shot_events.parquet", OPTA), columns=["match_id", "player_id", "team_id", "minute", "is_goal", "situation", "xg", "xgot", "is_own_goal"], filters=[("match_id", "in", ids)]).to_pandas()
+    cols = ["match_id", "player_id", "team_id", "minute", "is_goal", "situation", "xg", "xgot", "is_own_goal"]
+    if not ids:
+        return pd.DataFrame(columns=[*cols, "csc", "pen"])
+    t = pq.read_table(telecharge(brut, "opta_shot_events.parquet", OPTA), columns=cols, filters=[("match_id", "in", ids)]).to_pandas()
     import complements
     import historique_2008
     t = complements.identifiants(t)
