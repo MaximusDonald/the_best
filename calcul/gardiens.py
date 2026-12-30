@@ -41,7 +41,7 @@ def _tirs_gardien(tirs_df, jm_gk):
     """Agrege les tirs cadres hors penalty et hors CSC subis par chaque gardien dans chaque match."""
     if tirs_df is None or tirs_df.empty or jm_gk.empty:
         return pd.DataFrame(columns=["match_id", "team_id", "xgot_hors_pen", "buts_hors_pen"])
-    t = tirs_df[~tirs_df.csc & ~tirs_df.pen & tirs_df.xgot.notna()].copy()
+    t = tirs_df[~tirs_df.csc & ~tirs_df.pen & (tirs_df.xgot.fillna(0.0) > 0.0)].copy()
     if t.empty:
         return pd.DataFrame(columns=["match_id", "team_id", "xgot_hors_pen", "buts_hors_pen"])
     agg = t.groupby(["match_id", "team_id"], as_index=False).agg(
@@ -73,16 +73,17 @@ def prepare_gardiens(jm, ctx, tirs_df, s, fac_map, poids_tour_fn, xg_tournois, l
 
     # 1. Shot-stopping : priorite au GSAA exact par match (hors penaltys), sinon xGOT - buts, sinon repli saves vs lam_adv
     has_gsaa = gk.gsaa.notna() & (gk.gsaa_minutes.fillna(0) > 0)
-    has_xgot = gk.xgot_hors_pen.notna() & gk.a_xg
+    has_xgot = gk.xgot_hors_pen.notna() & gk.tirs_xg.fillna(False).to_numpy(bool)
     saves = gk.get("saves", pd.Series(0.0, index=gk.index)).fillna(0.0)
     conceded = gk.get("goalsConceded", pd.Series(0.0, index=gk.index)).fillna(0.0)
     pen_conc = gk.get("penGoalsConceded", pd.Series(0.0, index=gk.index)).fillna(0.0)
     own_conc = gk.get("ownGoalsConceded", pd.Series(0.0, index=gk.index)).fillna(0.0)
     buts_jeu = (conceded - pen_conc - own_conc).clip(lower=0.0)
 
-    # Repli sans xGOT : valeur attendue des buts encaisses proportionnelle a lam_adv * minutes / 90
+    # Repli sans xGOT : valeur attendue des buts encaisses proportionnelle a lam_adv * minutes / 90 + bonus clean sheet
     att_buts = gk.lam_adv * (gk.minutes.clip(1, 130) / 90.0) * 0.88
-    arrets_repli = (att_buts - buts_jeu) * 0.5 + 0.04 * saves
+    clean_sheet = ((buts_jeu == 0) & (gk.minutes >= 60)).astype(float)
+    arrets_repli = (att_buts - buts_jeu) * 0.65 + 0.04 * saves + 0.25 * clean_sheet
     arrets_xgot = gk.xgot_hors_pen.fillna(0.0) - gk.buts_hors_pen.fillna(0.0)
     # GSAA dans xmetrics inclut parfois les penaltys ; on ajuste si penaltyFaced > 0
     arrets_gsaa = gk.gsaa.fillna(0.0)

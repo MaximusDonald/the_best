@@ -309,15 +309,15 @@ function courbeNiveau(boite, n) {
 const jauges = (poste, q) => { const w = P6.poids[poste];       // les qualités qui comptent vraiment à ce poste, la plus lourde d'abord
   return `<span class="jauges">${Object.entries(P6.qualites).map(([k, n], i) => [n, q[i], w[k]]).filter(x => x[2] >= 10 && x[1] != null).sort((a, b) => b[2] - a[2]).map(([n, v]) => `<span class="jauge"><span>${n}</span><span class="fond"><i style="width:${v}%"></i></span><span>${v}</span></span>`).join("")}</span>`; };
 function postes() {
-  const s = P6?.saisons[D.saison], cours = D.en_cours;
+  const s = P6?.saisons[D.saison], cours = D.en_cours, ok = Boolean(s && s.postes[posteVu]?.joueurs?.length);
   $("modes").querySelectorAll("button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.m === mode); b.onclick = () => { location.hash = `#${b.dataset.m}-${S}`; }; });
-  $("xi").hidden = $("xiDetail").hidden = mode !== "onze" || !s;
+  $("xi").hidden = $("xiDetail").hidden = mode !== "onze" || !ok;
   $("postesTitre").textContent = mode === "onze" ? "Le XI de la saison" : "Le Ballon d'Or de chaque poste";
   document.querySelector(".terrain").hidden = mode === "onze";
-  if (mode === "onze") { $("onze").hidden = $("posteDetail").hidden = true; return equipe(s); }
-  $("postesIntro").textContent = s ? `Le meilleur joueur de ${D.libelle} à chaque poste${cours ? ", à ce jour" : ""}, jugé sur les qualités de son poste et non sur le classement général. Touche un poste pour voir le classement.` : "Pas encore disponible pour cette saison.";
-  $("posteDetail").hidden = $("onze").hidden = !s;
-  if (!s) return;
+  if (mode === "onze") { $("onze").hidden = $("posteDetail").hidden = true; return equipe(ok ? s : null); }
+  $("postesIntro").textContent = ok ? `Le meilleur joueur de ${D.libelle} à chaque poste${cours ? ", à ce jour" : ""}, jugé sur les qualités de son poste et non sur le classement général. Touche un poste pour voir le classement.` : (s ? "Le classement détaillé par poste (passes, tacles, dribbles) est disponible à partir de 2011/12. Utilise le filtre par poste dans le classement général pour cette saison." : "Pas encore disponible pour cette saison.");
+  $("posteDetail").hidden = $("onze").hidden = !ok;
+  if (!ok) return;
   $("onze").innerHTML = TERRAIN.map(([p, c]) => { const j = s.postes[p].joueurs[0];
     return `<button class="${c}" data-p="${p}" aria-pressed="${p === posteVu}"><small>${p}</small><b>${ech(j.nom)}</b><small>${ech(CLUB[j.club] || j.club)}</small></button>`; }).join("");
   $("onze").querySelectorAll("button").forEach(b => b.onclick = () => { posteVu = b.dataset.p; montresP = 10; postes(); if (innerWidth <= 700) $("posteDetail").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion:reduce)").matches ? "auto" : "smooth" }); else $("onze").querySelector(`[data-p="${posteVu}"]`).focus({ preventScroll: true }); });
@@ -438,8 +438,9 @@ function fiche(id) {
       <p class="petit">En buts au-dessus de l'attendu. Le score final retire la moyenne des candidats (${fr(D.moyenne)}).</p></div>`;
     const halt = (n, a, b) => { const m = Math.max(a, b, 1) * 1.05, x = a / m * 100, y = b / m * 100;
       return `<div style="margin-top:10px">${n} : <strong>${a}</strong> pour ${fr(b)} attendu${b >= 2 ? "s" : ""}<div class="halt"><span class="t" style="left:${Math.min(x, y)}%;width:${Math.abs(x - y)}%"></span><span class="p x" style="left:${y}%"></span><span class="p" style="left:${x}%"></span></div></div>`; };
-    h += `<div><h3>Réussite face aux occasions</h3>${halt("Buts hors penalty", j.buts_xg, j.xg)}${halt("Passes décisives", j.passes_xg, j.xa)}<p class="petit">Point plein : réel. Cercle : attendu selon la qualité des tirs. Seuls les matchs où cette mesure existe sont comptés.</p></div>
-      <div><h3>Sa saison</h3><div class="graphe" id="ficheCourbe" style="height:230px"></div></div>`;
+    const aXg = j.buts_xg > 0 || j.xg > 0 || j.passes_xg > 0 || j.xa > 0;
+    if (aXg) h += `<div><h3>Réussite face aux occasions</h3>${halt("Buts hors penalty", j.buts_xg, j.xg)}${halt("Passes décisives", j.passes_xg, j.xa)}<p class="petit">Point plein : réel. Cercle : attendu selon la qualité des tirs. Seuls les matchs où cette mesure existe sont comptés.</p></div>`;
+    h += `<div><h3>Sa saison</h3><div class="graphe" id="ficheCourbe" style="height:230px"></div></div>`;
   } else h += `<p class="petit">Le détail par volet, les buts attendus et la courbe de la saison s'affichent une fois les données complètes préparées.</p>`;
   const f = $("fiche");
   if ($("bulle").parentNode === f) document.body.append($("bulle"));
