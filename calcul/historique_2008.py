@@ -177,7 +177,7 @@ def _parse_summary(data, match_id, comp, season_str, home_id, away_id):
                     "match_id": match_id, "player_id": parts[0], "team_id": tid,
                     "minute": float(minute), "is_goal": bool(is_goal),
                     "situation": "Penalty" if is_pen else "Regular",
-                    "xg": 0.0, "xgot": 0.0, "is_own_goal": bool(is_og),
+                    "xg": np.nan, "xgot": np.nan, "is_own_goal": bool(is_og),
                 })
 
     sub_on_min = {}
@@ -357,9 +357,66 @@ def _lire_cache_matchs(brut, ids, cle):
     return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
 
 
+_CARTE_OPTA = {}
+
+
+def _carte_opta(brut):
+    """Dictionnaire {nom_normalise: opta_player_id} depuis joueurs_opta.json et les matchs Opta 2007-2011."""
+    cle = str(brut)
+    if cle in _CARTE_OPTA:
+        return _CARTE_OPTA[cle]
+    import pyarrow.parquet as pq
+    import saison as S
+    carte = {}
+    jp = S.MODELES / "joueurs_opta.json"
+    if jp.exists():
+        for pid, info in json.loads(jp.read_text(encoding="utf-8")).items():
+            n = S.norm(info.get("nom", ""))
+            if n:
+                carte.setdefault(n, pid)
+    st_p = brut / "opta_player_stats.parquet"
+    if st_p.exists():
+        t = pq.read_table(
+            st_p,
+            columns=["player_id", "player_name", "first_name"],
+            filters=[("season", "in", [f"{a}-{a + 1}" for a in SAISONS_ESPN])],
+        ).to_pandas().drop_duplicates("player_id")
+        for pid, pn, fn in zip(t.player_id, t.player_name, t.first_name):
+            n = S.norm(S.nom_complet(pn, fn))
+            if n:
+                carte.setdefault(n, str(pid))
+    _CARTE_OPTA[cle] = carte
+    return carte
+
+
+def _unifie_ids(brut, df, cols=("player_id",)):
+    """Remplace les espn_p_* par leur player_id Opta connu (pour relier clubs ESPN et Euro/Mondial Opta)."""
+    if df.empty or not any(str(v).startswith("espn_p_") for v in df[cols[0]].dropna()):
+        return df
+    carte = _carte_opta(brut)
+    if not carte:
+        return df
+    import saison as S
+    jm = _lire_cache_matchs(brut, set(df.match_id), "jm")
+    espn_to_opta = {}
+    if not jm.empty:
+        for pid, pn, fn in zip(jm.player_id, jm.player_name, jm.first_name):
+            if pid not in espn_to_opta:
+                opta = carte.get(S.norm(S.nom_complet(pn, fn))) or carte.get(S.norm(pn))
+                if opta:
+                    espn_to_opta[pid] = opta
+    if not espn_to_opta:
+        return df
+    df = df.copy()
+    for c in cols:
+        if c in df.columns:
+            df[c] = df[c].map(lambda v: espn_to_opta.get(v, v))
+    return df
+
+
 def feuilles(brut, ids, colonnes):
     """Lignes joueur-match ESPN pour les match_id espn_*, alignees sur `colonnes`."""
-    df = _lire_cache_matchs(brut, ids, "jm")
+    df = _unifie_ids(brut, _lire_cache_matchs(brut, ids, "jm"), ("player_id",))
     if df.empty:
         return df
     for c in colonnes:
@@ -370,9 +427,9 @@ def feuilles(brut, ids, colonnes):
 
 def changements(brut, ids):
     """Remplacements et cartons rouges ESPN pour les match_id espn_*."""
-    return _lire_cache_matchs(brut, ids, "ev")
+    return _unifie_ids(brut, _lire_cache_matchs(brut, ids, "ev"), ("player_id", "player_on_id", "player_off_id"))
 
 
 def tirs(brut, ids):
     """Evenements de but et penalty ESPN pour les match_id espn_*."""
-    return _lire_cache_matchs(brut, ids, "pen")
+    return _unifie_ids(brut, _lire_cache_matchs(brut, ids, "pen"), ("player_id",))
