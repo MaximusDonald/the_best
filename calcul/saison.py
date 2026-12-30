@@ -5,7 +5,7 @@
 
 Ecrit application/web/donnees/saison_{s}.json et complete postes.json. Les fichiers bruts restent dans --brut et ne sont jamais publies.
 """
-import argparse, json, re, shutil, sys, time, unicodedata, urllib.request
+import argparse, json, re, shutil, sys, time, unicodedata, urllib.request, warnings
 from pathlib import Path
 
 import lightgbm as lgb
@@ -15,6 +15,8 @@ import pyarrow.parquet as pq
 from scipy import sparse
 from scipy.linalg import cho_factor, cho_solve
 from scipy.stats import poisson
+
+warnings.filterwarnings("ignore", category=FutureWarning)
 
 RACINE = Path(__file__).resolve().parent.parent
 DONNEES, MODELES = RACINE / "application" / "web" / "donnees", RACINE / "modeles"

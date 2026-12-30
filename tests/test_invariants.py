@@ -241,3 +241,28 @@ def test_ag6_historique_2008():
     assert by_id["espn_p_3"]["position"] == "Substitute"
     assert len(ev) == 1 and ev[0]["player_on_id"] == "espn_p_3" and ev[0]["player_off_id"] == "espn_p_2"
     assert len(tirs) == 2 and any(t["situation"] == "Penalty" and t["is_goal"] for t in tirs)
+
+
+def test_votants_et_analyse_couverture_competitions():
+    """votants.tableau supporte l'absence des ligues hors Top 5 et analyse.COMPETITIONS couvre toutes les competitions."""
+    import pandas as pd
+    import analyse, votants
+    for c in (*saison.LIGUES, *saison.EUROPE.values(), *saison.COUPES.values(), *saison.SUPERCOUPES.values(), *saison.TOURNOIS.values(), *saison.SELECTIONS_SUPP.values()):
+        assert c in analyse.COMPETITIONS
+    t = pd.DataFrame([
+        {"poste": "Attack", "score": 20.0, "buts": 25.0, "passes": 5.0},
+        {"poste": "Midfield", "score": 15.0, "buts": 10.0, "passes": 12.0},
+    ], index=["p1", "p2"])
+    d = pd.DataFrame([
+        {"match_id": "m1", "player_id": "p1", "team_id": "t1", "team_name": "Manchester United", "competition": "Premier League", "type": "club", "minutes": 900.0, "buts": 10.0, "passes_d": 2.0, "tour": 0, "domicile": True},
+        {"match_id": "m1", "player_id": "p2", "team_id": "t2", "team_name": "Chelsea", "competition": "Premier League", "type": "club", "minutes": 900.0, "buts": 2.0, "passes_d": 5.0, "tour": 0, "domicile": False},
+    ])
+    jm = pd.DataFrame([
+        {"player_id": "p1", "player_name": "Cristiano Ronaldo", "first_name": "Cristiano", "last_name": "Ronaldo"},
+        {"player_id": "p2", "player_name": "Frank Lampard", "first_name": "Frank", "last_name": "Lampard"},
+    ])
+    M = pd.DataFrame([
+        {"match_id": "m1", "competition": "Premier League", "home_team_id": "t1", "away_team_id": "t2", "home_team": "Manchester United", "away_team": "Chelsea", "home_score": 2.0, "away_score": 1.0, "Eh_c": 1900.0, "Ea_c": 1850.0},
+    ])
+    X, _, _, info = votants.tableau({"t": t, "d": d, "jm": jm, "matchs": M}, 2007, {"Cristiano Ronaldo": 277})
+    assert len(X) == 2 and "Premier League" in info["champions"]

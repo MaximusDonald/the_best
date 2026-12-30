@@ -88,7 +88,7 @@ def tableau(o, s, precedent):
     dans = lambda L: X.index.isin(ensemble(L)).astype(float)
     X["prix_meilleur_joueur"], X["prix_championnat"], X["joueur_uefa"], X["record"], buteur = dans(PAL.TOURNOI[s]), dans(PAL.CHAMPIONNAT[s]), dans(PAL.UEFA.get(s, [])), dans(PAL.RECORDS.get(s, [])), dans(PAL.BUTEURS[s])
     titre = X[["titre_championnat", "coupe_nationale", "ligue_des_champions", "petite_coupe_europe", "coupe_du_monde", "titre_continental"]].max(axis=1)
-    titre = np.maximum(titre, t.index.isin(par[par.team_id.isin([champ[c] for c in AUTRES.values()])].player_id))
+    titre = np.maximum(titre, t.index.isin(par[par.team_id.isin([champ[c] for c in AUTRES.values() if c in champ])].player_id))
     X["saison_vide"] = ((titre == 0) & (buteur == 0) & (X.record == 0)).astype(float)
     return X, noms, trouve, {"champions": {k: tous_clubs[v] for k, v in champ.items()}, "manquants": sorted(set(manquants))}
 

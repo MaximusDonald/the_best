@@ -14,7 +14,7 @@ import saison as S
 
 MINIMUM = 900                                                # minutes dans une saison pour entrer dans la recherche
 PAQUETS = {"p": 256, "c": 32}
-COMPETITIONS = [*S.LIGUES, "Ligue des champions", *S.EUROPE.values(), *S.COUPES.values(), *S.SUPERCOUPES.values(), *S.TOURNOIS.values()]
+COMPETITIONS = [*S.LIGUES, "Ligue des champions", *S.EUROPE.values(), *S.COUPES.values(), *S.SUPERCOUPES.values(), *S.TOURNOIS.values(), *S.SELECTIONS_SUPP.values()]
 # mesures additionnees par competition et par demi-saison ; l'ordre est lu par application/web/analyse.js
 MESURES = {"passes_cles": "totalAttAssist", "grosses_occasions": "bigChanceCreated", "dernier_tiers": "finalThirdEntries", "surface": "penAreaEntries", "vers_avant": "accurateFwdZonePass",
            "passes": "totalPass", "passes_reussies": "accuratePass", "touches": "touches", "controles_rates": "unsuccessfulTouch", "pertes": "dispossessed", "tacles": "wonTackle", "interceptions": "interception",
