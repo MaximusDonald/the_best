@@ -5,7 +5,7 @@
 
 Ecrit application/web/donnees/saison_{s}.json et complete postes.json. Les fichiers bruts restent dans --brut et ne sont jamais publies.
 """
-import argparse, json, os, re, shutil, sys, time, unicodedata, urllib.request, warnings
+import argparse, json, math, os, re, shutil, sys, time, unicodedata, urllib.request, warnings
 from pathlib import Path
 
 import lightgbm as lgb
@@ -867,7 +867,15 @@ def exporte(o, s, dossier, etat, brut, vote=None):
     sortie = {"modele": empreinte.modele(), "couverture": o["couverture"], "saison": s, "libelle": f"{s}/{s + 1 - 2000}", "edition": s + 1, "vote": "fifa" if 2009 <= s <= 2014 else "france_football", "detail": "partiel" if s < 2017 else "complet", "niveau": "complet", "candidats": len(t), "moyenne": r(o["moyenne"], 3),
               "en_cours": None if o["fini"] or vote else {"dernier_match": str(o["dernier"])[:10], "avancement": r(o["avancement"], 3), "matchs_joues": int(lg.home_score.notna().sum()), "matchs_total": len(lg), "minutes_min": round(MINUTES_PLEINES * o["avancement"])},
               "niveaux": liste, "joueurs": J, "officiel": [{**x, "id": ident.get(x["id"])} for x in vote["officiel"]] if vote else [], "votants": vote["votants"] if vote else {"statut": "a_venir", "mesures": None, "correlation_merite": None}, "multiplicateurs": mult}
-    ecrit = lambda f, x, **k: (dossier / f).write_text(json.dumps(x, ensure_ascii=False, allow_nan=False, **k), encoding="utf-8")
+    def _propre(v):
+        if isinstance(v, float) and (math.isnan(v) or math.isinf(v)):
+            return None
+        if isinstance(v, dict):
+            return {k: _propre(w) for k, w in v.items()}
+        if isinstance(v, list):
+            return [_propre(w) for w in v]
+        return v
+    ecrit = lambda f, x, **k: (dossier / f).write_text(json.dumps(_propre(x), ensure_ascii=False, allow_nan=False, **k), encoding="utf-8")
     ecrit(f"saison_{s}.json", sortie)
     empreinte.inscrit(dossier, s, sortie["modele"], o["sources"], o["couverture"])
     P = json.loads((dossier / "postes.json").read_text(encoding="utf-8"))

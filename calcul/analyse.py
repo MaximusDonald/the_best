@@ -113,7 +113,7 @@ def saison(o, s, V, vote=None, titres=None):
         if titres and ident[i] in titres:
             f["t"] = titres[ident[i]]
         fiches[ident[i]] = f
-        index[ident[i]] = [noms[i], club.get(i), str(g.poste.iloc[-1]), int(g[g.competition.isin(S.LIGUES)].minutes.sum() and g.minutes.sum())]
+        index[ident[i]] = [noms[i], None if pd.isna(club.get(i)) else str(club.get(i)), str(g.poste.iloc[-1]), int(g[g.competition.isin(S.LIGUES)].minutes.sum() and g.minutes.sum())]
     return {"noms": N, "fiches": fiches, "index": index}
 
 def _paquets(dossier, genre, saisons):
