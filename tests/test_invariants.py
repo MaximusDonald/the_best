@@ -258,6 +258,13 @@ def test_ag6_historique_2008():
     assert historique_2008.LIGUES_ESPN["bra.1"] == "Brazilian_Serie_A"
     assert historique_2008.LIGUES_ESPN["conmebol.libertadores"] == "CONMEBOL_Libertadores"
 
+    # Cas tirs sans xGOT (ex. 2008/09 sans xGOT) : _tirs_gardien doit retourner player_id
+    import numpy as np, pandas as pd, gardiens
+    t_no_xgot = pd.DataFrame([{"match_id": "m1", "team_id": "t2", "csc": False, "pen": False, "xgot": np.nan, "is_goal": True}])
+    jm_gk = pd.DataFrame([{"match_id": "m1", "team_id": "t1", "player_id": "gk1", "minutes": 90.0}])
+    tg = gardiens._tirs_gardien(t_no_xgot, jm_gk)
+    assert "player_id" in tg.columns and tg.empty
+
 
 def test_votants_et_analyse_couverture_competitions():
     """votants.tableau supporte l'absence des ligues hors Top 5 et analyse.COMPETITIONS couvre toutes les competitions."""

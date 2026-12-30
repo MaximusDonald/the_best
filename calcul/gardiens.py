@@ -40,10 +40,10 @@ def _penaltys_gardien(tirs_df, jm_gk):
 def _tirs_gardien(tirs_df, jm_gk):
     """Agrege les tirs cadres hors penalty et hors CSC subis par chaque gardien dans chaque match."""
     if tirs_df is None or tirs_df.empty or jm_gk.empty:
-        return pd.DataFrame(columns=["match_id", "team_id", "xgot_hors_pen", "buts_hors_pen"])
+        return pd.DataFrame(columns=["match_id", "player_id", "xgot_hors_pen", "buts_hors_pen"])
     t = tirs_df[~tirs_df.csc & ~tirs_df.pen & (tirs_df.xgot.fillna(0.0) > 0.0)].copy()
     if t.empty:
-        return pd.DataFrame(columns=["match_id", "team_id", "xgot_hors_pen", "buts_hors_pen"])
+        return pd.DataFrame(columns=["match_id", "player_id", "xgot_hors_pen", "buts_hors_pen"])
     agg = t.groupby(["match_id", "team_id"], as_index=False).agg(
         xgot_hors_pen=("xgot", "sum"),
         buts_hors_pen=("is_goal", "sum"),
