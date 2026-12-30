@@ -24,6 +24,8 @@ LIGUES_ESPN = {
     "ger.dfb_pokal": "DFB_Pokal",
     "ita.coppa_italia": "Coppa_Italia",
     "fra.coupe_de_france": "Coupe_de_France",
+    "bra.1": "Brazilian_Serie_A",
+    "conmebol.libertadores": "CONMEBOL_Libertadores",
 }
 _CORE = "https://sports.core.api.espn.com/v2/sports/soccer/leagues"
 _BASE = "https://site.api.espn.com/apis/site/v2/sports/soccer"

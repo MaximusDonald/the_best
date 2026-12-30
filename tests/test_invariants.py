@@ -255,6 +255,8 @@ def test_ag6_historique_2008():
     }
     jm2, _, _ = historique_2008._parse_summary(sample_empty_stats, "espn_220469", "EPL", "2007-2008", "espn_t_364", "espn_t_369")
     assert jm2[0]["goals"] == 3.0
+    assert historique_2008.LIGUES_ESPN["bra.1"] == "Brazilian_Serie_A"
+    assert historique_2008.LIGUES_ESPN["conmebol.libertadores"] == "CONMEBOL_Libertadores"
 
 
 def test_votants_et_analyse_couverture_competitions():
