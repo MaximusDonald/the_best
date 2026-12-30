@@ -242,6 +242,20 @@ def test_ag6_historique_2008():
     assert len(ev) == 1 and ev[0]["player_on_id"] == "espn_p_3" and ev[0]["player_off_id"] == "espn_p_2"
     assert len(tirs) == 2 and any(t["situation"] == "Penalty" and t["is_goal"] for t in tirs)
 
+    # Cas stats=[] (ex. Liverpool 2007/08) : les buts sont reconstruits depuis keyEvents
+    sample_empty_stats = {
+        "rosters": [{"team": {"id": "364", "displayName": "Liverpool"}, "formation": "4-2-3-1", "roster": [
+            {"athlete": {"id": "24257", "displayName": "Fernando Torres"}, "starter": True, "position": {"displayName": "Forward"}, "stats": []},
+        ]}],
+        "keyEvents": [
+            {"type": {"text": "Goal"}, "clock": {"displayValue": "28'"}, "team": {"id": "364"}, "participants": [{"athlete": {"id": "24257"}}]},
+            {"type": {"text": "Goal"}, "clock": {"displayValue": "29'"}, "team": {"id": "364"}, "participants": [{"athlete": {"id": "24257"}}]},
+            {"type": {"text": "Goal"}, "clock": {"displayValue": "61'"}, "team": {"id": "364"}, "participants": [{"athlete": {"id": "24257"}}]},
+        ],
+    }
+    jm2, _, _ = historique_2008._parse_summary(sample_empty_stats, "espn_220469", "EPL", "2007-2008", "espn_t_364", "espn_t_369")
+    assert jm2[0]["goals"] == 3.0
+
 
 def test_votants_et_analyse_couverture_competitions():
     """votants.tableau supporte l'absence des ligues hors Top 5 et analyse.COMPETITIONS couvre toutes les competitions."""

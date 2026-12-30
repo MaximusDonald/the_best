@@ -194,7 +194,25 @@ def _parse_summary(data, match_id, comp, season_str, home_id, away_id):
             if ev["player_id"]:
                 red_min[ev["player_id"]] = min(red_min.get(ev["player_id"], max_min), m)
 
+    buts_ev = {}
+    csc_ev = {}
+    buts_equipe = {}
+    for t in tir_rows:
+        if t["is_goal"]:
+            if t["is_own_goal"]:
+                csc_ev[t["player_id"]] = csc_ev.get(t["player_id"], 0.0) + 1.0
+                other = away_id if t["team_id"] == home_id else home_id
+                buts_equipe[other] = buts_equipe.get(other, 0.0) + 1.0
+            else:
+                buts_ev[t["player_id"]] = buts_ev.get(t["player_id"], 0.0) + 1.0
+                buts_equipe[t["team_id"]] = buts_equipe.get(t["team_id"], 0.0) + 1.0
+
     for pid, row in joueurs_info.items():
+        row["goals"] = max(row["goals"], buts_ev.get(pid, 0.0))
+        row["ownGoals"] = max(row["ownGoals"], csc_ev.get(pid, 0.0))
+        if row["position"] == "Goalkeeper" and row["goalsConceded"] == 0.0:
+            opp = away_id if row["team_id"] == home_id else home_id
+            row["goalsConceded"] = buts_equipe.get(opp, 0.0)
         tit = row["gameStarted"] == 1.0
         bout = min(sub_off_min.get(pid, max_min), red_min.get(pid, max_min), max_min)
         if tit:
