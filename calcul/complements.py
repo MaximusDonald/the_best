@@ -69,11 +69,13 @@ def changements(brut, ids):
 
 def feuilles(brut, ids, colonnes):
     """Une ligne par joueur ayant joue ; minutes et titulaires reconstruits dans les matchs ou ils manquent."""
-    col = list(dict.fromkeys([*colonnes, "match_id", "team_id", "player_id", "position", "minsPlayed", "gameStarted"]))
+    col_req = list(dict.fromkeys([*colonnes, "match_id", "team_id", "player_id", "position", "minsPlayed", "gameStarted"]))
+    col = list(dict.fromkeys([*col_req, "goals", "goalAssist"]))
     st = pq.read_table(stats(brut), columns=col, filters=[("match_id", "in", list(ids))]).to_pandas().drop_duplicates(["match_id", "player_id"]).reset_index(drop=True)
     st["minsPlayed"] = st.minsPlayed.fillna(0)
+    st["minutes_estimees"] = False
     g = st.assign(a=st.minsPlayed > 0, b=st.position != "Substitute").groupby("match_id")[["a", "b"]].sum()
-    trous = set(g.index[(g.a < JOUEURS_MATCH) & (g.b == JOUEURS_MATCH)])
+    trous = set(g.index[(g.a < JOUEURS_MATCH) & (g.b >= 20)])
     if trous:
         tous = pq.read_table(S.telecharge(brut, "opta_events.parquet", S.OPTA), columns=["match_id", "minute"], filters=[("match_id", "in", list(trous))]).to_pandas()
         ev = changements(brut, trous)
@@ -88,9 +90,16 @@ def feuilles(brut, ids, colonnes):
         bout = np.fmin(np.fmin(sort, rouge), f)
         st.loc[q, "gameStarted"] = tit.astype(float)
         st.loc[q, "minsPlayed"] = np.where(tit, np.maximum(bout, 1), np.where(np.isnan(entre), 0, np.maximum(bout - np.nan_to_num(entre), 1)))
+        st.loc[q, "minutes_estimees"] = ~tit & ~np.isnan(entre)
+    sans_entree = (st.minsPlayed == 0) & ((st.goals.fillna(0) > 0) | (st.goalAssist.fillna(0) > 0))
+    if sans_entree.any():
+        st.loc[sans_entree, "minsPlayed"] = 20.0
+        st.loc[sans_entree, "minutes_estimees"] = True
+    st = st[[*col_req, "minutes_estimees"]]
     import historique_2008
     eh = historique_2008.feuilles(brut, ids, colonnes)
     if not eh.empty:
+        eh["minutes_estimees"] = False
         st = pd.concat([st, eh], ignore_index=True)
     return st[st.minsPlayed > 0].reset_index(drop=True)
 

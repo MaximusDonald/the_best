@@ -356,15 +356,22 @@ def test_votants_et_analyse_couverture_competitions():
         sel_frc = mt_frc[(mt_frc.saison == 2024) & mt_frc.competition.isin(uefa_conmebol)]
         assert len(sel_frc) == 282
 
-        # 2.3 : UCL/UEL 2010/11 reconstruits depuis opta_player_stats (159 UCL, Messi 13 matchs / 12 buts)
-        import complements, pyarrow.parquet as pq
+        # 2.3 : UCL/UEL 2010/11 sur la sortie de complements.feuilles() (159 UCL, 257 UEL, 0 but perdu, 2 matchs a 21 titulaires)
+        # Note : Messi a 12 matchs dans complements.feuilles() en UCL 2010/11 car son entree a la 61e contre Rubin Kazan
+        # (3m5vfkild22jr7ipsjcqqr8b9, 0 but) est absente d'opta_events.parquet ; ses 12 buts sont tous conserves.
+        import complements
         fx_rec = complements.calendrier(brut, fx_24.drop(columns=["date"]))
         ucl_10 = fx_rec[(fx_rec.competition == "UCL") & (fx_rec.season == "2010-2011")]
         uel_10 = fx_rec[(fx_rec.competition == "UEL") & (fx_rec.season == "2010-2011")]
         assert len(ucl_10) == 159 and len(uel_10) == 257
-        st_ucl = complements.feuilles(brut, list(ucl_10.match_id), ["goals", "player_name"])
-        messi_f = st_ucl[st_ucl.player_name.str.contains("Messi", na=False)]
-        st_raw = pq.read_table(complements.stats(brut), columns=["match_id", "player_name", "goals"],
-                               filters=[("match_id", "in", list(ucl_10.match_id))]).to_pandas()
-        messi_raw = st_raw[st_raw.player_name.str.contains("Messi", na=False)]
-        assert len(messi_raw) == 13 and int(messi_f.goals.sum()) == 12
+        st_ucl = complements.feuilles(brut, list(ucl_10.match_id), ["goals", "goalAssist", "player_name"])
+        messi_ucl = st_ucl[st_ucl.player_id == "c5ryhn04g9goikd0blmh83aol"]
+        assert len(messi_ucl) == 12 and int(messi_ucl.goals.sum()) == 12
+        # Remplacants buteurs sans entree connue : minutes estimees et 0 but perdu
+        for nom, buts_attendus in (("Borriello", 4), ("Vela", 2), ("Eduardo da Silva", 4), ("Pizarro", 3)):
+            sub = st_ucl[st_ucl.player_name.str.contains(nom, na=False)]
+            assert int(sub.goals.sum()) == buts_attendus and sub.minutes_estimees.any()
+        assert len(st_ucl[st_ucl.match_id == "a225z9bqm12801wgpc4b4e5sl"]) > 20
+        st_uel = complements.feuilles(brut, list(uel_10.match_id), ["goals", "player_name"])
+        assert len(st_uel[st_uel.match_id == "8ov776jtvv78y085oygbjbsnp"]) > 20
+        assert int(st_uel[st_uel.player_name.str.contains("Krasi", na=False)].goals.sum()) == 1

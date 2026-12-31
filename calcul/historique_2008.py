@@ -339,9 +339,12 @@ def collecte_saison(brut, s, workers=8):
 
 
 def fixtures(brut, saisons):
-    """Calendrier ESPN concatene pour les saisons demandees (en ignorant celles hors plage)."""
+    """Calendrier ESPN concatene pour les saisons demandees (en ignorant celles hors plage et les doublons de match)."""
     parts = [collecte_saison(brut, a)["fx"] for a in saisons if a in SAISONS_ESPN]
-    return pd.concat(parts, ignore_index=True) if parts else pd.DataFrame()
+    if not parts:
+        return pd.DataFrame()
+    fx = pd.concat(parts, ignore_index=True)
+    return fx.drop_duplicates(["competition", "season", "match_date", "home_team_id", "away_team_id"], keep="first").reset_index(drop=True)
 
 
 def _lire_cache_matchs(brut, ids, cle):
@@ -410,12 +413,14 @@ def _carte_opta(brut):
         saisons_opta = [f"{a}-{a + 1}" for a in range(2007, 2012)] + ["2008", "2008 Austria-Switzerland", "2010", "2010 South Africa", "2011", "2011 Argentina"]
         t = pq.read_table(
             st_p,
-            columns=["player_id", "player_name", "first_name", "last_name", "team_name", "match_date"],
+            columns=["player_id", "player_name", "first_name", "last_name", "team_name", "match_date", "competition", "season"],
             filters=[("season", "in", saisons_opta)],
         ).to_pandas()
-        for pid, pn, fn, ln, tn, dt in zip(t.player_id, t.player_name, t.first_name.fillna(""), t.last_name.fillna(""), t.team_name.fillna(""), t.match_date.fillna("")):
+        espn_comps = set(LIGUES_ESPN.values()) - {"UCL", "UEL"}
+        keep_dt = ~((t.competition.isin(espn_comps)) & (t.season <= "2010-2011"))
+        for pid, pn, fn, ln, tn, dt, kd in zip(t.player_id, t.player_name, t.first_name.fillna(""), t.last_name.fillna(""), t.team_name.fillna(""), t.match_date.fillna(""), keep_dt):
             for n in _noms_candidats(pn, fn, ln):
-                _ajoute(pid, n, tn, dt)
+                _ajoute(pid, n, tn, dt if kd else None)
     res = {"par_nom": par_nom, "infos": infos}
     _CARTE_OPTA[cle] = res
     return res
@@ -454,6 +459,22 @@ def _unifie_ids(brut, df, cols=("player_id",)):
         return df
     fx = _lire_cache_matchs(brut, set(df.match_id), "fx")
     fx_dates = dict(zip(fx.match_id, fx.match_date.astype(str).str[:10])) if not fx.empty else {}
+    # Si un meme athleteId ESPN joue dans 2 clubs le meme jour (ex. Julio Cesar / De Leon), separer par (player_id, team_id)
+    if "team_id" in jm.columns and not fx.empty:
+        jm = jm.copy()
+        jm["_dt"] = jm.match_id.map(fx_dates).fillna("")
+        col_interne = set()
+        for pid, g in jm[jm.player_id.astype(str).str.startswith("espn_p_") & jm._dt.ne("")].groupby("player_id"):
+            if g.groupby("_dt").team_id.nunique().gt(1).any():
+                col_interne.add(pid)
+        if col_interne:
+            df = df.copy()
+            for c in cols:
+                if c in df.columns and "team_id" in df.columns:
+                    mask = df[c].isin(col_interne)
+                    df.loc[mask, c] = df.loc[mask, c].astype(str) + "_" + df.loc[mask, "team_id"].astype(str)
+            mask_jm = jm.player_id.isin(col_interne)
+            jm.loc[mask_jm, "player_id"] = jm.loc[mask_jm, "player_id"].astype(str) + "_" + jm.loc[mask_jm, "team_id"].astype(str)
     par_nom, infos = carte["par_nom"], carte["infos"]
     # Agrege noms, clubs et dates de chaque identifiant ESPN
     espn_info = {}
