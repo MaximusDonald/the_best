@@ -758,24 +758,29 @@ def merite(jm, ctx, seg, s, avancement, tirages, rng, options=V1, tirs_df=None):
     net, att1, def1 = x1.net[ids].to_numpy(), x1.att[ids].to_numpy(), x1["def"][ids].to_numpy()
     v0 = vol(CENTRE)
     total, b, b_att, b_def = sum(T), net * v0, att1 * v0, def1 * v0
-    score = total - total.mean() + ECHELLE * (b - b.mean())
+    champ = d[d.competition.isin(LIGUES)].groupby("player_id").competition.last().reindex(ids)
+    cinq_m = champ.isin(CINQ).to_numpy()
+    if not cinq_m.any():
+        cinq_m = np.ones(k, dtype=bool)
+    moy_tot, moy_b, moy_att, moy_def = total[cinq_m].mean(), b[cinq_m].mean(), b_att[cinq_m].mean(), b_def[cinq_m].mean()
+    score = total - moy_tot + ECHELLE * (b - moy_b)
     c = [noms_c.index(i) for i in ids]
     L = np.linalg.cholesky(C[np.ix_(c, c)] + 1e-10 * np.eye(k))
     rangs = np.empty((tirages, k), np.int16)
     for t in range(tirages):
         q = {u: rng.uniform(*w) for u, w in INTERVALLES.items()}
         a_, z_ = np.bincount(code, sum(par_match(q, rng.poisson(1, len(d)))), k), (net + L @ rng.standard_normal(k)) * vol(q)
-        rangs[t, np.argsort(-(a_ - a_.mean() + q["force_m1"] * ECHELLE * (z_ - z_.mean())))] = np.arange(1, k + 1)
+        rangs[t, np.argsort(-(a_ - a_[cinq_m].mean() + q["force_m1"] * ECHELLE * (z_ - z_[cinq_m].mean())))] = np.arange(1, k + 1)
     g = d.groupby("player_id")
-    t = pd.DataFrame({"poste": g.poste.first().reindex(ids), "championnat": d[d.competition.isin(LIGUES)].groupby("player_id").competition.last().reindex(ids), "minutes": g.minutes.sum().reindex(ids),
+    t = pd.DataFrame({"poste": g.poste.first().reindex(ids), "championnat": champ, "minutes": g.minutes.sum().reindex(ids),
                       "buts": g.buts.sum().reindex(ids), "passes": g.passes_d.sum().reindex(ids), "finition": T[0], "creation": T[1], "construction": T[2], "penaltys_v": T[3],
-                      "prevention": T[4], "controle_def": T[5], "impact": ECHELLE * (b - b.mean()), "impact_att": ECHELLE * (b_att - b_att.mean()), "impact_def": ECHELLE * (b_def - b_def.mean()),
+                      "prevention": T[4], "controle_def": T[5], "impact": ECHELLE * (b - moy_b), "impact_att": ECHELLE * (b_att - moy_att), "impact_def": ECHELLE * (b_def - moy_def),
                       "score": score, "p1": (rangs == 1).mean(0), "p3": (rangs <= 3).mean(0), "p10": (rangs <= 10).mean(0),
                       "r_bas": np.percentile(rangs, 5, axis=0, method="nearest"), "r_haut": np.percentile(rangs, 95, axis=0, method="nearest")}, index=ids)
     t["rang_poste"] = t.groupby("poste").score.rank(ascending=False).astype(int)
     t = t.sort_values("score", ascending=False)
     t["rang"] = np.arange(1, len(t) + 1)
-    return t, d, float(total.mean()), tous, t_gk
+    return t, d, float(moy_tot), tous, t_gk
 
 def forces(brut, fx, mt):
     """Niveau de chaque equipe avant chaque match, ramene sur la meme echelle entre championnats."""
