@@ -633,12 +633,12 @@ def creation(p, x, w, a_passes, a_xa):
     return np.select([a_passes & a_xa, a_passes, a_xa], [(1 - w) * p + w * x, p, x], 0.0)
 
 def apport_match(d):
-    """Apport de chaque match aux reglages centraux, sans poids de match : finition, creation, construction, penaltys, prevention et controle/defense."""
+    """Apport de chaque match aux reglages centraux, sans poids de match : finition, creation, construction et penaltys."""
     att = lambda a: np.exp(0.5 * d[f"p_{a}_eq"] + 0.5 * d[f"p_{a}_ref"])
     F = np.where(d.a_xg, 0.5 * (d.npg - att("buts")) + 0.5 * (d.npxg - att("xg")), d.npg - att("buts"))
     A = creation(d.passes_d - att("passes"), d.xa - att("xa"), 0.5, d.a_passes, d.a_actions)
     return pd.DataFrame({"finition": F, "creation": A, "construction": np.where(d.a_actions, 0.25 * (d.constr - att("constr")), 0.0),
-                         "penaltys": 0.5 * d.pen_net, "prevention": d.prev_net, "controle_def": 0.5 * d.def_net}, index=d.index).mul(d.competition.map(FACTEUR).fillna(1.0), axis=0)
+                         "penaltys": 0.5 * d.pen_net}, index=d.index).mul(d.competition.map(FACTEUR).fillna(1.0), axis=0)
 
 def prepare(jm, ctx, s, options):
     """Attendus de chaque joueur dans chaque match et colonnes du score."""
@@ -717,6 +717,8 @@ def prepare(jm, ctx, s, options):
     has_xm = d.get("chain_xg", pd.Series(np.nan, index=d.index)).notna() & d.a_actions
     def_brut = np.where(has_xm, 0.08 * buildup_xg + 0.02 * xpass_op + 0.06 * woe_def + 0.02 * press_haut, 0.0)
     taux_def = pd.Series(def_brut, index=d.index).groupby(d.sp).sum() / d.minutes.groupby(d.sp).sum().clip(lower=1.0)
+    d["has_xm"] = has_xm
+    d["has_prev"] = d.a_actions
     d["def_net"] = np.where(has_xm, def_brut - d.sp.map(taux_def).fillna(0.0) * d.minutes, 0.0)
     return d, MOD
 
@@ -751,11 +753,16 @@ def merite(jm, ctx, seg, s, avancement, tirages, rng, options=V1, tirs_df=None):
         A = creation(pd_ - att("passes"), xa - att("xa"), w, psd, act)
         ec = np.clip(np.bincount(code, mins * w8, k) / np.maximum(np.bincount(code, mins * w8 * act, k), 1), 1, 2)
         echel = lambda v: v * fac * h                          # decote symetrique : reduit gains et pertes hors Top 5
-        return [echel(F), echel(A), echel(np.where(act, con - att("constr"), 0.0) * q["coef_construction"] * ec[code]), echel(q["coef_penalty"] * pen), echel(q["coef_prevention"] * prv), echel(q["coef_def"] * dfn)]
+        return [echel(F), echel(A), echel(np.where(act, con - att("constr"), 0.0) * q["coef_construction"] * ec[code]), echel(q["coef_penalty"] * pen)]
     vol = lambda q: np.bincount(code, club * mins / 90 * (1 + q["alpha"] * enj + q["gamma"] * tr), k)
     V = par_match(CENTRE, np.ones(len(d)))
     d["apport"] = sum(V)
     T = [np.bincount(code, v, k) for v in V]
+    h0 = 1 + CENTRE["alpha"] * enj + CENTRE["gamma"] * tr
+    has_prev = d["has_prev"].to_numpy(bool) if "has_prev" in d.columns else act
+    has_xm_m = d["has_xm"].to_numpy(bool) if "has_xm" in d.columns else np.zeros(len(d), dtype=bool)
+    T_prev = np.where(np.bincount(code, has_prev, k) > 0, np.bincount(code, np.where(has_prev, prv * fac * h0 * CENTRE["coef_prevention"], 0.0), k), np.nan)
+    T_def = np.where(np.bincount(code, has_xm_m, k) > 0, np.bincount(code, np.where(has_xm_m, dfn * fac * h0 * CENTRE["coef_def"], 0.0), k), np.nan)
     net, att1, def1 = x1.net[ids].to_numpy(), x1.att[ids].to_numpy(), x1["def"][ids].to_numpy()
     v0 = vol(CENTRE)
     total, b, b_att, b_def = sum(T), net * v0, att1 * v0, def1 * v0
@@ -775,7 +782,7 @@ def merite(jm, ctx, seg, s, avancement, tirages, rng, options=V1, tirs_df=None):
     g = d.groupby("player_id")
     t = pd.DataFrame({"poste": g.poste.first().reindex(ids), "championnat": champ, "minutes": g.minutes.sum().reindex(ids),
                       "buts": g.buts.sum().reindex(ids), "passes": g.passes_d.sum().reindex(ids), "finition": T[0], "creation": T[1], "construction": T[2], "penaltys_v": T[3],
-                      "prevention": T[4], "controle_def": T[5], "impact": ECHELLE * (b - moy_b), "impact_att": ECHELLE * (b_att - moy_att), "impact_def": ECHELLE * (b_def - moy_def),
+                      "prevention": T_prev, "controle_def": T_def, "impact": ECHELLE * (b - moy_b), "impact_att": ECHELLE * (b_att - moy_att), "impact_def": ECHELLE * (b_def - moy_def),
                       "score": score, "p1": (rangs == 1).mean(0), "p3": (rangs <= 3).mean(0), "p10": (rangs <= 10).mean(0),
                       "r_bas": np.percentile(rangs, 5, axis=0, method="nearest"), "r_haut": np.percentile(rangs, 95, axis=0, method="nearest")}, index=ids)
     t["rang_poste"] = t.groupby("poste").score.rank(ascending=False).astype(int)

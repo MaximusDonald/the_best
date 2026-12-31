@@ -452,3 +452,40 @@ def test_table_espn_empreinte_et_conflit_manuel(tmp_path, monkeypatch):
     h2008._CARTE_OPTA.clear()
     h2008._TABLE_OPTA.clear()
 
+
+def test_prevention_et_controle_def_hors_score():
+    """3.3 : prevention et controle_def exclus du score, des tirages, de l'apport et de Niveau ; NaN si absents."""
+    import pandas as pd
+    assert {"prevention", "controle_def"}.isdisjoint(set(saison.apport_match(pd.DataFrame([{
+        "p_buts_eq": 0.0, "p_buts_ref": 0.0, "p_xg_eq": 0.0, "p_xg_ref": 0.0,
+        "p_passes_eq": 0.0, "p_passes_ref": 0.0, "p_xa_eq": 0.0, "p_xa_ref": 0.0,
+        "p_constr_eq": 0.0, "p_constr_ref": 0.0,
+        "a_xg": True, "a_passes": True, "a_actions": True,
+        "npg": 1.0, "npxg": 0.5, "passes_d": 0.0, "xa": 0.2, "constr": 0.1,
+        "pen_net": 0.0, "prev_net": 5.0, "def_net": 5.0, "competition": "Premier League",
+    }])).columns))
+
+    brut = saison.RACINE / "brut"
+    if (brut / "opta_fixtures.parquet").exists() and (brut / "EloRatings.csv").exists():
+        fx, mt = saison.calendrier(brut, 2024, pd.Timestamp("2025-07-31"), options=saison.OPTIONS)
+        mt, _ = saison.forces(brut, fx, mt)
+        mt["Eh_brut"], mt["Ea_brut"] = mt.Eh, mt.Ea
+        mt_24 = mt[mt.saison == 2024].copy()
+        # Echantillon rapide sur Premier League pour verifier l'invariant exact de merite()
+        mt_epl = mt_24[mt_24.competition == "Premier League"].head(40).copy()
+        jm = saison.joueurs(brut, mt_epl, 2024)
+        ctx = saison.contexte(mt_24, jm, 2024, np.random.default_rng(42))
+        seg = saison.segments(brut, mt_epl, 2024, saison.OPTIONS["xg_partout"])
+        tirs_df = saison.tirs(brut, list(mt_epl.match_id))
+        t, d, moy_tot, tous, _ = saison.merite(jm, ctx, seg, 2024, 0.1, 20, np.random.default_rng(42), options=saison.OPTIONS, tirs_df=tirs_df)
+        somme_volets = t["finition"] + t["creation"] + t["construction"] + t["penaltys_v"] + t["impact"]
+        assert float((somme_volets - (t["score"] + moy_tot)).abs().max()) < 1e-6
+
+        # Verifier l'absence de couverture -> NaN
+        jm_sans_xm = jm.copy()
+        jm_sans_xm["actions"] = False
+        jm_sans_xm["chain_xg"] = np.nan
+        t2, _, _, _, _ = saison.merite(jm_sans_xm, ctx, seg, 2024, 0.1, 20, np.random.default_rng(42), options=saison.OPTIONS, tirs_df=tirs_df)
+        assert t2["prevention"].isna().all() and t2["controle_def"].isna().all()
+
+
