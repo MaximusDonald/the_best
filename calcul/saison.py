@@ -30,7 +30,17 @@ AUTRES = {"Primeira_Liga": "Liga Portugal", "Eredivisie": "Eredivisie",
           "Saudi_League": "Saudi Pro League", "MLS": "MLS"}
 LIGUES = CINQ + list(AUTRES.values())
 TOURNOIS = {"World_Cup": "FIFA World Cup", "UEFA_Euros": "UEFA Euro", "Copa_America": "Copa America", "AFCON": "African Cup of Nations"}
-SELECTIONS_SUPP = {"UEFA_Nations_League": "UEFA Nations League", "UEFA_Euro_Qualifiers": "Éliminatoires Euro", "UEFA_WC_Qualifiers": "Éliminatoires Mondial (UEFA)", "CONMEBOL_WC_Qualifiers": "Éliminatoires Mondial (CONMEBOL)"}
+SELECTIONS_SUPP = {
+    "UEFA_Nations_League": "UEFA Nations League",
+    "UEFA_Euro_Qualifiers": "Éliminatoires Euro",
+    "UEFA_WC_Qualifiers": "Éliminatoires Mondial (UEFA)",
+    "CONMEBOL_WC_Qualifiers": "Éliminatoires Mondial (CONMEBOL)",
+    "CAF_WC_Qualifiers": "Éliminatoires Mondial (CAF)",
+    "AFC_WC_Qualifiers": "Éliminatoires Mondial (AFC)",
+    "Concacaf_WC_Qualifiers": "Éliminatoires Mondial (Concacaf)",
+    "AFCON_Qualifiers": "Éliminatoires CAN",
+    "Asian_Cup_Qualifiers": "Éliminatoires Coupe d'Asie",
+}
 NOMS = {**L5, **AUTRES, "UCL": "Ligue des champions", **TOURNOIS}
 COUPES = {"FA_Cup": "FA Cup", "Copa_del_Rey": "Coupe du Roi", "DFB_Pokal": "Coupe d'Allemagne", "Coppa_Italia": "Coupe d'Italie", "Coupe_de_France": "Coupe de France", "League_Cup": "Coupe de la Ligue anglaise",
           "KNVB_Beker": "Coupe des Pays-Bas", "Taca_de_Portugal": "Coupe du Portugal", "Taca_da_Liga": "Coupe de la Ligue portugaise"}
@@ -511,7 +521,7 @@ def contexte(mt, jm, s, rng):
 
 # ---------- M1 : l'equipe avec et sans le joueur ----------
 def segments(brut, mt, s, xg_partout=False):
-    M = mt[mt.home_score.notna()].copy()
+    M = mt[mt.home_score.notna() & ~mt.competition.isin(SELECTIONS_SUPP.values())].copy()
     ids = list(M.match_id)
     import complements
     st = complements.feuilles(brut, ids, [])
@@ -715,8 +725,9 @@ def merite(jm, ctx, seg, s, avancement, tirages, rng, options=V1, tirs_df=None):
     x1, noms_c, C = impact(seg, s, mini1)
     d, MOD = prepare(jm, ctx, s, options)
     gk_raw = gardiens.prepare_gardiens(jm, ctx, tirs_df, s, FACTEUR, lambda c, t: POIDS_TOUR[genre(c)][t], XG_TOURNOIS, LIGUES)
+    d = d[d.poste.ne("Goalkeeper") & ~d.competition.isin(SELECTIONS_SUPP.values())].copy()
+    gk_raw = gk_raw[~gk_raw.competition.isin(SELECTIONS_SUPP.values())].copy()
     t_gk, d_gk, moy_gk = gardiens.score_gardiens(gk_raw, mini, tirages, rng, INTERVALLES, CENTRE, ligues=LIGUES)
-    d = d[d.poste.ne("Goalkeeper")]
     tous_champ = d[["match_id", "player_id", "team_id", "date", "competition", "tour", "minutes", "poste"]].assign(apport=apport_match(d).sum(axis=1), avance=d.finalThirdEntries)
     tous_gk = d_gk[["match_id", "player_id", "team_id", "date", "competition", "tour", "minutes", "poste", "apport"]].assign(avance=0.0) if not d_gk.empty else tous_champ.iloc[:0]
     tous = pd.concat([tous_champ, tous_gk], ignore_index=True)
@@ -771,7 +782,7 @@ def forces(brut, fx, mt):
     mt.loc[q, ["Eh", "Ea"]] = elo_selections(brut, mt[q])
     ligue = {(r.saison, i): r.competition for r in mt[mt.competition.isin(LIGUES)].itertuples() for i in (r.home_team_id, r.away_team_id)}
     grand = np.array([(a, h) in ligue or (a, v) in ligue for a, h, v in zip(mt.saison, mt.home_team_id, mt.away_team_id)])
-    mt = mt[~mt.competition.isin(AJOUTS.values()) | grand].reset_index(drop=True)      # coupes : seuls comptent les matchs d'un club des cinq championnats
+    mt = mt[~mt.competition.isin(AJOUTS.values()) | mt.type.eq("selection") | grand].reset_index(drop=True)      # coupes : seuls comptent les matchs d'un club des cinq championnats ; les selections restent pour l'analyse
     for c in ("home", "away"):
         mt[f"E{c[0]}_c"] = mt[f"E{c[0]}"] + [OFF[ligue[k]] if k in ligue else DIVISIONS if cp in COUPES.values() else 0.0 for cp, k in zip(mt.competition, zip(mt.saison, mt[f"{c}_team_id"]))]
     return mt, ligue
@@ -807,7 +818,8 @@ def calcule(brut, s, jusqu_a, tirages=10000, options=None):
     joues, vus = mt[(mt.saison == s) & mt.home_score.notna()], set(jm.match_id)
     gr = joues.competition.isin(LIGUES)
     part = lambda x: {"joues": len(x), "avec_statistiques": int(x.match_id.isin(vus).sum())}
-    couverture = {"championnats": part(joues[gr]), "autres": part(joues[~gr])}
+    couverture = {"championnats": part(joues[gr]), "autres": part(joues[~gr]),
+                  "selections_hors_score": part(joues[joues.competition.isin(SELECTIONS_SUPP.values())])}
     return {"sources": empreinte.sources(UTILISES), "couverture": couverture, "t": t, "gardiens": t_gk, "d": d, "jm": jm, "progression": prog, "apports": tous, "moyenne": moyenne, "avancement": avancement, "fini": bool(fini), "dernier": lg.date[lg.home_score.notna()].max(), "matchs": mt[mt.saison == s]}
 
 # ---------- fichiers de l'application ----------

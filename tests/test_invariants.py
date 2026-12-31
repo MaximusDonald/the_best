@@ -306,3 +306,12 @@ def test_votants_et_analyse_couverture_competitions():
     ])
     X, _, _, info = votants.tableau({"t": t, "d": d, "jm": jm, "matchs": M}, 2007, {"Cristiano Ronaldo": 277})
     assert len(X) == 2 and "Premier League" in info["champions"]
+
+    # 2.2 : SELECTIONS_SUPP survivent a forces() (avec donnees reelles si opta_fixtures present)
+    brut = saison.RACINE / "brut"
+    if (brut / "opta_fixtures.parquet").exists() and (brut / "EloRatings.csv").exists():
+        fx_24, mt_cal = saison.calendrier(brut, 2024, pd.Timestamp("2025-07-31"), options=saison.OPTIONS)
+        mt_frc, _ = saison.forces(brut, fx_24, mt_cal)
+        uefa_conmebol = {"UEFA Nations League", "Éliminatoires Mondial (UEFA)", "Éliminatoires Mondial (CONMEBOL)"}
+        sel_frc = mt_frc[(mt_frc.saison == 2024) & mt_frc.competition.isin(uefa_conmebol)]
+        assert len(sel_frc) == 282
