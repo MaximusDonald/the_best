@@ -321,6 +321,10 @@ def test_ag6_historique_2008():
             n_av = len(historique_2008.a_verifier(tb))
             historique_2008._unifie_ids(tb, cache_pkl["jm"])
             assert len(historique_2008.a_verifier(tb)) == n_av and any(x["nom"] == "Bruno" for x in historique_2008.a_verifier(tb))
+            # Point C : liens manuels versionnes (Kaka, Diego, Julio Cesar, Maicon, Nani)
+            liens_m, _ = historique_2008._liens_manuels()
+            for eid, oid in (("espn_p_21364", "3fstnxl4kin23gnhpykbap0id"), ("espn_p_56727", "3og100sj1tjv418105hs50p91"), ("espn_p_39748_espn_t_110", "caf9jfabnsw7e7pi6qv6qblqt"), ("espn_p_38650", "3niaeqwipxk1pbrex0p26tvx1"), ("espn_p_67716", "nf5y7om644176c52n91ptsyd")):
+                assert liens_m[eid]["opta_id"] == oid and liens_m[eid].get("preuve")
 
     # Cas tirs sans xGOT (ex. 2008/09 sans xGOT) : _tirs_gardien doit retourner player_id
     import numpy as np, pandas as pd, gardiens

@@ -1,0 +1,45 @@
+{
+  "description": "Liens manuels verifies ESPN -> Opta pour les nommes au Ballon d'Or 2008-2011 dont l'homonymie ou un libelle ESPN empechait la fusion automatique.",
+  "liens": {
+    "espn_p_21364": {
+      "opta_id": "3fstnxl4kin23gnhpykbap0id",
+      "nom": "Kaká",
+      "preuve": {
+        "espn": "AC Milan (2007/08: 38m, 2008/09: 31m) et Real Madrid (2009/10: 32m, 2010/11: 20m)",
+        "opta": "Real Madrid (28m, 2010/11) et Brazil (5m, Mondial 2010)"
+      }
+    },
+    "espn_p_56727": {
+      "opta_id": "3og100sj1tjv418105hs50p91",
+      "nom": "Diego",
+      "preuve": {
+        "espn": "Werder Bremen (2007/08: 38m, 2008/09: 29m), Juventus (2009/10: 44m, 2010/11: 3m), VfL Wolfsburg (2010/11: 32m)",
+        "opta": "Juventus (1m, Serie A / UEL)"
+      }
+    },
+    "espn_p_39748_espn_t_110": {
+      "opta_id": "caf9jfabnsw7e7pi6qv6qblqt",
+      "nom": "Júlio César",
+      "preuve": {
+        "espn": "Internazionale Goalkeeper (2007/08: 42m, 2008/09: 44m, 2009/10: 53m, 2010/11: 35m), athleteId 39748 partage avec Julio Cesar De Leon (Genoa)",
+        "opta": "Internazionale (37m) et Brazil (5m, Mondial 2010)"
+      }
+    },
+    "espn_p_38650": {
+      "opta_id": "3niaeqwipxk1pbrex0p26tvx1",
+      "nom": "Maicon",
+      "preuve": {
+        "espn": "Internazionale (2007/08: 38m, 2008/09: 39m, 2009/10: 51m, 2010/11: 39m)",
+        "opta": "Internazionale (41m) et Brazil (5m, Mondial 2010)"
+      }
+    },
+    "espn_p_67716": {
+      "opta_id": "nf5y7om644176c52n91ptsyd",
+      "nom": "Nani",
+      "preuve": {
+        "espn": "Manchester United (2007/08: 39m, 2008/09: 22m, 2009/10: 31m, 2010/11: 48m)",
+        "opta": "Manchester United (47m) et Portugal (21m)"
+      }
+    }
+  }
+}
