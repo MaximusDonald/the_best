@@ -308,12 +308,19 @@ def test_ag6_historique_2008():
             for k, df_k in cache_pkl.items():
                 df_k.to_parquet(chemins[k], index=False)
             assert historique_2008.empreinte_cache(tb)
+            historique_2008._A_VERIFIER.clear()
+            historique_2008._TABLE_OPTA.clear()
             historique_2008._CARTE_OPTA[str(tb)] = carte
             res = historique_2008._unifie_ids(tb, cache_pkl["jm"])
             ids_res = dict(zip(cache_pkl["jm"]["player_id"], res["player_id"]))
             assert ids_res["espn_p_11811"] == "76ovpt7s5hxxvjswosxlg628l"
             assert ids_res["espn_p_b1"] != ids_res["espn_p_b2"]
-            assert any(x["nom"] == "Bruno" for x in historique_2008.a_verifier())
+            # Stabilite sur sous-ensemble et a_verifier() sans doublons
+            res_sub = historique_2008._unifie_ids(tb, cache_pkl["jm"].iloc[:1])
+            assert res_sub["player_id"].iloc[0] == ids_res["espn_p_11811"]
+            n_av = len(historique_2008.a_verifier(tb))
+            historique_2008._unifie_ids(tb, cache_pkl["jm"])
+            assert len(historique_2008.a_verifier(tb)) == n_av and any(x["nom"] == "Bruno" for x in historique_2008.a_verifier(tb))
 
     # Cas tirs sans xGOT (ex. 2008/09 sans xGOT) : _tirs_gardien doit retourner player_id
     import numpy as np, pandas as pd, gardiens

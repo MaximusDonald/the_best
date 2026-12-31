@@ -363,7 +363,8 @@ def _lire_cache_matchs(brut, ids, cle):
 
 
 _CARTE_OPTA = {}
-_A_VERIFIER = []
+_TABLE_OPTA = {}
+_A_VERIFIER = {}
 
 
 def _norm_club(nom):
@@ -426,9 +427,11 @@ def _carte_opta(brut):
     return res
 
 
-def a_verifier():
-    """Liste des rapprochements ESPN/Opta incertains laisses separes pour verification."""
-    return list(_A_VERIFIER)
+def a_verifier(brut=None):
+    """Liste unique (sans doublons) des rapprochements ESPN/Opta incertains laisses separes pour verification."""
+    if brut is not None:
+        return list(_table_globale(brut)["a_verifier"])
+    return list(_A_VERIFIER.values())
 
 
 def empreinte_cache(brut):
@@ -446,40 +449,70 @@ def empreinte_cache(brut):
     return out
 
 
-def _unifie_ids(brut, df, cols=("player_id",)):
-    """Relie les espn_p_* a leur player_id Opta uniquement si le rapprochement est certain (nom complet + club ou unicite, 0 collision de date)."""
-    if df.empty or not any(str(v).startswith("espn_p_") for v in df[cols[0]].dropna()):
-        return df
+def _liens_manuels():
+    import hashlib, saison as S
+    p = S.MODELES / "espn_opta_liens.json"
+    if not p.exists():
+        return {}, ""
+    txt = p.read_text(encoding="utf-8")
+    return json.loads(txt).get("liens", {}), hashlib.sha256(txt.encode("utf-8")).hexdigest()[:16]
+
+
+def _table_globale(brut):
+    """Construit et enregistre une table unique ESPN -> Opta sur tout le cache 2007-2010 avec son empreinte."""
+    cle = str(brut)
+    emp = empreinte_cache(brut)
+    liens_man, h_liens = _liens_manuels()
+    emp_tot = {"espn": emp, "liens_manuels": h_liens}
+    if cle in _TABLE_OPTA and _TABLE_OPTA[cle]["empreinte"] == emp_tot:
+        return _TABLE_OPTA[cle]
+    f_table = brut / "espn_opta_table.json"
+    if f_table.exists():
+        try:
+            saved = json.loads(f_table.read_text(encoding="utf-8"))
+            if saved.get("empreinte") == emp_tot and "table" in saved:
+                _TABLE_OPTA[cle] = saved
+                for x in saved.get("a_verifier", []):
+                    _A_VERIFIER[x["espn_id"]] = x
+                return saved
+        except Exception:
+            pass
+
     carte = _carte_opta(brut)
-    if not carte or not carte["par_nom"]:
-        return df
-    import saison as S
-    jm = _lire_cache_matchs(brut, set(df.match_id), "jm")
-    if jm.empty:
-        return df
-    fx = _lire_cache_matchs(brut, set(df.match_id), "fx")
-    fx_dates = dict(zip(fx.match_id, fx.match_date.astype(str).str[:10])) if not fx.empty else {}
-    # Si un meme athleteId ESPN joue dans 2 clubs le meme jour (ex. Julio Cesar / De Leon), separer par (player_id, team_id)
-    if "team_id" in jm.columns and not fx.empty:
-        jm = jm.copy()
-        jm["_dt"] = jm.match_id.map(fx_dates).fillna("")
-        col_interne = set()
-        for pid, g in jm[jm.player_id.astype(str).str.startswith("espn_p_") & jm._dt.ne("")].groupby("player_id"):
+    par_nom, infos = carte.get("par_nom", {}), carte.get("infos", {})
+    fx_parts, jm_parts = [], []
+    for a in SAISONS_ESPN:
+        ch = _chemins(brut, a)
+        if ch["fx"].exists() and ch["jm"].exists():
+            fx_parts.append(pd.read_parquet(ch["fx"]))
+            jm_parts.append(pd.read_parquet(ch["jm"]))
+    if not jm_parts:
+        res = {"empreinte": emp_tot, "table": {}, "col_interne": [], "a_verifier": []}
+        _TABLE_OPTA[cle] = res
+        return res
+
+    fx_all = pd.concat(fx_parts, ignore_index=True)
+    if {"competition", "season", "match_date", "home_team_id", "away_team_id"}.issubset(fx_all.columns):
+        fx_all = fx_all.drop_duplicates(["competition", "season", "match_date", "home_team_id", "away_team_id"], keep="first")
+    fx_dates = dict(zip(fx_all.match_id, fx_all.match_date.astype(str).str[:10]))
+    jm_all = pd.concat(jm_parts, ignore_index=True)
+    jm_all = jm_all[jm_all.match_id.isin(fx_dates)].copy()
+
+    col_interne = set()
+    if "team_id" in jm_all.columns:
+        jm_all["_dt"] = jm_all.match_id.map(fx_dates).fillna("")
+        for pid, g in jm_all[jm_all.player_id.astype(str).str.startswith("espn_p_") & jm_all._dt.ne("")].groupby("player_id"):
             if g.groupby("_dt").team_id.nunique().gt(1).any():
-                col_interne.add(pid)
+                col_interne.add(str(pid))
         if col_interne:
-            df = df.copy()
-            for c in cols:
-                if c in df.columns and "team_id" in df.columns:
-                    mask = df[c].isin(col_interne)
-                    df.loc[mask, c] = df.loc[mask, c].astype(str) + "_" + df.loc[mask, "team_id"].astype(str)
-            mask_jm = jm.player_id.isin(col_interne)
-            jm.loc[mask_jm, "player_id"] = jm.loc[mask_jm, "player_id"].astype(str) + "_" + jm.loc[mask_jm, "team_id"].astype(str)
-    par_nom, infos = carte["par_nom"], carte["infos"]
-    # Agrege noms, clubs et dates de chaque identifiant ESPN
+            mask_jm = jm_all.player_id.isin(col_interne)
+            jm_all.loc[mask_jm, "player_id"] = jm_all.loc[mask_jm, "player_id"].astype(str) + "_" + jm_all.loc[mask_jm, "team_id"].astype(str)
+
+    import saison as S
     espn_info = {}
-    for mid, pid, pn, fn, tn in zip(jm.match_id, jm.player_id, jm.player_name, jm.first_name.fillna(""), jm.team_name.fillna("")):
-        if not str(pid).startswith("espn_p_"):
+    for mid, pid, pn, fn, tn in zip(jm_all.match_id, jm_all.player_id, jm_all.player_name, jm_all.get("first_name", pd.Series("", index=jm_all.index)).fillna(""), jm_all.get("team_name", pd.Series("", index=jm_all.index)).fillna("")):
+        pid = str(pid)
+        if not pid.startswith("espn_p_"):
             continue
         ent = espn_info.setdefault(pid, {"noms": set(), "clubs": set(), "dates": set(), "label": S.nom_complet(pn, fn)})
         ent["noms"] |= _noms_candidats(pn, fn)
@@ -490,25 +523,29 @@ def _unifie_ids(brut, df, cols=("player_id",)):
             ent["dates"].add(md)
 
     espn_to_opta = {}
+    a_verif = {}
+    for pid, info_m in liens_man.items():
+        opta_m = info_m["opta_id"] if isinstance(info_m, dict) else str(info_m)
+        espn_to_opta[pid] = opta_m
+
     for pid, ent in espn_info.items():
+        if pid in espn_to_opta:
+            continue
         cands = set()
         for n in ent["noms"]:
             cands |= par_nom.get(n, set())
         if not cands:
             continue
-        # Exclure toute collision de date (deux matchs le meme jour)
         cands = {c for c in cands if not (ent["dates"] & infos[c]["dates"])}
         if not cands:
-            _A_VERIFIER.append({"espn_id": pid, "nom": ent["label"], "raison": "collision_date"})
+            a_verif[pid] = {"espn_id": pid, "nom": ent["label"], "raison": "collision_date"}
             continue
-        # Priorite 1 : chevauchement de club normalise
         avec_club = [c for c in cands if ent["clubs"] & infos[c]["clubs"]]
         if len(avec_club) == 1:
             espn_to_opta[pid] = avec_club[0]
         elif len(avec_club) > 1:
-            _A_VERIFIER.append({"espn_id": pid, "nom": ent["label"], "raison": f"plusieurs_candidats_club:{len(avec_club)}"})
+            a_verif[pid] = {"espn_id": pid, "nom": ent["label"], "raison": f"plusieurs_candidats_club:{len(avec_club)}"}
         else:
-            # Priorite 2 : nom complet (>= 2 mots) unique dans Opta, jamais un mononyme
             noms_complets = [n for n in ent["noms"] if " " in n]
             cands_complets = set()
             for n in noms_complets:
@@ -517,9 +554,8 @@ def _unifie_ids(brut, df, cols=("player_id",)):
             if len(cands_complets) == 1 and len(ent["clubs"]) <= 3:
                 espn_to_opta[pid] = next(iter(cands_complets))
             else:
-                _A_VERIFIER.append({"espn_id": pid, "nom": ent["label"], "raison": f"incertain:{len(cands)}_candidats"})
+                a_verif[pid] = {"espn_id": pid, "nom": ent["label"], "raison": f"incertain:{len(cands)}_candidats"}
 
-    # Verifier qu'aucun opta_id cible ne recoit deux espn_p_* jouant le meme jour
     par_opta = {}
     for pid, oid in espn_to_opta.items():
         par_opta.setdefault(oid, []).append(pid)
@@ -528,22 +564,47 @@ def _unifie_ids(brut, df, cols=("player_id",)):
             dates_vues = set()
             conflit = False
             for pid in pids:
-                d_pid = espn_info[pid]["dates"]
+                if pid in liens_man:
+                    continue
+                d_pid = espn_info.get(pid, {}).get("dates", set())
                 if dates_vues & d_pid:
                     conflit = True
                     break
                 dates_vues |= d_pid
             if conflit:
                 for pid in pids:
-                    espn_to_opta.pop(pid, None)
-                    _A_VERIFIER.append({"espn_id": pid, "nom": espn_info[pid]["label"], "raison": f"collision_multi_espn:{oid}"})
+                    if pid not in liens_man:
+                        espn_to_opta.pop(pid, None)
+                        a_verif[pid] = {"espn_id": pid, "nom": espn_info.get(pid, {}).get("label", pid), "raison": f"collision_multi_espn:{oid}"}
 
-    if not espn_to_opta:
+    for x in a_verif.values():
+        _A_VERIFIER[x["espn_id"]] = x
+    res = {"empreinte": emp_tot, "table": espn_to_opta, "col_interne": sorted(col_interne), "a_verifier": sorted(a_verif.values(), key=lambda x: x["espn_id"])}
+    _TABLE_OPTA[cle] = res
+    if emp:
+        brut.mkdir(parents=True, exist_ok=True)
+        f_table.write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+    return res
+
+
+def _unifie_ids(brut, df, cols=("player_id",)):
+    """Applique la table globale ESPN -> Opta (construite sur tout 2007-2010) sur les colonnes demandees."""
+    if df.empty or not any(str(v).startswith("espn_p_") for c in cols if c in df.columns for v in df[c].dropna()):
+        return df
+    glob = _table_globale(brut)
+    col_interne = set(glob["col_interne"])
+    table = glob["table"]
+    if not col_interne and not table:
         return df
     df = df.copy()
     for c in cols:
         if c in df.columns:
-            df[c] = df[c].map(lambda v: espn_to_opta.get(v, v))
+            if col_interne and "team_id" in df.columns:
+                mask = df[c].isin(col_interne)
+                if mask.any():
+                    df.loc[mask, c] = df.loc[mask, c].astype(str) + "_" + df.loc[mask, "team_id"].astype(str)
+            if table:
+                df[c] = df[c].map(lambda v: table.get(v, v))
     return df
 
 
