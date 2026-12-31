@@ -157,7 +157,24 @@ def test_ag3_gardiens_merite_unifie():
     assert list(t_gk.index) == ["gk1", "gk2"]
     assert t_gk.loc["gk1", "score"] > 0 > t_gk.loc["gk2", "score"]
     assert np.isclose(t_gk["score"].sum(), 0.0, atol=1e-9)
-    assert {"prevention", "controle_def", "impact_att", "impact_def"}.issubset(t_gk.columns)
+    assert np.isclose(t_gk["p1_poste"].sum(), 1.0, atol=1e-9)
+    assert {"arrets", "penaltys_gk", "surface", "relance", "p1_poste"}.issubset(t_gk.columns)
+
+    # Index non continu (comme dans les vraies donnees) + deux gardiens sur un meme match
+    jm_non_cont = pd.DataFrame([
+        {"match_id": "m10", "player_id": "gk_a", "team_id": "t1", "minutes": 60.0},
+        {"match_id": "m10", "player_id": "gk_b", "team_id": "t1", "minutes": 30.0},
+    ], index=[105, 412])
+    tirs_nc = pd.DataFrame([
+        {"match_id": "m10", "team_id": "t2", "player_id": "att1", "csc": False, "pen": False, "xgot": 1.2, "is_goal": True},
+        {"match_id": "m10", "team_id": "t2", "player_id": "att1", "csc": False, "pen": True, "xgot": 0.8, "is_goal": False},
+    ], index=[77, 88])
+    tg_nc = gardiens._tirs_gardien(tirs_nc, jm_non_cont).set_index("player_id")
+    assert np.isclose(tg_nc.loc["gk_a", "xgot_hors_pen"], 0.8, atol=1e-6)
+    assert np.isclose(tg_nc.loc["gk_b", "xgot_hors_pen"], 0.4, atol=1e-6)
+    assert np.isclose(tg_nc["buts_hors_pen"].sum(), 1.0, atol=1e-6)
+    pg_nc = gardiens._penaltys_gardien(tirs_nc, jm_non_cont).set_index("player_id")
+    assert np.isclose(pg_nc.loc["gk_a", "gk_pen_tirs"] + pg_nc.loc["gk_b", "gk_pen_tirs"], gardiens.P_PENALTY, atol=1e-6)
 
 
 def test_ag3_penalty_ajuste_tireur():

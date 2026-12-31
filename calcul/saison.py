@@ -760,12 +760,9 @@ def merite(jm, ctx, seg, s, avancement, tirages, rng, options=V1, tirs_df=None):
                       "score": score, "p1": (rangs == 1).mean(0), "p3": (rangs <= 3).mean(0), "p10": (rangs <= 10).mean(0),
                       "r_bas": np.percentile(rangs, 5, axis=0, method="nearest"), "r_haut": np.percentile(rangs, 95, axis=0, method="nearest")}, index=ids)
     t["rang_poste"] = t.groupby("poste").score.rank(ascending=False).astype(int)
-    if not t_gk.empty:
-        t = pd.concat([t, t_gk.reindex(columns=t.columns, fill_value=0.0)])
-        d = pd.concat([d, d_gk[[c for c in d.columns if c in d_gk.columns]]], ignore_index=True)
     t = t.sort_values("score", ascending=False)
     t["rang"] = np.arange(1, len(t) + 1)
-    return t, d, float(total.mean()), tous
+    return t, d, float(total.mean()), tous, t_gk
 
 def forces(brut, fx, mt):
     """Niveau de chaque equipe avant chaque match, ramene sur la meme echelle entre championnats."""
@@ -797,7 +794,7 @@ def calcule(brut, s, jusqu_a, tirages=10000, options=None):
     seg = segments(brut, mt, s, options["xg_partout"])
     dit(f"{len(seg)} periodes de jeu")
     tirs_df = tirs(brut, list(mt.match_id[mt.saison == s]))
-    t, d, moyenne, tous = merite(jm, ctx, seg, s, avancement, tirages, rng, options, tirs_df=tirs_df)
+    t, d, moyenne, tous, t_gk = merite(jm, ctx, seg, s, avancement, tirages, rng, options, tirs_df=tirs_df)
     dit(f"{len(t)} joueurs classes")
     import actions
     try:                                                     # information des fiches, hors du score : ne bloque jamais le calcul
@@ -811,7 +808,7 @@ def calcule(brut, s, jusqu_a, tirages=10000, options=None):
     gr = joues.competition.isin(LIGUES)
     part = lambda x: {"joues": len(x), "avec_statistiques": int(x.match_id.isin(vus).sum())}
     couverture = {"championnats": part(joues[gr]), "autres": part(joues[~gr])}
-    return {"sources": empreinte.sources(UTILISES), "couverture": couverture, "t": t, "d": d, "jm": jm, "progression": prog, "apports": tous, "moyenne": moyenne, "avancement": avancement, "fini": bool(fini), "dernier": lg.date[lg.home_score.notna()].max(), "matchs": mt[mt.saison == s]}
+    return {"sources": empreinte.sources(UTILISES), "couverture": couverture, "t": t, "gardiens": t_gk, "d": d, "jm": jm, "progression": prog, "apports": tous, "moyenne": moyenne, "avancement": avancement, "fini": bool(fini), "dernier": lg.date[lg.home_score.notna()].max(), "matchs": mt[mt.saison == s]}
 
 # ---------- fichiers de l'application ----------
 USAGE = {"Osvaldo Gaitán": "Nicolás Gaitán", "Luis Valencia": "Antonio Valencia", "Gervais Gervinho": "Gervinho", "Alberto Costa": "Tino Costa", "Soldado": "Roberto Soldado", "Piqué": "Gerard Piqué", "Aduriz": "Aritz Aduriz", "Beñat": "Beñat Etxebarria",
@@ -864,9 +861,29 @@ def exporte(o, s, dossier, etat, brut, vote=None):
                   "parcours": [[str(a)[:10], r(b, 2), 0 if pd.isna(c) else int(c), 0 if pd.isna(e) else int(e), CODE.get(k, "SE")] for a, b, c, e, k in zip(m.date, m.apport, m.buts, m.passes_d, m.competition)]})
     lg = o["matchs"][o["matchs"].competition.isin(LIGUES)]
     mult = json.loads((MODELES / "m3_v2.json").read_text(encoding="utf-8"))["multiplicateurs"]
+    t_gk = o.get("gardiens")
+    G_list = []
+    if t_gk is not None and not t_gk.empty:
+        for i, x in t_gk.iterrows():
+            G_list.append({
+                "id": ident.get(i, f"o_{i}"),
+                "nom": noms.get(i, str(i)),
+                "club": None if pd.isna(club.get(i)) else str(club.get(i)),
+                "championnat": None if pd.isna(x.championnat) else str(x.championnat),
+                "poste": "Goalkeeper",
+                "rang_poste": int(x.rang_poste),
+                "score": r(x.score),
+                "p1_poste": r(x.p1_poste, 3),
+                "p3_poste": r(x.p3_poste, 3),
+                "p10_poste": r(x.p10_poste, 3),
+                "fourchette_poste": [int(x.r_bas), int(x.r_haut)],
+                "minutes": int(x.minutes),
+                "matchs": int(x.matchs),
+                "volets": {"arrets": r(x.arrets, 2), "penaltys": r(x.penaltys_gk, 2), "surface": r(x.surface, 2), "relance": r(x.relance, 2)},
+            })
     sortie = {"modele": empreinte.modele(), "couverture": o["couverture"], "saison": s, "libelle": f"{s}/{s + 1 - 2000}", "edition": s + 1, "vote": "fifa" if 2009 <= s <= 2014 else "france_football", "detail": "partiel" if s < 2017 else "complet", "niveau": "complet", "candidats": len(t), "moyenne": r(o["moyenne"], 3),
               "en_cours": None if o["fini"] or vote else {"dernier_match": str(o["dernier"])[:10], "avancement": r(o["avancement"], 3), "matchs_joues": int(lg.home_score.notna().sum()), "matchs_total": len(lg), "minutes_min": round(MINUTES_PLEINES * o["avancement"])},
-              "niveaux": liste, "joueurs": J, "officiel": [{**x, "id": ident.get(x["id"])} for x in vote["officiel"]] if vote else [], "votants": vote["votants"] if vote else {"statut": "a_venir", "mesures": None, "correlation_merite": None}, "multiplicateurs": mult}
+              "niveaux": liste, "joueurs": J, "gardiens": G_list, "officiel": [{**x, "id": ident.get(x["id"])} for x in vote["officiel"]] if vote else [], "votants": vote["votants"] if vote else {"statut": "a_venir", "mesures": None, "correlation_merite": None}, "multiplicateurs": mult}
     def _propre(v):
         if isinstance(v, float) and (math.isnan(v) or math.isinf(v)):
             return None

@@ -32,8 +32,9 @@ def _penaltys_gardien(tirs_df, jm_gk):
     g = g[g.tireur.ne(g.team_id)].copy()
     if g.empty:
         return pd.DataFrame(columns=["match_id", "player_id", "gk_pen_tirs"])
-    tot_min = jm_gk.groupby(["match_id", "team_id"]).minutes.transform("sum").reindex(g.index).clip(lower=1)
-    g["gk_pen_tirs"] *= (g.minutes / tot_min).clip(0.0, 1.0)
+    tot_min = jm_gk.groupby(["match_id", "team_id"], as_index=False).minutes.sum().rename(columns={"minutes": "_tot_min"})
+    g = g.merge(tot_min, on=["match_id", "team_id"], how="left")
+    g["gk_pen_tirs"] *= (g.minutes / g["_tot_min"].clip(lower=1.0)).clip(0.0, 1.0)
     return g.groupby(["match_id", "player_id"], as_index=False).gk_pen_tirs.sum()
 
 
@@ -51,8 +52,9 @@ def _tirs_gardien(tirs_df, jm_gk):
     g = jm_gk[["match_id", "team_id", "player_id", "minutes"]].merge(agg, on="match_id", how="left")
     g = g[g.tireur.ne(g.team_id)].copy()
     # Si un gardien a joue moins de 90 min (remplacement/expulsion), proratise sur sa part de match
-    tot_min = jm_gk.groupby(["match_id", "team_id"]).minutes.transform("sum").reindex(g.index).clip(lower=1)
-    part = (g.minutes / tot_min).clip(0.0, 1.0)
+    tot_min = jm_gk.groupby(["match_id", "team_id"], as_index=False).minutes.sum().rename(columns={"minutes": "_tot_min"})
+    g = g.merge(tot_min, on=["match_id", "team_id"], how="left")
+    part = (g.minutes / g["_tot_min"].clip(lower=1.0)).clip(0.0, 1.0)
     g["xgot_hors_pen"] *= part
     g["buts_hors_pen"] *= part
     return g.groupby(["match_id", "player_id"], as_index=False)[["xgot_hors_pen", "buts_hors_pen"]].sum()
@@ -71,19 +73,21 @@ def prepare_gardiens(jm, ctx, tirs_df, s, fac_map, poids_tour_fn, xg_tournois, l
     tg = _tirs_gardien(tirs_df, gk)
     gk = gk.merge(tg, on=["match_id", "player_id"], how="left")
 
-    # 1. Shot-stopping : priorite au GSAA exact par match (hors penaltys), sinon xGOT - buts, sinon repli saves vs lam_adv
+    # 1. Shot-stopping : priorite a xGOT - buts par match (hors penaltys/CSC), sinon GSAA exact, sinon repli saves vs lam_adv
     has_gsaa = gk.gsaa.notna() & (gk.gsaa_minutes.fillna(0) > 0)
     has_xgot = gk.xgot_hors_pen.notna() & gk.tirs_xg.fillna(False).to_numpy(bool)
+    gk["has_shot_events"] = gk.match_id.isin(set(tirs_df.match_id)) if tirs_df is not None and not tirs_df.empty else False
+    gk["has_xgot_coverage"] = has_xgot
+    gk["source_gsaa"] = np.where(has_xgot, "xgot", np.where(has_gsaa, "gsaa", "repli"))
     saves = gk.get("saves", pd.Series(0.0, index=gk.index)).fillna(0.0)
     conceded = gk.get("goalsConceded", pd.Series(0.0, index=gk.index)).fillna(0.0)
     pen_conc = gk.get("penGoalsConceded", pd.Series(0.0, index=gk.index)).fillna(0.0)
     own_conc = gk.get("ownGoalsConceded", pd.Series(0.0, index=gk.index)).fillna(0.0)
     buts_jeu = (conceded - pen_conc - own_conc).clip(lower=0.0)
 
-    # Repli sans xGOT : valeur attendue des buts encaisses proportionnelle a lam_adv * minutes / 90 + bonus clean sheet
+    # Repli sans xGOT : valeur attendue des buts encaisses proportionnelle a lam_adv * minutes / 90 (sans bonus clean sheet)
     att_buts = gk.lam_adv * (gk.minutes.clip(1, 130) / 90.0) * 0.88
-    clean_sheet = ((buts_jeu == 0) & (gk.minutes >= 60)).astype(float)
-    arrets_repli = (att_buts - buts_jeu) * 0.65 + 0.04 * saves + 0.25 * clean_sheet
+    arrets_repli = (att_buts - buts_jeu) * 0.65 + 0.04 * saves
     arrets_xgot = gk.xgot_hors_pen.fillna(0.0) - gk.buts_hors_pen.fillna(0.0)
     # GSAA dans xmetrics inclut parfois les penaltys ; on ajuste si penaltyFaced > 0
     arrets_gsaa = gk.gsaa.fillna(0.0)
@@ -151,15 +155,16 @@ def score_gardiens(gk, mini, tirages, rng, intervalles, centre, ligues=None):
         return [arr * h, pen * q["coef_penalty"] * h, surf * h, rel * h]
 
     V = par_match(centre, np.ones(len(d)))
-    d["apport"] = sum(V)
+    # La note du gardien repose uniquement sur les arrets ; penaltys, surface et relance sont affiches separement.
+    d["apport"] = V[0]
     T = [np.bincount(code, v, k) for v in V]
-    total = sum(T)
+    total = T[0]
     score = total - total.mean()
 
     rangs = np.empty((tirages, k), np.int16)
     for t in range(tirages):
         q = {u: rng.uniform(*w) for u, w in intervalles.items()}
-        a_ = np.bincount(code, sum(par_match(q, rng.poisson(1, len(d)))), k)
+        a_ = np.bincount(code, par_match(q, rng.poisson(1, len(d)))[0], k)
         rangs[t, np.argsort(-(a_ - a_.mean()))] = np.arange(1, k + 1)
 
     g = d.groupby("player_id")
@@ -168,21 +173,15 @@ def score_gardiens(gk, mini, tirages, rng, intervalles, centre, ligues=None):
         "poste": "Goalkeeper",
         "championnat": d[ligue_mask].groupby("player_id").competition.last().reindex(ids),
         "minutes": g.minutes.sum().reindex(ids),
-        "buts": 0.0,
-        "passes": 0.0,
-        "finition": T[0],
-        "creation": T[3],
-        "construction": T[2],
-        "penaltys_v": T[1],
-        "prevention": 0.0,
-        "controle_def": 0.0,
-        "impact": 0.0,
-        "impact_att": 0.0,
-        "impact_def": 0.0,
+        "matchs": g.match_id.nunique().reindex(ids),
+        "arrets": T[0],
+        "penaltys_gk": T[1],
+        "surface": T[2],
+        "relance": T[3],
         "score": score,
-        "p1": (rangs == 1).mean(0),
-        "p3": (rangs <= 3).mean(0),
-        "p10": (rangs <= 10).mean(0),
+        "p1_poste": (rangs == 1).mean(0),
+        "p3_poste": (rangs <= 3).mean(0),
+        "p10_poste": (rangs <= 10).mean(0),
         "r_bas": np.percentile(rangs, 5, axis=0, method="nearest"),
         "r_haut": np.percentile(rangs, 95, axis=0, method="nearest"),
     }, index=ids).sort_values("score", ascending=False)
