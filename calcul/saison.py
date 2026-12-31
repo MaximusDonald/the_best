@@ -749,7 +749,7 @@ def merite(jm, ctx, seg, s, avancement, tirages, rng, options=V1, tirs_df=None):
         F = np.where(axg, (1 - w) * (npg - att("buts")) + w * (npxg - att("xg")), npg - att("buts"))
         A = creation(pd_ - att("passes"), xa - att("xa"), w, psd, act)
         ec = np.clip(np.bincount(code, mins * w8, k) / np.maximum(np.bincount(code, mins * w8 * act, k), 1), 1, 2)
-        echel = lambda v: np.where(v > 0, v * fac, v) * h      # la decote de ligue ne reduit jamais le malus d'une contre-performance
+        echel = lambda v: v * fac * h                          # decote symetrique : reduit gains et pertes hors Top 5
         return [echel(F), echel(A), echel(np.where(act, con - att("constr"), 0.0) * q["coef_construction"] * ec[code]), echel(q["coef_penalty"] * pen), echel(q["coef_prevention"] * prv), echel(q["coef_def"] * dfn)]
     vol = lambda q: np.bincount(code, club * mins / 90 * (1 + q["alpha"] * enj + q["gamma"] * tr), k)
     V = par_match(CENTRE, np.ones(len(d)))
