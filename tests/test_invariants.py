@@ -370,6 +370,48 @@ def test_votants_et_analyse_couverture_competitions():
     jm_p = complements.postes(saison.RACINE / "brut", jm_hs.copy())
     assert len(jm_p) == 1
 
+    # Point D : hors score retires avant prepare() et prepare_gardiens() -> ecart <= 0.001 sur 2024/25
+    brut = saison.RACINE / "brut"
+    if (brut / "opta_fixtures.parquet").exists() and (brut / "EloRatings.csv").exists():
+        import numpy as np
+        stat_cols = ["totalPass", "accuratePass", "accurateFwdZonePass", "accurateBackZonePass", "finalThirdEntries", "penAreaEntries", "totalAttAssist", "bigChanceCreated", "wonTackle", "totalTackle", "interception", "ballRecovery", "challengeLost", "aerialWon", "aerialLost", "longPassOwnToOppSuccess", "touches", "unsuccessfulTouch", "dispossessed", "penaltyWon", "goals", "goalAssist", "ownGoals", "penaltyConceded", "errorLeadToGoal", "errorLeadToShot", "clearanceOffLine", "lastManTackle", "outfielderBlock", "saves", "goalsConceded", "penGoalsConceded", "ownGoalsConceded", "penaltyFaced", "goodHighClaim", "crossNotClaimed", "accurateKeeperSweeper", "gkSmother"]
+        fx_24, mt_24 = saison.calendrier(brut, 2024, pd.Timestamp("2025-07-31"), options=saison.OPTIONS)
+        mt_24, _ = saison.forces(brut, fx_24, mt_24)
+        mt_24["Eh_brut"], mt_24["Ea_brut"] = mt_24.Eh, mt_24.Ea
+        mt_s = mt_24[(mt_24.saison == 2024) & mt_24.competition.isin(["Premier League", "Liga Portugal", *saison.SELECTIONS_SUPP.values()])].copy()
+        ids = list(mt_s.match_id)
+        jm_24 = complements.feuilles(brut, ids, ["first_name", "last_name", "player_name", "position_side", "team_formation", *stat_cols])
+        for c in stat_cols:
+            if c in jm_24.columns:
+                jm_24[c] = jm_24[c].fillna(0.0)
+        mt_idx = mt_s.set_index("match_id")
+        jm_24 = jm_24.rename(columns={"minsPlayed": "minutes"}).assign(
+            competition=jm_24.match_id.map(mt_idx.competition),
+            season=jm_24.match_id.map(mt_idx.season),
+            code=jm_24.match_id.map(mt_idx.competition).map({v: k for k, v in {**saison.NOMS, **saison.AJOUTS}.items()}),
+            tour=jm_24.match_id.map(mt_idx.tour),
+            date=jm_24.match_id.map(mt_idx.date),
+            type=np.where(jm_24.match_id.map(mt_idx.competition).isin([*saison.TOURNOIS.values(), *saison.SELECTIONS_SUPP.values()]), "selection", "club"),
+            domicile=jm_24.team_id == jm_24.match_id.map(mt_idx.home_team_id),
+            saison=2024,
+            a_actions=True, actions=True, a_passes=True, tirs_xg=True, gsaa=np.nan, gsaa_minutes=0.0,
+            penaltys=0.0, pen_tentes=0.0, constr=0.0, buts=jm_24.goals.fillna(0.0), passes_d=jm_24.goalAssist.fillna(0.0), xa=0.0, npxg=0.0,
+        )
+        jm_24["sp_m"] = saison.poste_match(jm_24)
+        q_sp = jm_24[jm_24.sp_m != ""].groupby(["player_id", "sp_m"]).minutes.sum().reset_index().sort_values("minutes").drop_duplicates("player_id", keep="last").set_index("player_id").sp_m
+        jm_24["sp"] = jm_24.player_id.map(q_sp).fillna("inconnu")
+        jm_24["poste"] = jm_24.sp.map(saison.GRAND)
+        tirs_24 = saison.tirs(brut, ids)
+        seg_24 = saison.segments(brut, mt_s, 2024, False)
+        ctx_24 = saison.contexte(mt_24, jm_24, 2024, np.random.default_rng(42))
+        t_avec, _, _, _, gk_avec = saison.merite(jm_24, ctx_24, seg_24, 2024, 1.0, 50, np.random.default_rng(42), options=saison.OPTIONS, tirs_df=tirs_24)
+        mask_no_hs = ~jm_24.competition.isin(saison.SELECTIONS_SUPP.values())
+        jm_sans = jm_24[mask_no_hs].copy()
+        ctx_sans = ctx_24.loc[jm_sans.index].copy()
+        t_sans, _, _, _, gk_sans = saison.merite(jm_sans, ctx_sans, seg_24, 2024, 1.0, 50, np.random.default_rng(42), options=saison.OPTIONS, tirs_df=tirs_24)
+        assert float((t_avec["score"] - t_sans["score"]).abs().max()) <= 0.001
+        assert float((gk_avec["score"] - gk_sans["score"]).abs().max()) <= 0.001
+
     # 2.2 : SELECTIONS_SUPP survivent a forces() (avec donnees reelles si opta_fixtures present)
     brut = saison.RACINE / "brut"
     if (brut / "opta_fixtures.parquet").exists() and (brut / "EloRatings.csv").exists():

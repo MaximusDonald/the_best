@@ -723,11 +723,13 @@ def merite(jm, ctx, seg, s, avancement, tirages, rng, options=V1, tirs_df=None):
     import gardiens
     mini, mini1 = MINUTES_PLEINES * avancement, MINUTES_M1 * avancement
     x1, noms_c, C = impact(seg, s, mini1)
-    d, MOD = prepare(jm, ctx, s, options)
-    gk_raw = gardiens.prepare_gardiens(jm, ctx, tirs_df, s, FACTEUR, lambda c, t: POIDS_TOUR[genre(c)][t], XG_TOURNOIS, LIGUES)
-    gk_raw = gk_raw[~gk_raw.competition.isin(SELECTIONS_SUPP.values())].copy()
+    jm_sc = jm[~jm.competition.isin(SELECTIONS_SUPP.values())].copy()
+    ctx_sc = ctx.loc[jm_sc.index].copy()
+    tirs_sc = tirs_df[tirs_df.match_id.isin(set(jm_sc.match_id))].copy() if tirs_df is not None and not tirs_df.empty else tirs_df
+    d, MOD = prepare(jm_sc, ctx_sc, s, options)
+    gk_raw = gardiens.prepare_gardiens(jm_sc, ctx_sc, tirs_sc, s, FACTEUR, lambda c, t: POIDS_TOUR[genre(c)][t], XG_TOURNOIS, LIGUES)
     t_gk, d_gk, moy_gk = gardiens.score_gardiens(gk_raw, mini, tirages, rng, INTERVALLES, CENTRE, ligues=LIGUES)
-    d = d[d.poste.ne("Goalkeeper") & ~d.competition.isin(SELECTIONS_SUPP.values())].copy()
+    d = d[d.poste.ne("Goalkeeper")].copy()
     tous_champ = d[["match_id", "player_id", "team_id", "date", "competition", "tour", "minutes", "poste"]].assign(apport=apport_match(d).sum(axis=1), avance=d.finalThirdEntries)
     tous_gk = d_gk[["match_id", "player_id", "team_id", "date", "competition", "tour", "minutes", "poste", "apport"]].assign(avance=0.0) if not d_gk.empty else tous_champ.iloc[:0]
     tous = pd.concat([tous_champ, tous_gk], ignore_index=True)
