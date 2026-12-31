@@ -315,3 +315,16 @@ def test_votants_et_analyse_couverture_competitions():
         uefa_conmebol = {"UEFA Nations League", "Éliminatoires Mondial (UEFA)", "Éliminatoires Mondial (CONMEBOL)"}
         sel_frc = mt_frc[(mt_frc.saison == 2024) & mt_frc.competition.isin(uefa_conmebol)]
         assert len(sel_frc) == 282
+
+        # 2.3 : UCL/UEL 2010/11 reconstruits depuis opta_player_stats (159 UCL, Messi 13 matchs / 12 buts)
+        import complements, pyarrow.parquet as pq
+        fx_rec = complements.calendrier(brut, fx_24.drop(columns=["date"]))
+        ucl_10 = fx_rec[(fx_rec.competition == "UCL") & (fx_rec.season == "2010-2011")]
+        uel_10 = fx_rec[(fx_rec.competition == "UEL") & (fx_rec.season == "2010-2011")]
+        assert len(ucl_10) == 159 and len(uel_10) == 257
+        st_ucl = complements.feuilles(brut, list(ucl_10.match_id), ["goals", "player_name"])
+        messi_f = st_ucl[st_ucl.player_name.str.contains("Messi", na=False)]
+        st_raw = pq.read_table(complements.stats(brut), columns=["match_id", "player_name", "goals"],
+                               filters=[("match_id", "in", list(ucl_10.match_id))]).to_pandas()
+        messi_raw = st_raw[st_raw.player_name.str.contains("Messi", na=False)]
+        assert len(messi_raw) == 13 and int(messi_f.goals.sum()) == 12

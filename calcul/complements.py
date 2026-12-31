@@ -25,9 +25,9 @@ def stats(brut):
     return S.telecharge(brut, "opta_player_stats.parquet", S.OPTA)
 
 def calendrier(brut, fx):
-    """Ajoute les matchs de 2011/12 et 2012/13 absents du calendrier, lus dans les feuilles de match."""
+    """Ajoute les matchs de 2010/11 a 2012/13 absents du calendrier, lus dans les feuilles de match."""
     t = pq.read_table(stats(brut), columns=["match_id", "match_date", "team_id", "team_name", "team_position", "home_score", "away_score", "competition", "season"],
-                      filters=[("season", "in", ["2011-2012", "2012-2013"]), ("competition", "in", [*S.NOMS, *S.AJOUTS])]).to_pandas()
+                      filters=[("season", "in", ["2010-2011", "2011-2012", "2012-2013"]), ("competition", "in", [*S.NOMS, *S.AJOUTS])]).to_pandas()
     t = t[~t.match_id.isin(set(fx.match_id))]
     q = {c: t[t.team_position == c].drop_duplicates("match_id").set_index("match_id") for c in ("home", "away")}
     x = q["home"][["match_date", "home_score", "away_score", "competition", "season"]].join(q["home"][["team_id", "team_name"]].set_axis(["home_team_id", "home_team"], axis=1)).join(
