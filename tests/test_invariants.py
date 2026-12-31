@@ -347,6 +347,18 @@ def test_votants_et_analyse_couverture_competitions():
     X, _, _, info = votants.tableau({"t": t, "d": d, "jm": jm, "matchs": M}, 2007, {"Cristiano Ronaldo": 277})
     assert len(X) == 2 and "Premier League" in info["champions"]
 
+    # Point A : hors score (ex. Asian_Cup_Qualifiers) ne telecharge/lit aucun events_*.parquet
+    import complements
+    jm_hs = pd.DataFrame([{
+        "match_id": "m_acq", "player_id": "p1", "team_id": "t1", "code": "Asian_Cup_Qualifiers",
+        "season": "2015-2016", "saison": 2015, "totalPass": 0.0, "position": "Attacking Midfielder",
+        "position_side": "Left", "gameStarted": 1.0, "shirt_number": 10.0,
+    }])
+    jm_out, xa_out, connu_out = complements.totaux(saison.RACINE / "brut", jm_hs.copy(), {("Asian_Cup_Qualifiers", "2015-2016")})
+    assert len(jm_out) == 1 and xa_out.isna().all() and not bool(connu_out.iloc[0])
+    jm_p = complements.postes(saison.RACINE / "brut", jm_hs.copy())
+    assert len(jm_p) == 1
+
     # 2.2 : SELECTIONS_SUPP survivent a forces() (avec donnees reelles si opta_fixtures present)
     brut = saison.RACINE / "brut"
     if (brut / "opta_fixtures.parquet").exists() and (brut / "EloRatings.csv").exists():

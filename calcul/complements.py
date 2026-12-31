@@ -141,6 +141,8 @@ def totaux(brut, jm, sans_xa):
     xa = pd.Series(np.nan, index=jm.index)
     cle = pd.MultiIndex.from_frame(jm[["match_id", "player_id"]])
     for (cp, sa), x in jm.groupby(["code", "season"]):
+        if cp in S.SELECTIONS_SUPP:
+            continue
         ids = set(x.match_id) if (cp, sa) in sans_xa else set(x.match_id) & trous
         if not ids:
             continue
@@ -176,7 +178,8 @@ def postes(brut, jm):
         return jm
     r = json.loads(REGLAGES.read_text(encoding="utf-8"))
     maillots = dict(zip(zip(jm.match_id, jm.team_id, jm.shirt_number), jm.player_id))
-    C = pd.concat([compositions(brut, cp, sa, set(x.match_id), maillots) for (cp, sa), x in jm[vieux].groupby(["code", "season"])])
+    parts = [compositions(brut, cp, sa, set(x.match_id), maillots) for (cp, sa), x in jm[vieux].groupby(["code", "season"]) if cp not in S.SELECTIONS_SUPP]
+    C = pd.concat(parts) if parts else pd.DataFrame(columns=["forme", "case"])
     C = C.reindex(pd.MultiIndex.from_frame(jm[["match_id", "player_id"]]))
     nouveau = [r["cases"].get(str(f), {}).get(str(c)) for f, c in zip(C.forme, C.case)]
     ancien = [r["etiquettes"].get(f"{p}|{c}") for p, c in zip(jm.position, jm.position_side)]
