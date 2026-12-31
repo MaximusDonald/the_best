@@ -275,6 +275,46 @@ def test_ag6_historique_2008():
     assert historique_2008.LIGUES_ESPN["bra.1"] == "Brazilian_Serie_A"
     assert historique_2008.LIGUES_ESPN["conmebol.libertadores"] == "CONMEBOL_Libertadores"
 
+    # 2.4 : Casillas reuni avec ses 7 matchs de Coupe du monde 2010, Bruno separe, 0 collision de date
+    brut = saison.RACINE / "brut"
+    if (brut / "opta_player_stats.parquet").exists():
+        import pandas as pd, pyarrow.parquet as pq, tempfile
+        from pathlib import Path
+        historique_2008._A_VERIFIER.clear()
+        carte = historique_2008._carte_opta(brut)
+        cas_cands = carte["par_nom"].get("iker casillas", set())
+        assert "76ovpt7s5hxxvjswosxlg628l" in cas_cands
+        wc10_cas = pq.read_table(brut / "opta_player_stats.parquet", columns=["match_id"],
+                                 filters=[("player_id", "==", "76ovpt7s5hxxvjswosxlg628l"), ("competition", "==", "World_Cup"), ("season", "==", "2010 South Africa")]).to_pandas()
+        assert len(wc10_cas.match_id.unique()) == 7
+
+        # Test _unifie_ids sur cache synthetique + vrai _carte_opta : Casillas unifie, 2 Bruno separes
+        with tempfile.TemporaryDirectory() as td:
+            tb = Path(td)
+            cache_pkl = {
+                "fx": pd.DataFrame([
+                    {"match_id": "espn_m1", "match_date": "2008-03-01"},
+                    {"match_id": "espn_m2", "match_date": "2008-03-01"},
+                ]),
+                "jm": pd.DataFrame([
+                    {"match_id": "espn_m1", "player_id": "espn_p_11811", "player_name": "Iker Casillas", "first_name": "Iker", "team_name": "Real Madrid"},
+                    {"match_id": "espn_m1", "player_id": "espn_p_b1", "player_name": "Bruno", "first_name": "Bruno", "team_name": "Villarreal"},
+                    {"match_id": "espn_m2", "player_id": "espn_p_b2", "player_name": "Bruno", "first_name": "Bruno", "team_name": "Flamengo"},
+                ]),
+                "ev": pd.DataFrame(),
+                "pen": pd.DataFrame(),
+            }
+            chemins = historique_2008._chemins(tb, 2007)
+            for k, df_k in cache_pkl.items():
+                df_k.to_parquet(chemins[k], index=False)
+            assert historique_2008.empreinte_cache(tb)
+            historique_2008._CARTE_OPTA[str(tb)] = carte
+            res = historique_2008._unifie_ids(tb, cache_pkl["jm"])
+            ids_res = dict(zip(cache_pkl["jm"]["player_id"], res["player_id"]))
+            assert ids_res["espn_p_11811"] == "76ovpt7s5hxxvjswosxlg628l"
+            assert ids_res["espn_p_b1"] != ids_res["espn_p_b2"]
+            assert any(x["nom"] == "Bruno" for x in historique_2008.a_verifier())
+
     # Cas tirs sans xGOT (ex. 2008/09 sans xGOT) : _tirs_gardien doit retourner player_id
     import numpy as np, pandas as pd, gardiens
     t_no_xgot = pd.DataFrame([{"match_id": "m1", "team_id": "t2", "csc": False, "pen": False, "xgot": np.nan, "is_goal": True}])

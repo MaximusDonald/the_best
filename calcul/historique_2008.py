@@ -360,53 +360,163 @@ def _lire_cache_matchs(brut, ids, cle):
 
 
 _CARTE_OPTA = {}
+_A_VERIFIER = []
+
+
+def _norm_club(nom):
+    import saison as S
+    mots = [m for m in S.norm(nom).split() if m not in {"fc", "cf", "sc", "ac", "cd", "ud", "sd", "ca", "rcd", "rc", "afc", "club", "de", "real"}]
+    return " ".join(mots) or S.norm(nom)
+
+
+def _noms_candidats(pn, fn, ln=""):
+    import saison as S
+    out = set()
+    for cand in (S.nom_complet(pn, fn), pn, f"{fn} {pn}" if fn and pn and " " not in str(pn).strip() else "", f"{fn} {str(ln).split()[0]}" if fn and ln else ""):
+        n = S.norm(cand)
+        if n:
+            out.add(n)
+    return out
 
 
 def _carte_opta(brut):
-    """Dictionnaire {nom_normalise: opta_player_id} depuis joueurs_opta.json et les matchs Opta 2007-2011."""
+    """Index Opta {par_nom, infos_par_id} depuis joueurs_opta.json et opta_player_stats 2007-2014."""
     cle = str(brut)
     if cle in _CARTE_OPTA:
         return _CARTE_OPTA[cle]
     import pyarrow.parquet as pq
     import saison as S
-    carte = {}
+    par_nom = {}
+    infos = {}
+
+    def _ajoute(pid, nom, club=None, date=None):
+        pid = str(pid)
+        par_nom.setdefault(nom, set()).add(pid)
+        ent = infos.setdefault(pid, {"clubs": set(), "dates": set(), "noms": set()})
+        ent["noms"].add(nom)
+        if club:
+            ent["clubs"].add(_norm_club(club))
+        if date:
+            ent["dates"].add(str(date)[:10])
+
     jp = S.MODELES / "joueurs_opta.json"
     if jp.exists():
         for pid, info in json.loads(jp.read_text(encoding="utf-8")).items():
             n = S.norm(info.get("nom", ""))
             if n:
-                carte.setdefault(n, pid)
+                _ajoute(pid, n)
     st_p = brut / "opta_player_stats.parquet"
     if st_p.exists():
+        saisons_opta = [f"{a}-{a + 1}" for a in range(2007, 2012)] + ["2008", "2008 Austria-Switzerland", "2010", "2010 South Africa", "2011", "2011 Argentina"]
         t = pq.read_table(
             st_p,
-            columns=["player_id", "player_name", "first_name"],
-            filters=[("season", "in", [f"{a}-{a + 1}" for a in SAISONS_ESPN])],
-        ).to_pandas().drop_duplicates("player_id")
-        for pid, pn, fn in zip(t.player_id, t.player_name, t.first_name):
-            n = S.norm(S.nom_complet(pn, fn))
-            if n:
-                carte.setdefault(n, str(pid))
-    _CARTE_OPTA[cle] = carte
-    return carte
+            columns=["player_id", "player_name", "first_name", "last_name", "team_name", "match_date"],
+            filters=[("season", "in", saisons_opta)],
+        ).to_pandas()
+        for pid, pn, fn, ln, tn, dt in zip(t.player_id, t.player_name, t.first_name.fillna(""), t.last_name.fillna(""), t.team_name.fillna(""), t.match_date.fillna("")):
+            for n in _noms_candidats(pn, fn, ln):
+                _ajoute(pid, n, tn, dt)
+    res = {"par_nom": par_nom, "infos": infos}
+    _CARTE_OPTA[cle] = res
+    return res
+
+
+def a_verifier():
+    """Liste des rapprochements ESPN/Opta incertains laisses separes pour verification."""
+    return list(_A_VERIFIER)
+
+
+def empreinte_cache(brut):
+    """Empreinte SHA-256 des fichiers parquet ESPN extraits (reproductibilite 2007-2010)."""
+    import hashlib
+    out = {}
+    for a in SAISONS_ESPN:
+        for k, p in _chemins(brut, a).items():
+            if p.exists():
+                h = hashlib.sha256()
+                with open(p, "rb") as f:
+                    for bloc in iter(lambda: f.read(1 << 20), b""):
+                        h.update(bloc)
+                out[p.name] = {"octets": p.stat().st_size, "sha256": h.hexdigest()[:16]}
+    return out
 
 
 def _unifie_ids(brut, df, cols=("player_id",)):
-    """Remplace les espn_p_* par leur player_id Opta connu (pour relier clubs ESPN et Euro/Mondial Opta)."""
+    """Relie les espn_p_* a leur player_id Opta uniquement si le rapprochement est certain (nom complet + club ou unicite, 0 collision de date)."""
     if df.empty or not any(str(v).startswith("espn_p_") for v in df[cols[0]].dropna()):
         return df
     carte = _carte_opta(brut)
-    if not carte:
+    if not carte or not carte["par_nom"]:
         return df
     import saison as S
     jm = _lire_cache_matchs(brut, set(df.match_id), "jm")
+    if jm.empty:
+        return df
+    fx = _lire_cache_matchs(brut, set(df.match_id), "fx")
+    fx_dates = dict(zip(fx.match_id, fx.match_date.astype(str).str[:10])) if not fx.empty else {}
+    par_nom, infos = carte["par_nom"], carte["infos"]
+    # Agrege noms, clubs et dates de chaque identifiant ESPN
+    espn_info = {}
+    for mid, pid, pn, fn, tn in zip(jm.match_id, jm.player_id, jm.player_name, jm.first_name.fillna(""), jm.team_name.fillna("")):
+        if not str(pid).startswith("espn_p_"):
+            continue
+        ent = espn_info.setdefault(pid, {"noms": set(), "clubs": set(), "dates": set(), "label": S.nom_complet(pn, fn)})
+        ent["noms"] |= _noms_candidats(pn, fn)
+        if tn:
+            ent["clubs"].add(_norm_club(tn))
+        md = fx_dates.get(mid, "")
+        if md:
+            ent["dates"].add(md)
+
     espn_to_opta = {}
-    if not jm.empty:
-        for pid, pn, fn in zip(jm.player_id, jm.player_name, jm.first_name):
-            if pid not in espn_to_opta:
-                opta = carte.get(S.norm(S.nom_complet(pn, fn))) or carte.get(S.norm(pn))
-                if opta:
-                    espn_to_opta[pid] = opta
+    for pid, ent in espn_info.items():
+        cands = set()
+        for n in ent["noms"]:
+            cands |= par_nom.get(n, set())
+        if not cands:
+            continue
+        # Exclure toute collision de date (deux matchs le meme jour)
+        cands = {c for c in cands if not (ent["dates"] & infos[c]["dates"])}
+        if not cands:
+            _A_VERIFIER.append({"espn_id": pid, "nom": ent["label"], "raison": "collision_date"})
+            continue
+        # Priorite 1 : chevauchement de club normalise
+        avec_club = [c for c in cands if ent["clubs"] & infos[c]["clubs"]]
+        if len(avec_club) == 1:
+            espn_to_opta[pid] = avec_club[0]
+        elif len(avec_club) > 1:
+            _A_VERIFIER.append({"espn_id": pid, "nom": ent["label"], "raison": f"plusieurs_candidats_club:{len(avec_club)}"})
+        else:
+            # Priorite 2 : nom complet (>= 2 mots) unique dans Opta, jamais un mononyme
+            noms_complets = [n for n in ent["noms"] if " " in n]
+            cands_complets = set()
+            for n in noms_complets:
+                cands_complets |= par_nom.get(n, set())
+            cands_complets = {c for c in cands_complets if c in cands}
+            if len(cands_complets) == 1 and len(ent["clubs"]) <= 3:
+                espn_to_opta[pid] = next(iter(cands_complets))
+            else:
+                _A_VERIFIER.append({"espn_id": pid, "nom": ent["label"], "raison": f"incertain:{len(cands)}_candidats"})
+
+    # Verifier qu'aucun opta_id cible ne recoit deux espn_p_* jouant le meme jour
+    par_opta = {}
+    for pid, oid in espn_to_opta.items():
+        par_opta.setdefault(oid, []).append(pid)
+    for oid, pids in par_opta.items():
+        if len(pids) > 1:
+            dates_vues = set()
+            conflit = False
+            for pid in pids:
+                d_pid = espn_info[pid]["dates"]
+                if dates_vues & d_pid:
+                    conflit = True
+                    break
+                dates_vues |= d_pid
+            if conflit:
+                for pid in pids:
+                    espn_to_opta.pop(pid, None)
+                    _A_VERIFIER.append({"espn_id": pid, "nom": espn_info[pid]["label"], "raison": f"collision_multi_espn:{oid}"})
+
     if not espn_to_opta:
         return df
     df = df.copy()
