@@ -422,3 +422,33 @@ def test_votants_et_analyse_couverture_competitions():
         st_uel = complements.feuilles(brut, list(uel_10.match_id), ["goals", "player_name"])
         assert len(st_uel[st_uel.match_id == "8ov776jtvv78y085oygbjbsnp"]) > 20
         assert int(st_uel[st_uel.player_name.str.contains("Krasi", na=False)].goals.sum()) == 1
+
+
+def test_table_espn_empreinte_et_conflit_manuel(tmp_path, monkeypatch):
+    """L'empreinte de la table ESPN inclut code + Opta, et un lien manuel en conflit de date est rejete."""
+    import pandas as pd
+    import historique_2008 as h2008
+
+    brut = tmp_path / "brut"
+    brut.mkdir()
+    pd.DataFrame([
+        {"match_id": "espn_m_1", "competition": "EPL", "season": "2007-2008", "match_date": "2007-09-01", "home_team_id": "t1", "away_team_id": "t2"},
+    ]).to_parquet(brut / "espn_fx_2007.parquet", index=False)
+    pd.DataFrame([
+        {"match_id": "espn_m_1", "player_id": "espn_p_999", "player_name": "Test Player", "first_name": "Test", "last_name": "Player", "team_id": "t1", "team_name": "Club A", "minutes": 90},
+    ]).to_parquet(brut / "espn_jm_2007.parquet", index=False)
+    pd.DataFrame([
+        {"match_id": "opta_m_1", "player_id": "opta_1", "player_name": "Other", "first_name": "Other", "last_name": "Guy", "team_name": "Club B", "match_date": "2007-09-01", "competition": "UCL", "season": "2007-2008"},
+    ]).to_parquet(brut / "opta_player_stats.parquet", index=False)
+
+    monkeypatch.setattr(h2008, "_liens_manuels", lambda: ({"espn_p_999": {"opta_id": "opta_1"}}, "h_test"))
+    h2008._CARTE_OPTA.clear()
+    h2008._TABLE_OPTA.clear()
+    tbl = h2008._table_globale(brut)
+    emp = tbl["empreinte"]
+    assert "code_h2008" in emp and "opta_joueurs" in emp and "opta_stats" in emp and emp["opta_stats"]["octets"] > 0
+    assert "espn_p_999" not in tbl["table"]
+    assert any(x["espn_id"] == "espn_p_999" and "conflit_date_lien_manuel" in x["raison"] for x in tbl["a_verifier"])
+    h2008._CARTE_OPTA.clear()
+    h2008._TABLE_OPTA.clear()
+

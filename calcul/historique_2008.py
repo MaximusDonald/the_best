@@ -458,12 +458,28 @@ def _liens_manuels():
     return json.loads(txt).get("liens", {}), hashlib.sha256(txt.encode("utf-8")).hexdigest()[:16]
 
 
+def _empreinte_table(brut):
+    import hashlib, saison as S
+    p_code = Path(__file__)
+    h_code = hashlib.sha256(p_code.read_bytes()).hexdigest()[:16]
+    p_jo = S.MODELES / "joueurs_opta.json"
+    h_jo = hashlib.sha256(p_jo.read_bytes()).hexdigest()[:16] if p_jo.exists() else ""
+    p_st = brut / "opta_player_stats.parquet"
+    st_meta = {"octets": p_st.stat().st_size, "mtime_ns": p_st.stat().st_mtime_ns} if p_st.exists() else {}
+    liens_man, h_liens = _liens_manuels()
+    return liens_man, {
+        "espn": empreinte_cache(brut),
+        "liens_manuels": h_liens,
+        "code_h2008": h_code,
+        "opta_joueurs": h_jo,
+        "opta_stats": st_meta,
+    }
+
+
 def _table_globale(brut):
     """Construit et enregistre une table unique ESPN -> Opta sur tout le cache 2007-2010 avec son empreinte."""
     cle = str(brut)
-    emp = empreinte_cache(brut)
-    liens_man, h_liens = _liens_manuels()
-    emp_tot = {"espn": emp, "liens_manuels": h_liens}
+    liens_man, emp_tot = _empreinte_table(brut)
     if cle in _TABLE_OPTA and _TABLE_OPTA[cle]["empreinte"] == emp_tot:
         return _TABLE_OPTA[cle]
     f_table = brut / "espn_opta_table.json"
@@ -495,6 +511,11 @@ def _table_globale(brut):
     if {"competition", "season", "match_date", "home_team_id", "away_team_id"}.issubset(fx_all.columns):
         fx_all = fx_all.drop_duplicates(["competition", "season", "match_date", "home_team_id", "away_team_id"], keep="first")
     fx_dates = dict(zip(fx_all.match_id, fx_all.match_date.astype(str).str[:10]))
+    if {"competition", "season"}.issubset(fx_all.columns):
+        m_dup_opta = fx_all.competition.isin({"UCL", "UEL"}) & fx_all.season.eq("2010-2011")
+        fx_dates_opta = dict(zip(fx_all.loc[~m_dup_opta, "match_id"], fx_all.loc[~m_dup_opta, "match_date"].astype(str).str[:10]))
+    else:
+        fx_dates_opta = fx_dates
     jm_all = pd.concat(jm_parts, ignore_index=True)
     jm_all = jm_all[jm_all.match_id.isin(fx_dates)].copy()
 
@@ -518,15 +539,28 @@ def _table_globale(brut):
         ent["noms"] |= _noms_candidats(pn, fn)
         if tn:
             ent["clubs"].add(_norm_club(tn))
-        md = fx_dates.get(mid, "")
+        md = fx_dates_opta.get(mid, "")
         if md:
             ent["dates"].add(md)
 
     espn_to_opta = {}
     a_verif = {}
+    dates_man = {}
     for pid, info_m in liens_man.items():
         opta_m = info_m["opta_id"] if isinstance(info_m, dict) else str(info_m)
+        d_espn = espn_info.get(pid, {}).get("dates", set())
+        d_opta = infos.get(opta_m, {}).get("dates", set())
+        d_prev = dates_man.get(opta_m, set())
+        if (d_espn & d_opta) or (d_espn & d_prev):
+            a_verif[pid] = {
+                "espn_id": pid,
+                "nom": espn_info.get(pid, {}).get("label", pid),
+                "raison": f"conflit_date_lien_manuel:{opta_m}",
+            }
+            continue
         espn_to_opta[pid] = opta_m
+        if d_espn:
+            dates_man[opta_m] = d_prev | d_espn
 
     for pid, ent in espn_info.items():
         if pid in espn_to_opta:
@@ -581,7 +615,7 @@ def _table_globale(brut):
         _A_VERIFIER[x["espn_id"]] = x
     res = {"empreinte": emp_tot, "table": espn_to_opta, "col_interne": sorted(col_interne), "a_verifier": sorted(a_verif.values(), key=lambda x: x["espn_id"])}
     _TABLE_OPTA[cle] = res
-    if emp:
+    if emp_tot["espn"]:
         brut.mkdir(parents=True, exist_ok=True)
         f_table.write_text(json.dumps(res, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return res
