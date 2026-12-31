@@ -470,10 +470,11 @@ def joueurs(brut, mt, s):
     jm["xa"] = (xa * R["echelle_xa"]).fillna(jm.xa)          # xA absente de la source : recalculee match par match
     jm["xa"] = (jm["xa_match"] * R["echelle_xa"]).fillna(jm.xa)      # priorite a la xA exacte par match (opta_xmetrics_bymatch)
     jm = jm.drop(columns=["xa_match"])
-    # poste le plus joue
+    # poste le plus joue (hors matchs « hors score »)
     jm["sp_m"] = poste_match(jm)
-    q = jm[jm.sp_m != ""].groupby(["player_id", "sp_m"]).minutes.sum().reset_index().sort_values("minutes").drop_duplicates("player_id", keep="last").set_index("player_id").sp_m
-    seuls = set(jm.player_id[jm.gameStarted.eq(1)]) - set(q.index)
+    jm_sp = jm[~jm.competition.isin(SELECTIONS_SUPP.values())]
+    q = jm_sp[jm_sp.sp_m != ""].groupby(["player_id", "sp_m"]).minutes.sum().reset_index().sort_values("minutes").drop_duplicates("player_id", keep="last").set_index("player_id").sp_m
+    seuls = set(jm_sp.player_id[jm_sp.gameStarted.eq(1)]) - set(q.index)
     if seuls and s < 2017:
         v = complements.voisins(brut, seuls, s).assign(team_id="", team_formation="")
         v = v.assign(sp_m=poste_match(v))
