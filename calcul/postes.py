@@ -115,13 +115,21 @@ def classe(jm, actions, ligues, mini, rng, possession=True):
         q["duels"] = aerien if gr == "Avant-centre" else pd.concat([taux("n_tacles_tentes", d.n_defis, 20), aerien], axis=1).mean(axis=1)
         return q[[*QUALITES]].apply(lambda v: z(v, ref))
     tout = []
+    U_xi = rng.uniform(0.5, 1.5, (200, len(QUALITES)))
+    tirages_xi = {}
     for gr, poids in POIDS.items():
         d = base[(base.groupe == gr) | sait[gr]].copy()
         ref = (d.minutes >= mini) & (d.groupe == gr)
         q = qualites(d, ref, gr)
         min_gr = u[gr].reindex(d.index).fillna(0)
         note = (np.maximum(0.0, q[[*QUALITES]].fillna(0) @ pd.Series(poids) / 100 - VORP_Z0) * min_gr / 3000).where((d.minutes >= mini) & sait[gr].reindex(d.index))
-        valeurs.loc[d.index, gr] = note / max(float(note[ref].std()), 1e-6)
+        sd_ref = max(float(note[ref].std()), 1e-6)
+        valeurs.loc[d.index, gr] = note / sd_ref
+        w_all = np.array([poids[k] / 100 for k in QUALITES])
+        W_xi = U_xi * w_all
+        W_xi = W_xi / W_xi.sum(1, keepdims=True)
+        V_xi = np.maximum(0.0, q[[*QUALITES]].fillna(0).to_numpy() @ W_xi.T - VORP_Z0) * (min_gr / 3000).to_numpy()[:, None] / sd_ref
+        tirages_xi[gr] = {pid: V_xi[idx_r] for idx_r, pid in enumerate(d.index)}
         q, ref, d = q[d.groupe == gr], ref[d.groupe == gr], d[d.groupe == gr]
         d = d[["club", "championnat", "groupe", "minutes", "numero"]]
         for k in QUALITES:
@@ -140,7 +148,15 @@ def classe(jm, actions, ligues, mini, rng, possession=True):
             T = (-np.maximum(0.0, Q @ (W / W.sum(1, keepdims=True)).T - VORP_Z0) * jeu[:, None]).argsort(0).argsort(0) + 1
             d.loc[c, "bas"], d.loc[c, "haut"], d.loc[c, "premier"] = np.percentile(T, 10, axis=1), np.percentile(T, 90, axis=1), (T == 1).mean(1)
         tout.append(d)
-    return pd.concat(tout), onze(valeurs)
+    xi = onze(valeurs)
+    if xi:
+        f_best = max(xi, key=lambda f: xi[f]["total"])
+        tot_t = {f: np.sum([tirages_xi[pos][pid] for pid, pos, _ in info["joueurs"]], axis=0) for f, info in xi.items()}
+        for f, info in xi.items():
+            inc = float(np.std(tot_t[f_best] - tot_t[f])) if f != f_best else 0.0
+            info["incertitude"] = round(inc, 2)
+            info["egalite"] = bool(f != f_best and (xi[f_best]["total"] - info["total"]) < inc)
+    return pd.concat(tout), xi
 
 def classe_gardiens(jm, tirs_df, mini, rng):
     """Classement des gardiens par poste (10e onglet) avec 6 qualites et 1 000 tirages de poids."""
@@ -192,6 +208,6 @@ def volet_application(r, xi, buts_evites, noms, ident, avancement):
         tot, js = x.get("total"), x.get("joueurs", [])
         if tot is None or not np.isfinite(tot) or len(js) != 10 or len({i for i, _, _ in js}) != 10 or any(not np.isfinite(v) for _, _, v in js):
             continue
-        formations[f] = {"total": round(tot, 1), "joueurs": [{"id": ident.get(i), "nom": noms.get(i, i), "club": club.get(i), "numero": ent(no.get(i)), "poste": p, "habituel": gr.get(i, p), "valeur": round(v, 2)} for i, p, v in js]}
+        formations[f] = {"total": round(tot, 1), "incertitude": round(float(x.get("incertitude", 0.0)), 2), "egalite": bool(x.get("egalite", False)), "joueurs": [{"id": ident.get(i), "nom": noms.get(i, i), "club": club.get(i), "numero": ent(no.get(i)), "poste": p, "habituel": gr.get(i, p), "valeur": round(v, 2)} for i, p, v in js]}
     onze_ = {"retenue": max(formations, key=lambda f: formations[f]["total"]), "gardiens": G, "formations": formations} if (formations and G) else None
     return {"onze": onze_, "etat": "complete" if avancement == 1 else "en_cours", "part": round(avancement, 3), "postes": postes, "profils": profils}

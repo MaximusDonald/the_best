@@ -619,6 +619,52 @@ def test_xi_poste_choisi_4_4():
     assert ld_ids != ["poly"]
 
 
+def test_xi_formations_egalite_4_6():
+    """4.6 : incertitude des formations par tirages de poids et drapeau egalite dans classe/volet_application."""
+    import pandas as pd
+    import postes
+    rng = np.random.default_rng(12)
+    rows = []
+    profils = [
+        ("lg1", "Defender", 3), ("lg2", "Defender", 3),
+        ("dc1", "Defender", 5), ("dc2", "Defender", 6), ("dc3", "Defender", 5),
+        ("ld1", "Defender", 2), ("ld2", "Defender", 2),
+        ("md1", "Defensive Midfielder", 4), ("md2", "Defensive Midfielder", 4),
+        ("mc1", "Midfielder", 8), ("mc2", "Midfielder", 7), ("mc3", "Midfielder", 8),
+        ("mo1", "Attacking Midfielder", 10), ("mo2", "Attacking Midfielder", 10),
+        ("ag1", "Striker", 11), ("ag2", "Striker", 11),
+        ("ac1", "Striker", 9), ("ac2", "Striker", 9),
+        ("ad1", "Striker", 7), ("ad2", "Striker", 7),
+    ]
+    for idx, (pid, pos, fp) in enumerate(profils):
+        for m in range(25):
+            bonus = 1 if idx % 2 == 0 else 0
+            rows.append({"match_id": f"m{m}", "team_id": f"t{idx % 3}", "team_name": f"C{idx % 3}", "competition": "Premier League",
+                         "player_id": pid, "player_name": pid, "position": pos, "position_side": "Left" if pid[:2] in ("lg", "ag") else ("Right" if pid[:2] in ("ld", "ad") else "Centre"), "formation_place": fp,
+                         "minutes": 90, "shirt_number": fp, "buts": bonus, "penaltys": 0, "passes_d": 0, "xa": 0.1 + 0.05 * (idx % 2), "npxg": 0.05,
+                         "tacles_tentes": 3 + bonus, "dribbles_subis": 1, "aeriens_gagnes": 2 + bonus, "aeriens_perdus": 1,
+                         "tacles": 2 + bonus, "interceptions": 2 + bonus, "recuperations": 5 + bonus, "passes_avant": 10 + bonus,
+                         "entrees_dernier_tiers": 3 + bonus, "relances_longues": 2 + bonus, "passes_cles": 1 + bonus, "entrees_surface": 1 + bonus,
+                         "passes": 45, "passes_reussies": 38 + bonus, "controles_rates": 1, "ballons_perdus": 5, "touches": 60,
+                         "dribbles": 1 + bonus, "dribbles_connus": True, "tirs_xg": True})
+    jm_syn = pd.DataFrame(rows)
+    actions_syn = {k: k for k in saison.ACTIONS}
+    rp, xi = postes.classe(jm_syn, actions_syn, ["Premier League"], 900, rng, possession=True)
+    f_best = max(xi, key=lambda f: xi[f]["total"])
+    assert xi[f_best]["egalite"] is False and xi[f_best]["incertitude"] == 0.0
+    for f, info in xi.items():
+        assert "incertitude" in info and "egalite" in info
+        if f != f_best:
+            assert info["egalite"] == bool((xi[f_best]["total"] - info["total"]) < info["incertitude"])
+    noms = {i: i for i in rp.index}
+    ident = {i: i for i in rp.index}
+    gk_df = pd.DataFrame({"club": ["C0"], "minutes": [2250], "evites": [5.0], "buts": [20], "numero": [1]}, index=["gk0"])
+    app = postes.volet_application(rp, xi, gk_df, noms, ident, 1.0)
+    assert app["onze"] is not None
+    assert "egalite" in app["onze"]["formations"][f_best]
+
+
+
 
 
 
