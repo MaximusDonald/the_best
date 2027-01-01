@@ -508,5 +508,16 @@ def test_decalage_ligues_invariant():
     }]))
     assert np.isclose(float(am["decalage"].iloc[0]), saison.DECALAGE["Serie A Brésil"], atol=1e-9)
 
+    import calibre_decalage as cd
+    rows_cd = []
+    # 10 joueurs Brésil -> Top 5 (+0.04) et 10 Top 5 -> Brésil (-0.04) => IC95 exclut 0 dans les deux sens
+    for k in range(10):
+        rows_cd.append({"player_id": f"b_arr_{k}", "saison": 2018, "competition": "Serie A Brésil", "minutes": 1800, "apport": 0.0})
+        rows_cd.append({"player_id": f"b_arr_{k}", "saison": 2019, "competition": "Premier League", "minutes": 1800, "apport": 0.8 + 0.02 * (k % 3)})
+        rows_cd.append({"player_id": f"b_dep_{k}", "saison": 2018, "competition": "Premier League", "minutes": 1800, "apport": 0.8 + 0.02 * (k % 3)})
+        rows_cd.append({"player_id": f"b_dep_{k}", "saison": 2019, "competition": "Serie A Brésil", "minutes": 1800, "apport": 0.0})
+    res_cd = cd.calibre_decalages(pd.DataFrame(rows_cd))
+    assert res_cd["decalages"]["Serie A Brésil"] > 0 and res_cd["decalages"]["MLS"] == 0.0
+
 
 
