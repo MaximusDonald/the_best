@@ -490,9 +490,11 @@ def test_prevention_et_controle_def_hors_score():
 
 
 def test_decalage_ligues_invariant():
-    """3.1c : DECALAGE charge depuis opta_reglages.json et conserve l'invariant somme des volets == score + moy_tot."""
+    """3.1c : DECALAGE charge depuis opta_reglages.json (seul le Bresil passe le critere IC 95 % deux sens)."""
     assert set(saison.AUTRES.values()).issubset(set(saison.DECALAGE.keys()))
-    assert saison.DECALAGE["MLS"] > 0 and saison.DECALAGE["Liga Portugal"] < 0
+    assert saison.DECALAGE["Serie A Brésil"] > 0
+    for lg in ("Liga Portugal", "Eredivisie", "Liga Profesional Argentina", "Saudi Pro League", "MLS"):
+        assert saison.DECALAGE[lg] == 0.0
     assert saison.POIDS_TOUR["mondial_clubs"] == (1.25, 1.5, 1.75, 2.0, 2.5, 3.25)
     assert saison.POIDS_TOUR["libertadores"] == saison.POIDS_TOUR["europa"]
     assert saison.genre("African Cup of Nations") == "can" and saison.POIDS_TOUR["can"] == (1.3, 1.5, 1.75, 2.15, 2.6, 3.25)

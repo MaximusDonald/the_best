@@ -20,12 +20,12 @@
   "MLS": 0.55
  },
  "decalage_ligues": {
-  "Liga Portugal": -0.0105,
-  "Eredivisie": -0.0131,
+  "Liga Portugal": 0.0,
+  "Eredivisie": 0.0,
   "Serie A Brésil": 0.0355,
-  "Liga Profesional Argentina": 0.0134,
-  "Saudi Pro League": 0.0312,
-  "MLS": 0.0524
+  "Liga Profesional Argentina": 0.0,
+  "Saudi Pro League": 0.0,
+  "MLS": 0.0
  },
  "poisson": {
   "club": [
