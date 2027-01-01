@@ -481,7 +481,7 @@ def test_prevention_et_controle_def_hors_score():
         seg = saison.segments(brut, mt_epl, 2024, saison.OPTIONS["xg_partout"])
         tirs_df = saison.tirs(brut, list(mt_epl.match_id))
         t, d, moy_tot, tous, _ = saison.merite(jm, ctx, seg, 2024, 0.1, 20, np.random.default_rng(42), options=saison.OPTIONS, tirs_df=tirs_df)
-        somme_volets = t["finition"] + t["creation"] + t["construction"] + t["penaltys_v"] + t["decalage"] + t["impact"]
+        somme_volets = t["finition"] + t["creation"] + t["construction"] + t["penaltys_v"] + t["impact"]
         assert float((somme_volets - (t["score"] + moy_tot)).abs().max()) < 1e-6
 
         # Verifier l'absence de couverture -> NaN
@@ -493,23 +493,14 @@ def test_prevention_et_controle_def_hors_score():
 
 
 def test_decalage_ligues_invariant():
-    """3.1c : DECALAGE charge depuis opta_reglages.json (seul le Bresil passe le critere IC 95 % deux sens)."""
+    """3.1c : DECALAGE remis a 0 (echec consigne par biais d'age) et filtre IC95 de calibre_decalage."""
     import pandas as pd
     assert set(saison.AUTRES.values()).issubset(set(saison.DECALAGE.keys()))
-    assert saison.DECALAGE["Serie A Brésil"] > 0
-    for lg in ("Liga Portugal", "Eredivisie", "Liga Profesional Argentina", "Saudi Pro League", "MLS"):
+    for lg in saison.AUTRES.values():
         assert saison.DECALAGE[lg] == 0.0
     assert saison.POIDS_TOUR["mondial_clubs"] == (1.25, 1.5, 1.75, 2.0, 2.5, 3.25)
     assert saison.POIDS_TOUR["libertadores"] == saison.POIDS_TOUR["europa"]
     assert saison.genre("African Cup of Nations") == "can" and saison.POIDS_TOUR["can"] == (1.3, 1.5, 1.75, 2.15, 2.6, 3.25)
-    am = saison.apport_match(pd.DataFrame([{
-        "p_buts_eq": 0.0, "p_buts_ref": 0.0, "p_xg_eq": 0.0, "p_xg_ref": 0.0,
-        "p_passes_eq": 0.0, "p_passes_ref": 0.0, "p_xa_eq": 0.0, "p_xa_ref": 0.0,
-        "p_constr_eq": 0.0, "p_constr_ref": 0.0, "a_xg": True, "a_passes": True, "a_actions": True,
-        "npg": 0.0, "npxg": 0.0, "passes_d": 0.0, "xa": 0.0, "constr": 0.0,
-        "pen_net": 0.0, "minutes": 90.0, "competition": "Serie A Brésil",
-    }]))
-    assert np.isclose(float(am["decalage"].iloc[0]), saison.DECALAGE["Serie A Brésil"], atol=1e-9)
 
     import calibre_decalage as cd
     rows_cd = []

@@ -7,6 +7,11 @@ en separant les arrivees (hors Top 5 -> Top 5) et les departs (Top 5 -> hors Top
 Regle de conservation : un decalage n'est retenu que si l'intervalle de confiance a 95 %
 exclut 0 dans les deux sens (arrivees et departs). Les autres ligues restent a 0,0.
 
+Conclusion finale (echec de l'offset additif) : meme pour le Bresil qui passait ce filtre
+statistique, les jeunes joueurs partent et progressent tandis que les anciens reviennent et
+declinent ; l'age fausse donc les deux sens (comme en MLS et Arabie saoudite). Tous les
+decalages additifs ont ete remis a 0,0 dans modeles/opta_reglages.json.
+
 Usage :
     python calcul/calibre_decalage.py --brut brut
 """
