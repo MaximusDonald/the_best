@@ -514,4 +514,32 @@ def test_decalage_ligues_invariant():
     assert res_cd["decalages"]["Serie A Brésil"] > 0 and res_cd["decalages"]["MLS"] == 0.0
 
 
+def test_xi_garde_fous_4_1():
+    """4.1 : refuser un XI si un joueur n'a pas de note, si un total est vide ou s'il n'y a pas de gardien."""
+    import pandas as pd
+    import postes
+    # Cas 1 : moins de 10 joueurs -> aucune formation valide
+    val_court = pd.DataFrame(1.0, index=[f"p{i}" for i in range(9)], columns=[*postes.POIDS])
+    assert postes.onze(val_court) == {}
+    # Cas 2 : un poste requis n'a aucun joueur note (NaN partout pour Lateral droit) -> formation exclue
+    val_nan = pd.DataFrame(1.0, index=[f"p{i}" for i in range(11)], columns=[*postes.POIDS])
+    val_nan["Latéral droit"] = np.nan
+    assert postes.onze(val_nan) == {}
+    # Cas 3 : aucun gardien -> volet_application refuse le XI (onze=None)
+    val_ok = pd.DataFrame(1.0, index=[f"p{i}" for i in range(11)], columns=[*postes.POIDS])
+    xi_ok = postes.onze(val_ok)
+    assert len(xi_ok) == len(postes.FORMATIONS)
+    r_vide = pd.DataFrame({
+        "club": ["C"] * 11, "groupe": ["Avant-centre"] * 11, "numero": [9] * 11,
+        "minutes": [1800] * 11, "rang": list(range(1, 12)), "bas": [1] * 11, "haut": [2] * 11,
+        "premier": [0.1] * 11, "effectif": [11] * 11,
+        **{f"c_{k}": [50.0] * 11 for k in postes.QUALITES},
+    }, index=val_ok.index)
+    noms = {i: i for i in val_ok.index}
+    ident = {i: i for i in val_ok.index}
+    app = postes.volet_application(r_vide, xi_ok, pd.DataFrame(), noms, ident, 1.0)
+    assert app["onze"] is None
+
+
+
 

@@ -27,11 +27,15 @@ POIDS_GK = {"arrets": 40, "penaltys": 10, "aerien": 15, "balayage": 15, "relance
 def onze(valeurs):
     """valeurs : joueur x poste, vide si le joueur n'y joue pas. Meilleure affectation de chaque formation."""
     from scipy.optimize import linear_sum_assignment
+    if len(valeurs) < 10:
+        return {}
     M = {}
     for f, places in FORMATIONS.items():
         v = valeurs[places].to_numpy(float)
         i, j = linear_sum_assignment(np.where(np.isnan(v), -1e6, v), maximize=True)
         o = np.argsort(j)
+        if np.isnan(v[i, j]).any() or len(set(i)) != 10:
+            continue
         M[f] = {"total": float(v[i, j].sum()), "joueurs": [(valeurs.index[a], places[b], float(v[a, b])) for a, b in zip(i[o], j[o])]}
     return M
 
@@ -180,7 +184,12 @@ def volet_application(r, xi, buts_evites, noms, ident, avancement):
               "premier": round(float(x.premier), 3), "qualites": notes(x)} for i, x in r[(r.groupe == g) & (r["rang"] <= 25)].sort_values("rang").iterrows()]} for g in POIDS}
     profils = {ident[i]: {"poste": x.groupe, "rang": ent(x["rang"]), "effectif": int(x.effectif), "qualites": notes(x)} for i, x in r[r.index.isin(ident)].iterrows() if pd.notna(x.c_recuperation)}
     club, gr, no = r.club.to_dict(), r.groupe.to_dict(), r.numero.to_dict()
-    G = [{"id": ident.get(i), "nom": noms.get(i, i), "club": x.club, "numero": ent(x.numero), "poste": "Gardien", "evites": round(float(x.evites), 1), "buts": int(x.buts)} for i, x in buts_evites.head(3).iterrows()]
-    formations = {f: {"total": round(x["total"], 1), "joueurs": [{"id": ident.get(i), "nom": noms.get(i, i), "club": club.get(i), "numero": ent(no.get(i)), "poste": p, "habituel": gr.get(i, p), "valeur": round(v, 2)} for i, p, v in x["joueurs"]]} for f, x in xi.items()}
-    onze_ = {"retenue": max(formations, key=lambda f: xi[f]["total"]) if formations else None, "gardiens": G, "formations": formations}
+    G = [{"id": ident.get(i), "nom": noms.get(i, i), "club": x.club, "numero": ent(x.numero), "poste": "Gardien", "evites": round(float(x.evites), 1), "buts": int(x.buts)} for i, x in buts_evites.head(3).iterrows()] if buts_evites is not None and not buts_evites.empty else []
+    formations = {}
+    for f, x in (xi or {}).items():
+        tot, js = x.get("total"), x.get("joueurs", [])
+        if tot is None or not np.isfinite(tot) or len(js) != 10 or len({i for i, _, _ in js}) != 10 or any(not np.isfinite(v) for _, _, v in js):
+            continue
+        formations[f] = {"total": round(tot, 1), "joueurs": [{"id": ident.get(i), "nom": noms.get(i, i), "club": club.get(i), "numero": ent(no.get(i)), "poste": p, "habituel": gr.get(i, p), "valeur": round(v, 2)} for i, p, v in js]}
+    onze_ = {"retenue": max(formations, key=lambda f: formations[f]["total"]), "gardiens": G, "formations": formations} if (formations and G) else None
     return {"onze": onze_, "etat": "complete" if avancement == 1 else "en_cours", "part": round(avancement, 3), "postes": postes, "profils": profils}

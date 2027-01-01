@@ -925,6 +925,11 @@ def exporte(o, s, dossier, etat, brut, vote=None):
     empreinte.inscrit(dossier, s, sortie["modele"], o["sources"], o["couverture"])
     P = json.loads((dossier / "postes.json").read_text(encoding="utf-8"))
     P["qualites"], P["poids"] = postes.QUALITES, postes.POIDS
+    if s < 2011:                                             # 2007-2010 : identites et actions incompletes -> bloquer XI et Par poste
+        P["saisons"].pop(str(s), None)
+        ecrit("postes.json", P, separators=(",", ":"))
+        print("Ecrit :", f"saison_{s}.json,", len(J), "joueurs ; postes/XI bloques pour 2007-2010")
+        return ident
     jp = jm[~jm.competition.isin([*AJOUTS.values(), *AUTRES.values()])].reset_index(drop=True)
     evites = postes.gardiens(tirs(brut, list(set(jp.match_id))), jp)
     jp["dribbles"], jp["dribbles_connus"] = complements.dribbles(brut, jp)
