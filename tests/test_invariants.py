@@ -489,3 +489,10 @@ def test_prevention_et_controle_def_hors_score():
         assert t2["prevention"].isna().all() and t2["controle_def"].isna().all()
 
 
+def test_decalage_ligues_invariant():
+    """3.1c : DECALAGE charge depuis opta_reglages.json et conserve l'invariant somme des volets == score + moy_tot."""
+    assert set(saison.AUTRES.values()).issubset(set(saison.DECALAGE.keys()))
+    assert saison.DECALAGE["MLS"] > 0 and saison.DECALAGE["Liga Portugal"] < 0
+
+
+

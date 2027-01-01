@@ -60,6 +60,7 @@ _fac_def = R.get("facteur_ligues", {})
 FACTEUR = {**{c: _fac_def.get(c, R["facteur_autres_championnats"]) for c in AUTRES.values()},
            "Coupe des Pays-Bas": 0.77, "Coupe du Portugal": 0.77, "Coupe de la Ligue portugaise": 0.77,
            "Copa Libertadores": 0.72, "AFC Champions League": 0.55}      # mesure sur les transferts vers les cinq grands (plan, V3.2 & AG-5)
+DECALAGE = R.get("decalage_ligues", {})                    # decalage additif par 90 min mesure sur transferts 2015-2021 (3.1c)
 DIVISIONS = R.get("divisions_inferieures", 0.0)            # clubs hors des cinq championnats, en coupe nationale
 XG_TOURNOIS = {("FIFA World Cup", 2017), ("FIFA World Cup", 2022), ("UEFA Euro", 2020), ("UEFA Euro", 2023), ("Copa America", 2023), ("African Cup of Nations", 2023)}
 INTERVALLES = {"part_xg": [0.25, 0.75], "rho": [0.2, 0.8], "alpha": [0.0, 3.0], "coef_construction": [0.0, 0.5], "coef_penalty": [0.25, 0.75], "gamma": [0.5, 1.5], "force_m1": [0.5, 1.5], "coef_prevention": [0.5, 1.5], "coef_def": [0.0, 1.0]}
@@ -746,6 +747,7 @@ def merite(jm, ctx, seg, s, avancement, tirages, rng, options=V1, tirs_df=None):
     npg, npxg, pd_, xa, con, pen, prv, dfn = [d[c].to_numpy(float) for c in ("npg", "npxg", "passes_d", "xa", "constr", "pen_net", "prev_net", "def_net")]
     P = {f"{a}_{b}": d[f"p_{a}_{b}"].to_numpy() for a in MOD for b in ("eq", "ref")}
     fac = d.competition.map(FACTEUR).fillna(1.0).to_numpy()
+    dec = d.competition.map(DECALAGE).fillna(0.0).to_numpy() * (mins / 90.0)
     def par_match(q, w8):
         att = lambda a: np.exp(q["rho"] * P[f"{a}_eq"] + (1 - q["rho"]) * P[f"{a}_ref"])
         w, h = q["part_xg"], w8 * (1 + q["alpha"] * enj + q["gamma"] * tr)
@@ -753,7 +755,7 @@ def merite(jm, ctx, seg, s, avancement, tirages, rng, options=V1, tirs_df=None):
         A = creation(pd_ - att("passes"), xa - att("xa"), w, psd, act)
         ec = np.clip(np.bincount(code, mins * w8, k) / np.maximum(np.bincount(code, mins * w8 * act, k), 1), 1, 2)
         echel = lambda v: v * fac * h                          # decote symetrique : reduit gains et pertes hors Top 5
-        return [echel(F), echel(A), echel(np.where(act, con - att("constr"), 0.0) * q["coef_construction"] * ec[code]), echel(q["coef_penalty"] * pen)]
+        return [echel(F) + dec * w8, echel(A), echel(np.where(act, con - att("constr"), 0.0) * q["coef_construction"] * ec[code]), echel(q["coef_penalty"] * pen)]
     vol = lambda q: np.bincount(code, club * mins / 90 * (1 + q["alpha"] * enj + q["gamma"] * tr), k)
     V = par_match(CENTRE, np.ones(len(d)))
     d["apport"] = sum(V)
