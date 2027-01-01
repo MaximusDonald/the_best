@@ -67,15 +67,16 @@ def groupes(m):
     return np.select([p == "Goalkeeper", lateral & gauche, lateral, p == "Defender", ailier & gauche, ailier, p == "Defensive Midfielder", p == "Midfielder", p == "Attacking Midfielder", p == "Striker"],
                      ["Gardien", "Latéral gauche", "Latéral droit", "Défenseur central", "Ailier gauche", "Ailier droit", "Milieu défensif", "Milieu central", "Milieu offensif", "Avant-centre"], default="")
 
-def classe(jm, actions, ligues, mini, rng):
+def classe(jm, actions, ligues, mini, rng, possession=True):
     """jm : une ligne par joueur-match. Renvoie une ligne par joueur, avec centiles, rang, fourchette et part des tirages gagnes."""
     m = jm.assign(**{k: jm[v] for k, v in actions.items()}, npg=(jm.buts - jm.penaltys).clip(lower=0), decisives=jm.passes_d)
-    # Ajustement par la possession adverse pour la recuperation defensive
-    passes_eq = m.groupby(["match_id", "team_id"]).passes.transform("sum").clip(lower=1.0)
-    passes_match = m.groupby("match_id").passes.transform("sum").clip(lower=2.0)
-    part_adv = (2.0 * (passes_match - passes_eq) / passes_match).clip(0.4, 1.8)
-    for k in ("tacles", "interceptions", "recuperations"):
-        m[k] = m[k] / part_adv
+    if possession:
+        # Ajustement par la possession adverse pour la recuperation defensive
+        passes_eq = m.groupby(["match_id", "team_id"]).passes.transform("sum").clip(lower=1.0)
+        passes_match = m.groupby("match_id").passes.transform("sum").clip(lower=2.0)
+        part_adv = (2.0 * (passes_match - passes_eq) / passes_match).clip(0.4, 1.8)
+        for k in ("tacles", "interceptions", "recuperations"):
+            m[k] = m[k] / part_adv
     m["defis"], m["aeriens"], m["groupe"] = m.tacles_tentes + m.dribbles_subis, m.aeriens_gagnes + m.aeriens_perdus, groupes(m)
     stats = [*actions, "defis", "aeriens", "xa", "npg", "npxg", "decisives", "dribbles"]
     for k in stats:                                          # minutes des matchs ou la mesure existe
