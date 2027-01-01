@@ -634,12 +634,15 @@ def creation(p, x, w, a_passes, a_xa):
     return np.select([a_passes & a_xa, a_passes, a_xa], [(1 - w) * p + w * x, p, x], 0.0)
 
 def apport_match(d):
-    """Apport de chaque match aux reglages centraux, sans poids de match : finition, creation, construction et penaltys."""
+    """Apport de chaque match aux reglages centraux, sans poids de match : finition, creation, construction, penaltys et decalage."""
     att = lambda a: np.exp(0.5 * d[f"p_{a}_eq"] + 0.5 * d[f"p_{a}_ref"])
     F = np.where(d.a_xg, 0.5 * (d.npg - att("buts")) + 0.5 * (d.npxg - att("xg")), d.npg - att("buts"))
     A = creation(d.passes_d - att("passes"), d.xa - att("xa"), 0.5, d.a_passes, d.a_actions)
-    return pd.DataFrame({"finition": F, "creation": A, "construction": np.where(d.a_actions, 0.25 * (d.constr - att("constr")), 0.0),
-                         "penaltys": 0.5 * d.pen_net}, index=d.index).mul(d.competition.map(FACTEUR).fillna(1.0), axis=0)
+    res = pd.DataFrame({"finition": F, "creation": A, "construction": np.where(d.a_actions, 0.25 * (d.constr - att("constr")), 0.0),
+                        "penaltys": 0.5 * d.pen_net}, index=d.index).mul(d.competition.map(FACTEUR).fillna(1.0), axis=0)
+    if "minutes" in d.columns:
+        res["decalage"] = d.competition.map(DECALAGE).fillna(0.0) * (d.minutes / 90.0)
+    return res
 
 def prepare(jm, ctx, s, options):
     """Attendus de chaque joueur dans chaque match et colonnes du score."""
@@ -755,7 +758,7 @@ def merite(jm, ctx, seg, s, avancement, tirages, rng, options=V1, tirs_df=None):
         A = creation(pd_ - att("passes"), xa - att("xa"), w, psd, act)
         ec = np.clip(np.bincount(code, mins * w8, k) / np.maximum(np.bincount(code, mins * w8 * act, k), 1), 1, 2)
         echel = lambda v: v * fac * h                          # decote symetrique : reduit gains et pertes hors Top 5
-        return [echel(F) + dec * w8, echel(A), echel(np.where(act, con - att("constr"), 0.0) * q["coef_construction"] * ec[code]), echel(q["coef_penalty"] * pen)]
+        return [echel(F), echel(A), echel(np.where(act, con - att("constr"), 0.0) * q["coef_construction"] * ec[code]), echel(q["coef_penalty"] * pen), dec * w8]
     vol = lambda q: np.bincount(code, club * mins / 90 * (1 + q["alpha"] * enj + q["gamma"] * tr), k)
     V = par_match(CENTRE, np.ones(len(d)))
     d["apport"] = sum(V)
@@ -783,7 +786,7 @@ def merite(jm, ctx, seg, s, avancement, tirages, rng, options=V1, tirs_df=None):
         rangs[t, np.argsort(-(a_ - a_[cinq_m].mean() + q["force_m1"] * ECHELLE * (z_ - z_[cinq_m].mean())))] = np.arange(1, k + 1)
     g = d.groupby("player_id")
     t = pd.DataFrame({"poste": g.poste.first().reindex(ids), "championnat": champ, "minutes": g.minutes.sum().reindex(ids),
-                      "buts": g.buts.sum().reindex(ids), "passes": g.passes_d.sum().reindex(ids), "finition": T[0], "creation": T[1], "construction": T[2], "penaltys_v": T[3],
+                      "buts": g.buts.sum().reindex(ids), "passes": g.passes_d.sum().reindex(ids), "finition": T[0], "creation": T[1], "construction": T[2], "penaltys_v": T[3], "decalage": T[4],
                       "prevention": T_prev, "controle_def": T_def, "impact": ECHELLE * (b - moy_b), "impact_att": ECHELLE * (b_att - moy_att), "impact_def": ECHELLE * (b_def - moy_def),
                       "score": score, "p1": (rangs == 1).mean(0), "p3": (rangs <= 3).mean(0), "p10": (rangs <= 10).mean(0),
                       "r_bas": np.percentile(rangs, 5, axis=0, method="nearest"), "r_haut": np.percentile(rangs, 95, axis=0, method="nearest")}, index=ids)
@@ -884,7 +887,7 @@ def exporte(o, s, dossier, etat, brut, vote=None):
         g, h = m[m.a_xg.fillna(False).astype(bool)], m[m.a_actions.fillna(False).astype(bool)]
         J.append({"id": ident[i], "nom": noms[i], "club": None if pd.isna(club.get(i)) else str(club.get(i)), "championnat": None if pd.isna(x.championnat) else str(x.championnat), "poste": x.poste, "rang": int(x["rang"]), "rang_poste": int(x.rang_poste), "score": r(x.score), "p1": r(x.p1, 3), "p3": r(x.p3, 3), "p10": r(x.p10, 3), "fourchette": [int(x.r_bas), int(x.r_haut)],
                   "minutes": int(x.minutes), "matchs": len(m), "buts": int(x.buts), "passes": int(x.passes), "penaltys": int(m.penaltys.fillna(0).sum()), "buts_xg": int(g.npg.fillna(0).sum()), "xg": r(g.npxg.fillna(0).sum()), "passes_xg": int(h.passes_d.fillna(0).sum()), "xa": r(h.xa.fillna(0).sum()),
-                  "volets": {"finition": r(x.finition, 2), "creation": r(x.creation, 2), "construction": r(x.construction, 2), "penaltys": r(x.penaltys_v, 2), "prevention": r(x.prevention, 2), "controle_def": r(x.controle_def, 2), "impact": r(x.impact, 2), "impact_att": r(x.impact_att, 2), "impact_def": r(x.impact_def, 2)}, "rang_officiel": rang_off.get(i), "points": points.get(i, 0), "rang_votants": int(rv[i]) if vote else None, "part_votants": r(vote["part"][i], 4) if vote else None,
+                  "volets": {"finition": r(x.finition, 2), "creation": r(x.creation, 2), "construction": r(x.construction, 2), "penaltys": r(x.penaltys_v, 2), "decalage": r(x.decalage, 2) if "decalage" in x.index else 0.0, "prevention": r(x.prevention, 2), "controle_def": r(x.controle_def, 2), "impact": r(x.impact, 2), "impact_att": r(x.impact_att, 2), "impact_def": r(x.impact_def, 2)}, "rang_officiel": rang_off.get(i), "points": points.get(i, 0), "rang_votants": int(rv[i]) if vote else None, "part_votants": r(vote["part"][i], 4) if vote else None,
                   "progression": {"valeur": r(prog[i]), "rang": int(rang_prog[i]), "sur": len(prog), "rang_poste": int(rang_prog_p[i]), "sur_poste": int(taille_p[i])} if i in prog.index else None,
                   "niveau": fiches.get(i),
                   "parcours": [[str(a)[:10], r(b, 2), 0 if pd.isna(c) else int(c), 0 if pd.isna(e) else int(e), CODE.get(k, "SE")] for a, b, c, e, k in zip(m.date, m.apport, m.buts, m.passes_d, m.competition)]})
