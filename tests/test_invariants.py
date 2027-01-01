@@ -493,6 +493,7 @@ def test_decalage_ligues_invariant():
     """3.1c : DECALAGE charge depuis opta_reglages.json et conserve l'invariant somme des volets == score + moy_tot."""
     assert set(saison.AUTRES.values()).issubset(set(saison.DECALAGE.keys()))
     assert saison.DECALAGE["MLS"] > 0 and saison.DECALAGE["Liga Portugal"] < 0
+    assert saison.POIDS_TOUR["mondial_clubs"] == (1.25, 1.5, 1.75, 2.0, 2.5, 3.25)
 
 
 
