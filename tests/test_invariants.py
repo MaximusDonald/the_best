@@ -543,20 +543,31 @@ def test_xi_garde_fous_4_1():
 
 @pytest.mark.lent
 def test_xi_4_2_4_3_deux_saisons():
-    """4.2 & 4.3 : appels reels sur 2015/16 et 2024/25 (VORP_Z0=0.0, 11 joueurs distincts, corr note/minutes < 0.40)."""
+    """4.2 & 4.3 : appels reels sur 2015/16 et 2024/25 avec jp complet (comparaison XI main + repere poss=True)."""
     import pandas as pd
     import complements, postes
     assert postes.VORP_Z0 == 0.0
     brut = saison.RACINE / "brut"
+    attendus_main = {
+        2015: ("4-4-2", {"Filipe Luís", "M. Hummels", "Thiago Silva", "I. Abate", "Neymar", "I. Gueye", "T. Kroos", "L. Messi", "Z. Ibrahimović", "Cristiano Ronaldo"}),
+        2024: ("4-2-3-1", {"M. Mittelstädt", "N. Schlotterbeck", "V. van Dijk", "F. Valverde", "J. Kimmich", "M. Locatelli", "Raphinha", "Bruno Fernandes", "O. Dembélé", "K. Mbappé"}),
+    }
     if (brut / "opta_fixtures.parquet").exists() and (brut / "events_EPL.parquet").exists():
-        for yr in (2015, 2024):
-            fx, mt = saison.calendrier(brut, yr, pd.Timestamp(f"{yr+1}-07-31"), options=saison.OPTIONS)
-            mt_l5 = mt[(mt.saison == yr) & mt.competition.isin(saison.CINQ)].copy()
-            jp = saison.joueurs(brut, mt_l5, yr)
+        for yr, (f_exp, noms_exp) in attendus_main.items():
+            fx, mt = saison.calendrier(brut, yr, pd.Timestamp(f"{yr+1}-08-01"), options=saison.OPTIONS)
+            jm = saison.joueurs(brut, mt, yr)
+            jp = jm[~jm.competition.isin([*saison.AJOUTS.values(), *saison.AUTRES.values()])].reset_index(drop=True)
             jp["dribbles"], jp["dribbles_connus"] = complements.dribbles(brut, jp)
-            rp, xi = postes.classe(jp, saison.ACTIONS, saison.CINQ, saison.MINUTES_PLEINES, np.random.default_rng(42))
+            _, xi_main = postes.classe(jp, saison.ACTIONS, saison.CINQ, saison.MINUTES_PLEINES, np.random.default_rng(42), possession=False)
+            f_main = max(xi_main, key=lambda f: xi_main[f]["total"])
+            assert f_main == f_exp
+            noms_main = {jp.loc[jp.player_id == i, "player_name"].iloc[0] for i, _, _ in xi_main[f_main]["joueurs"]}
+            assert noms_main == noms_exp
+
+            rp, xi = postes.classe(jp, saison.ACTIONS, saison.CINQ, saison.MINUTES_PLEINES, np.random.default_rng(42), possession=True)
             assert len(xi) == len(postes.FORMATIONS)
             f_best = max(xi, key=lambda f: xi[f]["total"])
+            assert f_best == f_exp
             js = xi[f_best]["joueurs"]
             assert len(js) == 10 and len({i for i, _, _ in js}) == 10
             cmins = [float(rp[(rp.groupe == gr) & rp.score.notna()].score.corr(rp[(rp.groupe == gr) & rp.score.notna()].minutes)) for gr in postes.POIDS]
