@@ -495,6 +495,7 @@ def test_decalage_ligues_invariant():
     assert saison.DECALAGE["MLS"] > 0 and saison.DECALAGE["Liga Portugal"] < 0
     assert saison.POIDS_TOUR["mondial_clubs"] == (1.25, 1.5, 1.75, 2.0, 2.5, 3.25)
     assert saison.POIDS_TOUR["libertadores"] == saison.POIDS_TOUR["europa"]
+    assert saison.genre("African Cup of Nations") == "can" and saison.POIDS_TOUR["can"] == (1.3, 1.5, 1.75, 2.15, 2.6, 3.25)
 
 
 

@@ -69,9 +69,9 @@ POIDS_TOUR = {"club": (1.5, 1.75, 2.0, 2.5, 3.0, 4.0), "mondial": (2.0, 2.25, 2.
               "nations": (1.0, 1.15, 1.25, 1.5, 1.75, 2.25), "qualifs": (1.0, 1.25, 1.25, 1.25, 1.25, 1.25), "mondial_clubs": (1.25, 1.5, 1.75, 2.0, 2.5, 3.25),
               "libertadores": (1.0, 1.25, 1.5, 1.75, 2.25, 3.0), "afc_cl": (1.0, 1.25, 1.4, 1.6, 2.0, 2.5),
               "coupe": (0.5, 0.5, 0.75, 1.0, 1.25, 2.0), "coupe_ligue": (0.5, 0.5, 0.5, 0.75, 1.0, 1.5), "supercoupe": (1.0, 1.0, 1.0, 1.0, 1.0, 1.25), "super_europe": (1.25, 1.25, 1.25, 1.25, 1.25, 1.5),
-              "europa": (1.0, 1.25, 1.5, 1.75, 2.25, 3.0), "conference": (0.75, 1.0, 1.1, 1.25, 1.5, 2.0)}
+              "europa": (1.0, 1.25, 1.5, 1.75, 2.25, 3.0), "conference": (0.75, 1.0, 1.1, 1.25, 1.5, 2.0), "can": (1.3, 1.5, 1.75, 2.15, 2.6, 3.25)}
 def genre(c):
-    return ("mondial" if c == "FIFA World Cup" else "continent" if c in TOURNOIS.values() else "nations" if c == "UEFA Nations League"
+    return ("mondial" if c == "FIFA World Cup" else "can" if c == "African Cup of Nations" else "continent" if c in TOURNOIS.values() else "nations" if c == "UEFA Nations League"
             else "qualifs" if c in SELECTIONS_SUPP.values() else "mondial_clubs" if c == "Coupe du monde des clubs"
             else "libertadores" if c == "Copa Libertadores" else "afc_cl" if c == "AFC Champions League"
             else "coupe_ligue" if c in ("Coupe de la Ligue anglaise", "Coupe de la Ligue portugaise") else "coupe" if c in COUPES.values()
