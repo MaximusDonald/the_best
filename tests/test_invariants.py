@@ -370,30 +370,6 @@ def test_votants_et_analyse_couverture_competitions():
     jm_p = complements.postes(saison.RACINE / "brut", jm_hs.copy())
     assert len(jm_p) == 1
 
-    # Point D + sp : depuis calendrier() et joueurs(), avec et sans hors score sur toute la saison 2024/25 -> ecart <= 0.001
-    brut = saison.RACINE / "brut"
-    if (brut / "opta_fixtures.parquet").exists() and (brut / "EloRatings.csv").exists():
-        import numpy as np
-        fx_24, mt_24 = saison.calendrier(brut, 2024, pd.Timestamp("2025-07-31"), options=saison.OPTIONS)
-        mt_24, _ = saison.forces(brut, fx_24, mt_24)
-        mt_24["Eh_brut"], mt_24["Ea_brut"] = mt_24.Eh, mt_24.Ea
-        mt_avec = mt_24[mt_24.saison == 2024].copy()
-        mt_sans = mt_avec[~mt_avec.competition.isin(saison.SELECTIONS_SUPP.values())].copy()
-        jm_avec = saison.joueurs(brut, mt_avec, 2024)
-        jm_sans = saison.joueurs(brut, mt_sans, 2024)
-        sp_avec = jm_avec[~jm_avec.competition.isin(saison.SELECTIONS_SUPP.values())].set_index(["match_id", "player_id"]).sp
-        sp_sans = jm_sans.set_index(["match_id", "player_id"]).sp
-        assert (sp_avec == sp_sans).all()
-        ids = list(mt_avec.match_id)
-        tirs_24 = saison.tirs(brut, ids)
-        seg_24 = saison.segments(brut, mt_avec, 2024, saison.OPTIONS["xg_partout"])
-        ctx_avec = saison.contexte(mt_24, jm_avec, 2024, np.random.default_rng(42))
-        ctx_sans = saison.contexte(mt_24[~mt_24.competition.isin(saison.SELECTIONS_SUPP.values())], jm_sans, 2024, np.random.default_rng(42))
-        t_avec, _, _, _, gk_avec = saison.merite(jm_avec, ctx_avec, seg_24, 2024, 1.0, 50, np.random.default_rng(42), options=saison.OPTIONS, tirs_df=tirs_24)
-        t_sans, _, _, _, gk_sans = saison.merite(jm_sans, ctx_sans, seg_24, 2024, 1.0, 50, np.random.default_rng(42), options=saison.OPTIONS, tirs_df=tirs_24)
-        assert float((t_avec["score"] - t_sans["score"]).abs().max()) <= 0.001
-        assert float((gk_avec["score"] - gk_sans["score"]).abs().max()) <= 0.001
-
     # 2.2 : SELECTIONS_SUPP survivent a forces() (avec donnees reelles si opta_fixtures present)
     brut = saison.RACINE / "brut"
     if (brut / "opta_fixtures.parquet").exists() and (brut / "EloRatings.csv").exists():
@@ -422,6 +398,33 @@ def test_votants_et_analyse_couverture_competitions():
         st_uel = complements.feuilles(brut, list(uel_10.match_id), ["goals", "player_name"])
         assert len(st_uel[st_uel.match_id == "8ov776jtvv78y085oygbjbsnp"]) > 20
         assert int(st_uel[st_uel.player_name.str.contains("Krasi", na=False)].goals.sum()) == 1
+
+
+@pytest.mark.lent
+def test_hors_score_saison_2024_complete():
+    """Suite complete (lente) : depuis calendrier() et joueurs(), avec et sans hors score sur tout 2024/25 -> ecart <= 0.001."""
+    import pandas as pd
+    brut = saison.RACINE / "brut"
+    if (brut / "opta_fixtures.parquet").exists() and (brut / "EloRatings.csv").exists():
+        fx_24, mt_24 = saison.calendrier(brut, 2024, pd.Timestamp("2025-07-31"), options=saison.OPTIONS)
+        mt_24, _ = saison.forces(brut, fx_24, mt_24)
+        mt_24["Eh_brut"], mt_24["Ea_brut"] = mt_24.Eh, mt_24.Ea
+        mt_avec = mt_24[mt_24.saison == 2024].copy()
+        mt_sans = mt_avec[~mt_avec.competition.isin(saison.SELECTIONS_SUPP.values())].copy()
+        jm_avec = saison.joueurs(brut, mt_avec, 2024)
+        jm_sans = saison.joueurs(brut, mt_sans, 2024)
+        sp_avec = jm_avec[~jm_avec.competition.isin(saison.SELECTIONS_SUPP.values())].set_index(["match_id", "player_id"]).sp
+        sp_sans = jm_sans.set_index(["match_id", "player_id"]).sp
+        assert (sp_avec == sp_sans).all()
+        ids = list(mt_avec.match_id)
+        tirs_24 = saison.tirs(brut, ids)
+        seg_24 = saison.segments(brut, mt_avec, 2024, saison.OPTIONS["xg_partout"])
+        ctx_avec = saison.contexte(mt_24, jm_avec, 2024, np.random.default_rng(42))
+        ctx_sans = saison.contexte(mt_24[~mt_24.competition.isin(saison.SELECTIONS_SUPP.values())], jm_sans, 2024, np.random.default_rng(42))
+        t_avec, _, _, _, gk_avec = saison.merite(jm_avec, ctx_avec, seg_24, 2024, 1.0, 50, np.random.default_rng(42), options=saison.OPTIONS, tirs_df=tirs_24)
+        t_sans, _, _, _, gk_sans = saison.merite(jm_sans, ctx_sans, seg_24, 2024, 1.0, 50, np.random.default_rng(42), options=saison.OPTIONS, tirs_df=tirs_24)
+        assert float((t_avec["score"] - t_sans["score"]).abs().max()) <= 0.001
+        assert float((gk_avec["score"] - gk_sans["score"]).abs().max()) <= 0.001
 
 
 def test_table_espn_empreinte_et_conflit_manuel(tmp_path, monkeypatch):
