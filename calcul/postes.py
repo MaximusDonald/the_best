@@ -67,7 +67,7 @@ def groupes(m):
     return np.select([p == "Goalkeeper", lateral & gauche, lateral, p == "Defender", ailier & gauche, ailier, p == "Defensive Midfielder", p == "Midfielder", p == "Attacking Midfielder", p == "Striker"],
                      ["Gardien", "Latéral gauche", "Latéral droit", "Défenseur central", "Ailier gauche", "Ailier droit", "Milieu défensif", "Milieu central", "Milieu offensif", "Avant-centre"], default="")
 
-def classe(jm, actions, ligues, mini, rng, possession=True):
+def classe(jm, actions, ligues, mini, rng, possession=True, poste_minutes=True):
     """jm : une ligne par joueur-match. Renvoie une ligne par joueur, avec centiles, rang, fourchette et part des tirages gagnes."""
     m = jm.assign(**{k: jm[v] for k, v in actions.items()}, npg=(jm.buts - jm.penaltys).clip(lower=0), decisives=jm.passes_d)
     if possession:
@@ -121,7 +121,7 @@ def classe(jm, actions, ligues, mini, rng, possession=True):
         d = base[(base.groupe == gr) | sait[gr]].copy()
         ref = (d.minutes >= mini) & (d.groupe == gr)
         q = qualites(d, ref, gr)
-        min_gr = u[gr].reindex(d.index).fillna(0)
+        min_gr = u[gr].reindex(d.index).fillna(0) if poste_minutes else d.minutes
         note = (np.maximum(0.0, q[[*QUALITES]].fillna(0) @ pd.Series(poids) / 100 - VORP_Z0) * min_gr / 3000).where((d.minutes >= mini) & sait[gr].reindex(d.index))
         sd_ref = max(float(note[ref].std()), 1e-6)
         valeurs.loc[d.index, gr] = note / sd_ref
