@@ -574,6 +574,52 @@ def test_xi_4_2_4_3_deux_saisons():
             assert float(np.nanmean(cmins)) < 0.40
 
 
+def test_xi_poste_choisi_4_4():
+    """4.4 : la valeur d'un joueur au poste choisi depend de ses minutes a ce poste, pas de son total toutes positions."""
+    import pandas as pd
+    import postes
+    rng = np.random.default_rng(7)
+    rows = []
+    # 1 joueur par slot de 4-3-3 (+1 par poste pour std > 0) + 1 polyvalent (630 min LD, 1800 min MC)
+    profils = [
+        ("lg1", "Defender", 3), ("lg2", "Defender", 3),
+        ("dc1", "Defender", 5), ("dc2", "Defender", 6), ("dc3", "Defender", 5),
+        ("ld1", "Defender", 2), ("ld2", "Defender", 2),
+        ("md1", "Defensive Midfielder", 4), ("md2", "Defensive Midfielder", 4),
+        ("mc1", "Midfielder", 8), ("mc2", "Midfielder", 7), ("mc3", "Midfielder", 8),
+        ("ag1", "Striker", 11), ("ag2", "Striker", 11),
+        ("ac1", "Striker", 9), ("ac2", "Striker", 9),
+        ("ad1", "Striker", 7), ("ad2", "Striker", 7),
+    ]
+    for idx, (pid, pos, fp) in enumerate(profils):
+        for m in range(25):
+            bonus = 1 if idx % 2 == 0 else 0
+            rows.append({"match_id": f"m{m}", "team_id": f"t{idx % 3}", "team_name": f"C{idx % 3}", "competition": "Premier League",
+                         "player_id": pid, "player_name": pid, "position": pos, "position_side": "Left" if pid[:2] in ("lg", "ag") else ("Right" if pid[:2] in ("ld", "ad") else "Centre"), "formation_place": fp,
+                         "minutes": 90, "shirt_number": fp, "buts": bonus, "penaltys": 0, "passes_d": 0, "xa": 0.1 + 0.05 * (idx % 2), "npxg": 0.05,
+                         "tacles_tentes": 3 + bonus, "dribbles_subis": 1, "aeriens_gagnes": 2 + bonus, "aeriens_perdus": 1,
+                         "tacles": 2 + bonus, "interceptions": 2 + bonus, "recuperations": 5 + bonus, "passes_avant": 10 + bonus,
+                         "entrees_dernier_tiers": 3 + bonus, "relances_longues": 2 + bonus, "passes_cles": 1 + bonus, "entrees_surface": 1 + bonus,
+                         "passes": 45, "passes_reussies": 38 + bonus, "controles_rates": 1, "ballons_perdus": 5, "touches": 60,
+                         "dribbles": 1 + bonus, "dribbles_connus": True, "tirs_xg": True})
+    for m in range(27):
+        is_ld = m < 7
+        rows.append({"match_id": f"m{m}", "team_id": "t0", "team_name": "C0", "competition": "Premier League",
+                     "player_id": "poly", "player_name": "Polyvalent", "position": "Defender" if is_ld else "Midfielder", "position_side": "Right" if is_ld else "Centre",
+                     "formation_place": 2 if is_ld else 8, "minutes": 90, "shirt_number": 6, "buts": 0, "penaltys": 0,
+                     "passes_d": 0, "xa": 0.15, "npxg": 0.05, "tacles_tentes": 4, "dribbles_subis": 1,
+                     "aeriens_gagnes": 3, "aeriens_perdus": 1, "tacles": 3, "interceptions": 3, "recuperations": 6,
+                     "passes_avant": 12, "entrees_dernier_tiers": 4, "relances_longues": 3, "passes_cles": 2,
+                     "entrees_surface": 2, "passes": 50, "passes_reussies": 44, "controles_rates": 1,
+                     "ballons_perdus": 4, "touches": 65, "dribbles": 2, "dribbles_connus": True, "tirs_xg": True})
+    jm_syn = pd.DataFrame(rows)
+    actions_syn = {k: k for k in saison.ACTIONS}
+    _, xi = postes.classe(jm_syn, actions_syn, ["Premier League"], 900, rng, possession=True)
+    ld_ids = [pid for pid, pos, v in xi["4-3-3"]["joueurs"] if pos == "Latéral droit"]
+    assert ld_ids != ["poly"]
+
+
+
 
 
 

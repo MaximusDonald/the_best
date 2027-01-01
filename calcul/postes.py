@@ -119,7 +119,8 @@ def classe(jm, actions, ligues, mini, rng, possession=True):
         d = base[(base.groupe == gr) | sait[gr]].copy()
         ref = (d.minutes >= mini) & (d.groupe == gr)
         q = qualites(d, ref, gr)
-        note = (np.maximum(0.0, q[[*QUALITES]].fillna(0) @ pd.Series(poids) / 100 - VORP_Z0) * d.minutes / 3000).where((d.minutes >= mini) & sait[gr].reindex(d.index))
+        min_gr = u[gr].reindex(d.index).fillna(0)
+        note = (np.maximum(0.0, q[[*QUALITES]].fillna(0) @ pd.Series(poids) / 100 - VORP_Z0) * min_gr / 3000).where((d.minutes >= mini) & sait[gr].reindex(d.index))
         valeurs.loc[d.index, gr] = note / max(float(note[ref].std()), 1e-6)
         q, ref, d = q[d.groupe == gr], ref[d.groupe == gr], d[d.groupe == gr]
         d = d[["club", "championnat", "groupe", "minutes", "numero"]]
