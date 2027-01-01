@@ -20,7 +20,7 @@ FORMATIONS = {"4-3-3": [*_quatre, "Milieu central", "Milieu défensif", "Milieu 
               "4-4-2": [*_quatre, "Ailier gauche", "Milieu défensif", "Milieu central", "Ailier droit", "Avant-centre", "Avant-centre"],
               "4-3-1-2": [*_quatre, "Milieu central", "Milieu défensif", "Milieu central", "Milieu offensif", "Avant-centre", "Avant-centre"],
               "3-5-2": [*_trois, *_pistons, "Milieu offensif", "Avant-centre", "Avant-centre"], "3-4-3": [*_trois, *_pistons, "Ailier gauche", "Avant-centre", "Ailier droit"]}
-PART_POSTE, MINUTES_POSTE, VORP_Z0 = 0.20, 500, -1.5                        # de quoi dire qu'un joueur sait jouer a un poste ; plancher VORP pour eviter z < 0 * minutes
+PART_POSTE, MINUTES_POSTE, VORP_Z0 = 0.20, 500, 0.0                         # de quoi dire qu'un joueur sait jouer a un poste ; plancher VORP = 0.0 (main, echec des planchers negatifs en 4.3)
 QUALITES_GK = {"arrets": "Arrêts (GSAA)", "penaltys": "Penaltys", "aerien": "Domaine aérien", "balayage": "Sorties / Sweeper", "relance": "Relance", "surete": "Sûreté"}
 POIDS_GK = {"arrets": 40, "penaltys": 10, "aerien": 15, "balayage": 15, "relance": 10, "surete": 10}
 

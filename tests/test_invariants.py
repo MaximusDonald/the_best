@@ -541,5 +541,28 @@ def test_xi_garde_fous_4_1():
     assert app["onze"] is None
 
 
+@pytest.mark.lent
+def test_xi_4_2_4_3_deux_saisons():
+    """4.2 & 4.3 : appels reels sur 2015/16 et 2024/25 (VORP_Z0=0.0, 11 joueurs distincts, corr note/minutes < 0.40)."""
+    import pandas as pd
+    import complements, postes
+    assert postes.VORP_Z0 == 0.0
+    brut = saison.RACINE / "brut"
+    if (brut / "opta_fixtures.parquet").exists() and (brut / "events_EPL.parquet").exists():
+        for yr in (2015, 2024):
+            fx, mt = saison.calendrier(brut, yr, pd.Timestamp(f"{yr+1}-07-31"), options=saison.OPTIONS)
+            mt_l5 = mt[(mt.saison == yr) & mt.competition.isin(saison.CINQ)].copy()
+            jp = saison.joueurs(brut, mt_l5, yr)
+            jp["dribbles"], jp["dribbles_connus"] = complements.dribbles(brut, jp)
+            rp, xi = postes.classe(jp, saison.ACTIONS, saison.CINQ, saison.MINUTES_PLEINES, np.random.default_rng(42))
+            assert len(xi) == len(postes.FORMATIONS)
+            f_best = max(xi, key=lambda f: xi[f]["total"])
+            js = xi[f_best]["joueurs"]
+            assert len(js) == 10 and len({i for i, _, _ in js}) == 10
+            cmins = [float(rp[(rp.groupe == gr) & rp.score.notna()].score.corr(rp[(rp.groupe == gr) & rp.score.notna()].minutes)) for gr in postes.POIDS]
+            assert float(np.nanmean(cmins)) < 0.40
+
+
+
 
 
