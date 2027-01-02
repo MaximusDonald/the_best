@@ -9,6 +9,8 @@ const e = n => n === 1 ? "1er" : n + "e";
 const plat = t => String(t ?? "").toLowerCase().replace(/[øœæđłßı]/g, c => ({ ø: "o", œ: "oe", æ: "ae", đ: "d", ł: "l", ß: "ss", ı: "i" }[c])).normalize("NFD").replace(/\p{M}/gu, "").replace(/[^a-z0-9]+/g, " ").trim();
 const POSTES = { Attack: "Attaquant", Midfield: "Milieu", Defender: "Défenseur" };
 const VOLETS = { finition: "Finition", creation: "Création", construction: "Construction", penaltys: "Penaltys tirés et obtenus", impact: "Impact d'équipe" };
+const VOLETS_DETAIL = { prevention: "Prévention (hors score)", controle_def: "Contrôle / Défense (hors score)" };
+const VOLETS_GK = { arrets: "Arrêts", penaltys: "Penaltys", surface: "Surface", relance: "Relance" };
 const CRITERES = { matchs_elim_selection: "4 matchs à élimination directe en sélection", prix_meilleur_joueur: "Meilleur joueur d'un tournoi", ligue_des_champions: "Ligue des champions gagnée",
   elo_club: "Club plus fort de 100 points Elo", coupe_du_monde: "Coupe du monde gagnée", titre_continental: "Titre continental", buts_10: "10 buts de plus", renommee: "Renommée (votes précédents)",
   matchs_elim_C1: "7 matchs à élimination directe en C1", merite: "Meilleur score au mérite", meilleur_passeur: "Meilleur passeur du championnat", passes_10: "10 passes décisives de plus" };
@@ -165,7 +167,7 @@ function faceVotes() {
   $("votesNote").textContent = `À gauche, le vote que notre modèle attendait, d'après la saison, les titres et la renommée. À droite, le vrai. ${v && v.rang_votants === 1 ? `Il avait le bon vainqueur, ${v.nom}` : v && v.rang_votants ? `Il attendait ${P[0].nom} ; le vainqueur, ${v.nom}, était prévu ${e(v.rang_votants)}` : `Il attendait ${P[0].nom} ; le vainqueur, ${R[0].nom}, n'est pas évalué`}, et ${n} des dix premiers.`;
   duo($("faceVotes"), P.map(j => ({ nom: j.nom, id: j.id, sous: `${pct(j.part_votants)}, ${j.rang_officiel ? e(j.rang_officiel) + " en réalité" : "non nommé"}` })),
     R.map(o => { const j = o.id != null && par(o.id); return { nom: o.nom, id: j ? o.id : lienId(o), sous: voix(o.points).replace(" points", " pts").replace(" des votes", "") + (j ? j.rang_votants ? `, prévu ${e(j.rang_votants)}` : "" : ", non évalué") }; }), ["Vote prévu", "Vote réel"], ["--gris", "--mOr"]);
-  $("votesLegende").textContent = statutVotants() + " Les gardiens et les joueurs d'autres championnats ne sont pas évalués.";
+  $("votesLegende").textContent = statutVotants() + " Les joueurs d'autres championnats ne sont pas évalués ; les gardiens ont un classement dédié hors vote.";
 }
 function face() {
   $("ecarts").hidden = !D.officiel.length;
@@ -433,9 +435,10 @@ function fiche(id) {
   }
   h += niveauFiche(j);
   if (j.volets) {
-    const V = Object.entries(VOLETS).map(([k, n]) => [n, j.volets[k]]), bas = Math.min(0, ...V.map(v => v[1])), haut = Math.max(.5, ...V.map(v => v[1])), z = -bas / (haut - bas) * 100;
-    h += `<div><h3>D'où vient son apport</h3>${V.map(([n, v]) => { const w = Math.abs(v) / (haut - bas) * 100;
-      return `<div class="volet"><span>${n}</span><span class="axe" style="--z:${z}%"><i style="width:${w}%;left:${v < 0 ? z - w : z}%;border-radius:${v < 0 ? "4px 0 0 4px" : "0 4px 4px 0"}"></i></span><span>${signe(v)}</span></div>`; }).join("")}
+    const V = Object.entries(VOLETS).map(([k, n]) => [n, j.volets[k]]), bas = Math.min(0, ...V.map(v => v[1] ?? 0)), haut = Math.max(.5, ...V.map(v => v[1] ?? 0)), z = -bas / (haut - bas) * 100;
+    const D_det = Object.entries(VOLETS_DETAIL).map(([k, n]) => `<div class="volet"><span>${n}</span><span></span><span>${j.volets[k] != null ? signe(j.volets[k]) : "donnée absente"}</span></div>`).join("");
+    h += `<div><h3>D'où vient son apport</h3>${V.map(([n, v]) => { const val = v ?? 0, w = Math.abs(val) / (haut - bas) * 100;
+      return `<div class="volet"><span>${n}</span><span class="axe" style="--z:${z}%"><i style="width:${w}%;left:${val < 0 ? z - w : z}%;border-radius:${val < 0 ? "4px 0 0 4px" : "0 4px 4px 0"}"></i></span><span>${v != null ? signe(v) : "donnée absente"}</span></div>`; }).join("")}${D_det}
       <p class="petit">En buts au-dessus de l'attendu. Le score final retire la moyenne des candidats (${fr(D.moyenne)}).</p></div>`;
     const halt = (n, a, b) => { const m = Math.max(a, b, 1) * 1.05, x = a / m * 100, y = b / m * 100;
       return `<div style="margin-top:10px">${n} : <strong>${a}</strong> pour ${fr(b)} attendu${b >= 2 ? "s" : ""}<div class="halt"><span class="t" style="left:${Math.min(x, y)}%;width:${Math.abs(x - y)}%"></span><span class="p x" style="left:${y}%"></span><span class="p" style="left:${x}%"></span></div></div>`; };

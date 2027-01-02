@@ -283,7 +283,7 @@ function cherche(t) {
   const propose = () => {
     if (!I) return;
     R = cherche(C.value); vu = R.length ? 0 : -1;
-    L.innerHTML = R.length ? R.map((j, i) => `<li role="option" id="aO${k}_${i}" data-i="${i}">${ech(j.nom)}<small>${ech([club(j.club), POSTES[j.poste], j.debut === j.fin ? `${j.debut}/${j.debut - 1999}` : `${j.debut} à ${j.fin + 1}`].filter(Boolean).join(", "))}</small></li>`).join("") : `<li class="rien">Aucun joueur suivi à ce nom. Les gardiens ne sont pas évalués.</li>`;
+    L.innerHTML = R.length ? R.map((j, i) => `<li role="option" id="aO${k}_${i}" data-i="${i}">${ech(j.nom)}<small>${ech([club(j.club), POSTES[j.poste], j.debut === j.fin ? `${j.debut}/${j.debut - 1999}` : `${j.debut} à ${j.fin + 1}`].filter(Boolean).join(", "))}</small></li>`).join("") : `<li class="rien">Aucun joueur suivi à ce nom.</li>`;
     L.hidden = !C.value.trim(); C.setAttribute("aria-expanded", String(!L.hidden)); marque();
   };
   C.addEventListener("input", () => { propose(); if (!C.value.trim() && k === 1 && etat.ids[1]) { etat.ids[1] = null; montre(); } });
