@@ -663,6 +663,35 @@ def test_xi_formations_egalite_4_6():
     assert "egalite" in app["onze"]["formations"][f_best]
 
 
+def test_controle_et_cache_5_2(tmp_path):
+    """5.2 : controle_identites (2 matchs/jour bloquant, >3 clubs & >5500 min alertes, Messi 2014/15 accepte), defauts_saison et cle de cache."""
+    import pandas as pd
+    import controle, toutes
+    # 1. controle_identites : Messi 2014/15 (5631 min) accepte sans alerte
+    df_messi = pd.DataFrame([
+        {"player_id": "m10", "player_name": "L. Messi", "date": f"2015-01-{k+1:02d}", "type": "club", "team_name": "Barcelona", "minutes": 5631 if k == 0 else 0}
+        for k in range(2)
+    ])
+    bloq, al = controle.controle_identites(df_messi, saison_annee=2014)
+    assert bloq == [] and al == []
+    # 2 matchs le meme jour => bloquant ; >3 clubs => alerte
+    df_bad = pd.DataFrame([
+        {"player_id": "p1", "player_name": "Joueur X", "date": "2024-09-01", "type": "club", "team_name": f"C{k}", "minutes": 90}
+        for k in range(4)
+    ])
+    bloq2, al2 = controle.controle_identites(df_bad, saison_annee=2024)
+    assert len(bloq2) == 1 and len(al2) == 1
+    # 2. defauts_saison : gardien exclu et sum(p1) verifie
+    base_j = [{"id": f"j{k}", "nom": f"J{k}", "rang": k + 1, "buts": 5, "poste": "Forward", "p1": 1.0 / 60 if k < 60 else 0.0} for k in range(60)]
+    s_ok = {"libelle": "2024/25", "en_cours": None, "candidats": 1800, "joueurs": base_j}
+    assert controle.defauts_saison(s_ok, s_ok) == []
+    s_gk = {**s_ok, "joueurs": [{**base_j[0], "poste": "Goalkeeper"}, *base_j[1:]]}
+    assert any("gardien" in x for x in controle.defauts_saison(s_ok, s_gk))
+    # 3. cle de cache toutes.py inclut schema
+    assert hasattr(toutes, "SCHEMA") and toutes.SCHEMA >= 2
+
+
+
 
 
 

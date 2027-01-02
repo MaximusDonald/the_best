@@ -13,19 +13,20 @@ import historique_2008
 import saison as S
 
 PREMIERE = 2007                                              # 2007/08 : Ballon d'Or 2008 via ESPN + Opta/pannadata
+SCHEMA = 2
 
 
 def garde(nom, brut, cache, calcul):
-    """Resultat garde en cache, sauf si le code, un reglage ou un fichier source a change."""
-    f = cache / f"{nom}_{empreinte.saison()}.pkl"
+    """Resultat garde en cache, sauf si le code, un reglage, le schema ou un fichier source a change."""
+    f = cache / f"{nom}_{empreinte.saison()}_s{SCHEMA}.pkl"
     if f.exists():
         x = pickle.loads(f.read_bytes())
-        if empreinte.memes_sources(brut, x["sources"]):
+        if x.get("schema") == SCHEMA and empreinte.memes_sources(brut, x["sources"]):
             return x["resultat"]
-        print(f"{nom} : les fichiers sources ont change, calcul refait.")
+        print(f"{nom} : les fichiers sources ou le schema ont change, calcul refait.")
     S.UTILISES.clear()
     r = calcul()
-    f.write_bytes(pickle.dumps({"sources": empreinte.sources(S.UTILISES), "resultat": r}))
+    f.write_bytes(pickle.dumps({"schema": SCHEMA, "sources": empreinte.sources(S.UTILISES), "resultat": r}))
     return r
 
 
